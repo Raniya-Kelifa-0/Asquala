@@ -14,9 +14,11 @@ export type Course = {
 };
 
 export type User = {
+  id: string;
   name: string;
   email: string;
   avatarUrl: string;
+  role: 'Student' | 'Teacher' | 'Admin';
 };
 
 export type UserProgress = {

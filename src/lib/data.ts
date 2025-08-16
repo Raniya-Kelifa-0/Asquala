@@ -1,10 +1,20 @@
 import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance } from './types';
 
 export const user: User = {
+  id: 'user-1',
   name: 'Alex Johnson',
   email: 'learner@example.com',
   avatarUrl: 'https://placehold.co/100x100.png',
+  role: 'Student',
 };
+
+export const users: User[] = [
+  user,
+  { id: 'user-2', name: 'Dr. Evelyn Reed', email: 'e.reed@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Teacher' },
+  { id: 'user-3', name: 'Samuel Green', email: 's.green@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Student' },
+  { id: 'user-4', name: 'Maria Garcia', email: 'm.garcia@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Student' },
+  { id: 'user-5', name: 'Admin User', email: 'admin@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Admin' },
+];
 
 export const userProgress: UserProgress = {
     enrolledCourseIds: ['cs101', 'phy101', 'art101', 'math202'],

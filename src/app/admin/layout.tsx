@@ -55,7 +55,7 @@ export default function AdminLayout({
                     asChild
                     isActive={pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href))}
                   >
-                    <Link href="#">
+                    <Link href={item.href}>
                       <item.icon className="h-4 w-4" />
                       {item.label}
                     </Link>
