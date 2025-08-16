@@ -45,3 +45,11 @@ export type ScheduleEvent = {
   date: Date;
   type: 'lecture' | 'exam' | 'holiday';
 };
+
+export type Attendance = {
+  courseId: string;
+  courseTitle: string;
+  present: number;
+  absent: number;
+  totalClasses: number;
+};

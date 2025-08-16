@@ -1,4 +1,4 @@
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance } from './types';
 
 export const user: User = {
   name: 'Alex Johnson',
@@ -86,6 +86,11 @@ export const schedule: ScheduleEvent[] = [
     { id: 'e4', title: 'Public Holiday', date: new Date('2024-09-02'), type: 'holiday' },
 ];
 
+export const attendance: Attendance[] = [
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', present: 28, absent: 2, totalClasses: 30 },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', present: 25, absent: 5, totalClasses: 30 },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', present: 30, absent: 0, totalClasses: 30 },
+];
 
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);

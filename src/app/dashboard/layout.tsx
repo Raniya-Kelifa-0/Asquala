@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Search,
   Settings,
+  Fingerprint,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -37,6 +38,7 @@ export default function DashboardLayout({
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
     { href: "/dashboard/courses", label: "Courses", icon: Book },
     { href: "/dashboard/grades", label: "My Grades", icon: GraduationCap },
+    { href: "/dashboard/attendance", label: "Attendance", icon: Fingerprint },
     { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck },
     { href: "/dashboard/schedule", label: "Schedule", icon: Calendar },
   ];
