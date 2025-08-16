@@ -2,7 +2,10 @@
 import Link from "next/link"
 import {
   Book,
+  Calendar,
+  GraduationCap,
   LayoutGrid,
+  ClipboardCheck,
   Search,
   Settings,
 } from "lucide-react"
@@ -33,6 +36,9 @@ export default function DashboardLayout({
   const menuItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
     { href: "/dashboard/courses", label: "Courses", icon: Book },
+    { href: "/dashboard/grades", label: "My Grades", icon: GraduationCap },
+    { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck },
+    { href: "/dashboard/schedule", label: "Schedule", icon: Calendar },
   ];
 
   return (

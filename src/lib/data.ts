@@ -1,4 +1,4 @@
-import type { Course, User, UserProgress } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent } from './types';
 
 export const user: User = {
   name: 'Alex Johnson',
@@ -66,6 +66,26 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+export const grades: Grade[] = [
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A-', semester: 'Fall 2023' },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'B+', semester: 'Fall 2023' },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A', semester: 'Spring 2024' },
+];
+
+export const quizzes: Quiz[] = [
+  { id: 'q1', title: 'Quiz 1: Variables', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-08-15'), questions: 10 },
+  { id: 'q2', title: 'Midterm Exam', courseTitle: 'Fundamentals of Physics', dueDate: new Date('2024-08-22'), questions: 25 },
+  { id: 'q3', title: 'Quiz 2: Control Structures', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-09-01'), questions: 15 },
+];
+
+export const schedule: ScheduleEvent[] = [
+    { id: 'e1', title: 'CS101 Lecture', date: new Date('2024-08-12T10:00:00'), type: 'lecture' },
+    { id: 'e2', title: 'PHY101 Lab', date: new Date('2024-08-13T14:00:00'), type: 'lecture' },
+    { id: 'e3', title: 'CS101 Midterm', date: new Date('2024-09-20T10:00:00'), type: 'exam' },
+    { id: 'e4', title: 'Public Holiday', date: new Date('2024-09-02'), type: 'holiday' },
+];
+
 
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
