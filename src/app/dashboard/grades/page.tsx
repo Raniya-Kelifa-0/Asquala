@@ -25,7 +25,7 @@ export default function GradesPage() {
     return 'bg-red-500 hover:bg-red-500';
   };
 
-  const semesters = [...new Set(grades.map(g => g.semester))];
+  const quarters = [...new Set(grades.map(g => g.quarter))].sort();
 
   return (
     <div className="space-y-8">
@@ -37,10 +37,10 @@ export default function GradesPage() {
       </div>
 
       <div className="space-y-6">
-        {semesters.map(semester => (
-          <Card key={semester}>
+        {quarters.map(quarter => (
+          <Card key={quarter}>
             <CardHeader>
-              <CardTitle>{semester}</CardTitle>
+              <CardTitle>{quarter}</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -51,7 +51,7 @@ export default function GradesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {grades.filter(g => g.semester === semester).map((grade) => (
+                  {grades.filter(g => g.quarter === quarter).map((grade) => (
                     <TableRow key={grade.courseId}>
                       <TableCell className="font-medium">{grade.courseTitle}</TableCell>
                       <TableCell className="text-right">

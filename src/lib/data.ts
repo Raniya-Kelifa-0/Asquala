@@ -7,7 +7,7 @@ export const user: User = {
 };
 
 export const userProgress: UserProgress = {
-    enrolledCourseIds: ['cs101', 'phy101'],
+    enrolledCourseIds: ['cs101', 'phy101', 'art101', 'math202'],
     completedLessonIds: {
         'cs101': ['cs101-1', 'cs101-2'],
         'phy101': ['phy101-1'],
@@ -68,9 +68,14 @@ export const courses: Course[] = [
 ];
 
 export const grades: Grade[] = [
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A-', semester: 'Fall 2023' },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'B+', semester: 'Fall 2023' },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A', semester: 'Spring 2024' },
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A-', quarter: 'Quarter 1' },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'B+', quarter: 'Quarter 1' },
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A', quarter: 'Quarter 2' },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'A-', quarter: 'Quarter 2' },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A', quarter: 'Quarter 3' },
+  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 'B', quarter: 'Quarter 3' },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A+', quarter: 'Quarter 4' },
+  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 'A-', quarter: 'Quarter 4' },
 ];
 
 export const quizzes: Quiz[] = [

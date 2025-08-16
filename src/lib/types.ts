@@ -28,7 +28,7 @@ export type Grade = {
   courseId: string;
   courseTitle: string;
   grade: string;
-  semester: string;
+  quarter: string;
 };
 
 export type Quiz = {
