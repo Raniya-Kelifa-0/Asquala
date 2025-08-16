@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Tazebiya',
+  title: 'Asquala',
   description: 'Your personalized learning management system for Ethiopia',
 };
 
