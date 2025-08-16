@@ -55,3 +55,9 @@ export type Attendance = {
   absent: number;
   totalClasses: number;
 };
+
+export type GradebookEntry = {
+    studentId: string;
+    courseId: string;
+    grade: string;
+};
