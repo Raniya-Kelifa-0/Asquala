@@ -1,0 +1,57 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { Course } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+
+interface CourseCardProps {
+  course: Course;
+  progress?: number;
+}
+
+export function CourseCard({ course, progress }: CourseCardProps) {
+  return (
+    <Card className="flex h-full flex-col overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-xl">
+      <CardHeader className="p-0">
+        <div className="relative h-48 w-full">
+          <Image
+            src={course.image}
+            alt={course.title}
+            layout="fill"
+            objectFit="cover"
+            data-ai-hint={`${course.category} course`}
+          />
+        </div>
+        <div className="p-6 pb-2">
+          <Badge variant="secondary" className="mb-2">{course.category}</Badge>
+          <CardTitle className="font-headline text-xl leading-tight">
+            <Link href={`/dashboard/courses/${course.id}`} className="hover:text-primary transition-colors">
+              {course.title}
+            </Link>
+          </CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="flex-grow">
+        <CardDescription>{course.description}</CardDescription>
+      </CardContent>
+      <CardFooter className="flex flex-col items-start gap-4">
+        {progress !== undefined && (
+          <div className="w-full">
+            <div className="flex justify-between text-sm text-muted-foreground mb-1">
+              <span>Progress</span>
+              <span>{Math.round(progress)}%</span>
+            </div>
+            <Progress value={progress} aria-label={`${progress}% complete`} />
+          </div>
+        )}
+        <Button asChild className="w-full bg-primary hover:bg-primary/90">
+          <Link href={`/dashboard/courses/${course.id}`}>
+            {progress !== undefined && progress > 0 ? 'Continue Learning' : 'Start Course'}
+          </Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
