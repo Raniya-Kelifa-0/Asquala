@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { user } from "@/lib/data"
 import Link from "next/link"
-import { Shield } from "lucide-react"
+import { Shield, LayoutDashboard } from "lucide-react"
 
 export function UserNav() {
   const initials = user.name.split(' ').map(n => n[0]).join('');
@@ -46,12 +46,21 @@ export function UserNav() {
             Settings
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/admin">
-              <Shield className="mr-2 h-4 w-4" />
-              Admin Panel
-            </Link>
-          </DropdownMenuItem>
+              <Link href="/teacher">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Teacher Portal
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin">
+                <Shield className="mr-2 h-4 w-4" />
+                Admin Panel
+              </Link>
+            </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
