@@ -1,5 +1,9 @@
 "use server";
 
+import type { GenerateFeedbackInput } from "@/ai/flows/feedback-flow";
+import { generateFeedback as generateFeedbackFlow } from "@/ai/flows/feedback-flow";
+
+
 export async function summarizeLesson(lessonContent: string) {
   // In a real application, you would call your AI model here.
   // For this demo, we'll simulate an API call and return a mock summary.
@@ -17,4 +21,9 @@ export async function summarizeLesson(lessonContent: string) {
   
   // Return a few points for the summary
   return `Here are the key takeaways from the lesson:\n\n- ${summaryPoints.slice(0, 3).join('\n- ')}`;
+}
+
+export async function generateFeedback(input: GenerateFeedbackInput): Promise<string> {
+  const result = await generateFeedbackFlow(input);
+  return result.feedback;
 }

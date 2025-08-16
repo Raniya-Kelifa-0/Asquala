@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Fingerprint,
+  Sparkles,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -36,6 +37,7 @@ export default function TeacherLayout({
     { href: "/teacher/classes", label: "My Classes", icon: BookOpen },
     { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck },
     { href: "/teacher/attendance", label: "Attendance", icon: Fingerprint },
+    { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles },
     { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare },
   ];
 
