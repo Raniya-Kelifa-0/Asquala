@@ -21,7 +21,7 @@ export default function LoginPage() {
           <div className="mb-4 flex justify-center">
              <Logo />
           </div>
-          <CardTitle className="text-2xl font-headline">Welcome to eLearnHub</CardTitle>
+          <CardTitle className="text-2xl font-headline">Welcome to Tazebiya</CardTitle>
           <CardDescription>
             Enter your credentials to access your learning dashboard
           </CardDescription>

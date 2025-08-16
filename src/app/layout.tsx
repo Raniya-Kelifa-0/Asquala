@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'eLearnHub',
-  description: 'Your personalized learning management system',
+  title: 'Tazebiya',
+  description: 'Your personalized learning management system for Ethiopia',
 };
 
 export default function RootLayout({
