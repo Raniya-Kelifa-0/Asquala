@@ -15,20 +15,26 @@ export const user: User = {
   homeroomTeacher: 'Dr. Evelyn Reed',
 };
 
-const teachers = [
+const teachers: User[] = [
   { 
     id: 'user-2', 
     name: 'Dr. Evelyn Reed', 
     email: 'e.reed@example.com', 
     avatarUrl: 'https://placehold.co/100x100.png', 
-    role: 'Teacher' as const
+    role: 'Teacher',
+    teacherId: 'T-001',
+    subjects: ['Physics', 'Chemistry'],
+    classesTaught: ['Grade 10A', 'Grade 10B', 'Grade 11A'],
   },
   { 
     id: 'user-6', 
     name: 'Mr. David Chen', 
     email: 'd.chen@example.com', 
     avatarUrl: 'https://placehold.co/100x100.png', 
-    role: 'Teacher' as const
+    role: 'Teacher',
+    teacherId: 'T-002',
+    subjects: ['Computer Science', 'Mathematics'],
+    classesTaught: ['Grade 11A', 'Grade 11B', 'Grade 12'],
   },
 ];
 

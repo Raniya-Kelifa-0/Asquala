@@ -28,6 +28,10 @@ export type User = {
   feeStatus?: 'Paid' | 'Pending' | 'Overdue';
   parentContact?: string;
   homeroomTeacher?: string;
+  // Teacher-specific fields
+  teacherId?: string;
+  subjects?: string[];
+  classesTaught?: string[];
 };
 
 export type UserProgress = {
