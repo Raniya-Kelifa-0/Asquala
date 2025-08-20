@@ -1,10 +1,10 @@
-import { BookOpenCheck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Logo() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2">
-      <BookOpenCheck className="h-6 w-6 text-primary" />
+      <Image src="/logo.png" alt="Asquala Logo" width={32} height={32} />
       <span className="text-xl font-bold font-headline tracking-tight text-foreground">
         Asquala
       </span>
