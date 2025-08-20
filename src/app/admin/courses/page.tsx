@@ -19,9 +19,45 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { schoolStructure } from "@/lib/data";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function AdminCoursesPage() {
-  const [grades] = useState(schoolStructure);
+  const [grades, setGrades] = useState(schoolStructure);
+  const [activeTab, setActiveTab] = useState(grades[0]?.id || "");
+
+  const handleAddGrade = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const gradeName = (form.elements.namedItem("grade-name") as HTMLInputElement).value;
+    console.log("New Grade:", gradeName);
+    // Add logic to update state/backend
+  };
+
+  const handleAddSubject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const subjectName = (form.elements.namedItem("subject-name") as HTMLInputElement).value;
+    const subjectCode = (form.elements.namedItem("subject-code") as HTMLInputElement).value;
+    console.log("New Subject:", { subjectName, subjectCode });
+    // Add logic to update state/backend
+  };
 
   return (
     <div className="space-y-8">
@@ -35,18 +71,95 @@ export default function AdminCoursesPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add New Grade
-          </Button>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Subject
-          </Button>
+          {/* Add New Grade Dialog */}
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add New Grade
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add a New Grade</DialogTitle>
+                <DialogDescription>
+                  Create a new grade level for the school.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddGrade}>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="grade-name" className="text-right">
+                      Grade Name
+                    </Label>
+                    <Input
+                      id="grade-name"
+                      name="grade-name"
+                      placeholder="e.g., Grade 12"
+                      className="col-span-3"
+                      required
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="submit">Create Grade</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Add Subject Dialog */}
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Subject
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add a New Subject</DialogTitle>
+                <DialogDescription>
+                  Add a new subject and assign it to a grade.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddSubject}>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="subject-name" className="text-right">
+                      Subject Name
+                    </Label>
+                    <Input
+                      id="subject-name"
+                      name="subject-name"
+                      placeholder="e.g., History"
+                      className="col-span-3"
+                      required
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="subject-code" className="text-right">
+                      Code
+                    </Label>
+                    <Input
+                      id="subject-code"
+                      name="subject-code"
+                      placeholder="e.g., HIST-12"
+                      className="col-span-3"
+                      required
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="submit">Add Subject</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
-      <Tabs defaultValue={grades[0]?.id || ""}>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           {grades.map((grade) => (
             <TabsTrigger key={grade.id} value={grade.id}>
