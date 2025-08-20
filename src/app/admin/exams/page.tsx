@@ -1,4 +1,6 @@
 
+"use client";
+
 import { exams } from "@/lib/data";
 import {
   Card,
@@ -17,7 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MoreHorizontal, CalendarPlus, FileUp } from "lucide-react";
+import { MoreHorizontal, CalendarPlus, FileUp, Download } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,6 +56,23 @@ export default function ExamsPage() {
     }
   };
 
+  const handleDownloadTemplate = () => {
+    const csvHeader = "Exam Name,Grade,Section,Subject,Start Date (YYYY-MM-DD)\n";
+    const csvExample = "Midterm Exam,Grade 10,A,Physics,2024-10-15\n";
+    const csvContent = csvHeader + csvExample;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    if (link.href) {
+      URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute("download", "exam_schedule_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -79,12 +98,18 @@ export default function ExamsPage() {
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <p className="text-sm text-muted-foreground">
-                  Please ensure your file has the following columns: <strong>Exam Name</strong>, <strong>Grade</strong>, <strong>Section</strong>, <strong>Subject</strong>, <strong>Start Date (YYYY-MM-DD)</strong>.
-                </p>
-                <div className="grid w-full max-w-sm items-center gap-1.5">
+                <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
+                    <p className="text-sm text-muted-foreground">
+                    Ensure your file has columns for: <strong>Exam Name</strong>, <strong>Grade</strong>, <strong>Section</strong>, <strong>Subject</strong>, <strong>Start Date (YYYY-MM-DD)</strong>.
+                    </p>
+                    <Button variant="secondary" onClick={handleDownloadTemplate}>
+                        <Download className="mr-2 h-4 w-4"/>
+                        Download Template
+                    </Button>
+                </div>
+                <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
                   <Label htmlFor="schedule-file">Schedule File</Label>
-                  <Input id="schedule-file" type="file" />
+                  <Input id="schedule-file" type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
                 </div>
               </div>
               <DialogFooter>
