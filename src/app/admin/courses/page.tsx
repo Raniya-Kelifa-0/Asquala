@@ -43,6 +43,7 @@ export default function AdminCoursesPage() {
   const [activeTab, setActiveTab] = useState(grades[0]?.id || "");
   const [subjectName, setSubjectName] = useState("");
   const [subjectCode, setSubjectCode] = useState("");
+  const [selectedGradeForNewSubject, setSelectedGradeForNewSubject] = useState("");
 
   const handleAddGrade = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,7 +55,7 @@ export default function AdminCoursesPage() {
 
   const handleAddSubject = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log("New Subject:", { subjectName, subjectCode });
+    console.log("New Subject:", { subjectName, subjectCode, grade: selectedGradeForNewSubject });
     // Add logic to update state/backend
   };
 
@@ -132,6 +133,23 @@ export default function AdminCoursesPage() {
               </DialogHeader>
               <form onSubmit={handleAddSubject}>
                 <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="grade" className="text-right">
+                      Grade
+                    </Label>
+                    <Select onValueChange={setSelectedGradeForNewSubject} required>
+                       <SelectTrigger className="col-span-3">
+                         <SelectValue placeholder="Select a grade" />
+                       </SelectTrigger>
+                       <SelectContent>
+                         {grades.map((grade) => (
+                          <SelectItem key={grade.id} value={grade.id}>
+                            {grade.name}
+                          </SelectItem>
+                         ))}
+                       </SelectContent>
+                    </Select>
+                  </div>
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="subject-name" className="text-right">
                       Subject Name
