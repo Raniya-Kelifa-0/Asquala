@@ -1,4 +1,5 @@
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry } from './types';
+
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -170,6 +171,50 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+export const schoolStructure: SchoolGrade[] = [
+  {
+    id: 'grade-10',
+    name: 'Grade 10',
+    sections: [
+      {
+        id: 'sec-10a',
+        name: 'A',
+        homeroomTeacher: 'Dr. Evelyn Reed',
+        subjects: [
+          { id: 'PHY-10', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'CHEM-10', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
+          { id: 'CS-10', name: 'Computer Science', teacher: 'Mr. David Chen' },
+        ],
+      },
+      {
+        id: 'sec-10b',
+        name: 'B',
+        homeroomTeacher: 'Dr. Evelyn Reed',
+        subjects: [
+          { id: 'PHY-10', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'BIO-10', name: 'Biology', teacher: 'Dr. Evelyn Reed' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'grade-11',
+    name: 'Grade 11',
+    sections: [
+      {
+        id: 'sec-11a',
+        name: 'A',
+        homeroomTeacher: 'Mr. David Chen',
+        subjects: [
+          { id: 'CS-11', name: 'Advanced CS', teacher: 'Mr. David Chen' },
+          { id: 'MATH-11', name: 'Calculus', teacher: 'Mr. David Chen' },
+        ],
+      },
+    ],
+  },
+];
+
 
 export const grades: Grade[] = [
   { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A-', quarter: 'Quarter 1' },

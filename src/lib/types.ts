@@ -1,3 +1,4 @@
+
 export type Lesson = {
   id: string;
   title: string;
@@ -73,4 +74,24 @@ export type GradebookEntry = {
     studentId: string;
     courseId: string;
     grade: string;
+};
+
+// Types for School Structure
+export type Subject = {
+  id: string;
+  name: string;
+  teacher: string;
+};
+
+export type Section = {
+  id: string;
+  name: string;
+  homeroomTeacher: string;
+  subjects: Subject[];
+};
+
+export type SchoolGrade = {
+  id: string;
+  name: string;
+  sections: Section[];
 };
