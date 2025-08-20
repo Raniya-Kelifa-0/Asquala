@@ -41,6 +41,8 @@ import {
 export default function AdminCoursesPage() {
   const [grades, setGrades] = useState(schoolStructure);
   const [activeTab, setActiveTab] = useState(grades[0]?.id || "");
+  const [subjectName, setSubjectName] = useState("");
+  const [subjectCode, setSubjectCode] = useState("");
 
   const handleAddGrade = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -52,11 +54,16 @@ export default function AdminCoursesPage() {
 
   const handleAddSubject = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const subjectName = (form.elements.namedItem("subject-name") as HTMLInputElement).value;
-    const subjectCode = (form.elements.namedItem("subject-code") as HTMLInputElement).value;
     console.log("New Subject:", { subjectName, subjectCode });
     // Add logic to update state/backend
+  };
+
+  const handleSubjectNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.value;
+    setSubjectName(name);
+    // Auto-generate subject code
+    const code = name.slice(0, 4).toUpperCase();
+    setSubjectCode(code);
   };
 
   return (
@@ -134,6 +141,8 @@ export default function AdminCoursesPage() {
                       name="subject-name"
                       placeholder="e.g., History"
                       className="col-span-3"
+                      value={subjectName}
+                      onChange={handleSubjectNameChange}
                       required
                     />
                   </div>
@@ -144,8 +153,10 @@ export default function AdminCoursesPage() {
                     <Input
                       id="subject-code"
                       name="subject-code"
-                      placeholder="e.g., HIST-12"
+                      placeholder="e.g., HIST"
                       className="col-span-3"
+                      value={subjectCode}
+                      onChange={(e) => setSubjectCode(e.target.value)}
                       required
                     />
                   </div>
