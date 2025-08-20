@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MoreHorizontal, CalendarPlus } from "lucide-react";
+import { MoreHorizontal, CalendarPlus, FileUp } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,17 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -52,10 +63,41 @@ export default function ExamsPage() {
             Schedule, manage, and track all exams.
           </p>
         </div>
-        <Button>
-          <CalendarPlus className="mr-2 h-4 w-4" />
-          Schedule New Exam
-        </Button>
+        <div className="flex gap-2">
+           <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <FileUp className="mr-2 h-4 w-4" />
+                Import Schedule
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Import Exam Schedule</DialogTitle>
+                <DialogDescription>
+                  Upload a CSV or Excel file to schedule multiple exams at once.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <p className="text-sm text-muted-foreground">
+                  Please ensure your file has the following columns: <strong>Exam Name</strong>, <strong>Grade</strong>, <strong>Section</strong>, <strong>Subject</strong>, <strong>Start Date (YYYY-MM-DD)</strong>.
+                </p>
+                <div className="grid w-full max-w-sm items-center gap-1.5">
+                  <Label htmlFor="schedule-file">Schedule File</Label>
+                  <Input id="schedule-file" type="file" />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="submit">Upload and Schedule</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Button>
+            <CalendarPlus className="mr-2 h-4 w-4" />
+            Schedule New Exam
+          </Button>
+        </div>
       </div>
 
       <Card>
