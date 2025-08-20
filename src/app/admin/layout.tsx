@@ -77,8 +77,8 @@ export default function AdminLayout({
           <SidebarFooter>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Settings">
-                        <Link href="#">
+                    <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
+                        <Link href="/admin/settings">
                             <Settings />
                             <span>Settings</span>
                         </Link>
