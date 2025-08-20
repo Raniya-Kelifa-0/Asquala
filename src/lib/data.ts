@@ -6,14 +6,56 @@ export const user: User = {
   email: 'learner@example.com',
   avatarUrl: 'https://placehold.co/100x100.png',
   role: 'Student',
+  studentId: 'ASQ-001',
+  grade: 'Grade 10',
+  section: 'A',
+  attendancePercentage: 95,
+  averageScore: 88,
+  feeStatus: 'Paid',
 };
 
 export const users: User[] = [
   user,
-  { id: 'user-2', name: 'Dr. Evelyn Reed', email: 'e.reed@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Teacher' },
-  { id: 'user-3', name: 'Samuel Green', email: 's.green@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Student' },
-  { id: 'user-4', name: 'Maria Garcia', email: 'm.garcia@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Student' },
-  { id: 'user-5', name: 'Admin User', email: 'admin@example.com', avatarUrl: 'https://placehold.co/100x100.png', role: 'Admin' },
+  { 
+    id: 'user-2', 
+    name: 'Dr. Evelyn Reed', 
+    email: 'e.reed@example.com', 
+    avatarUrl: 'https://placehold.co/100x100.png', 
+    role: 'Teacher' 
+  },
+  { 
+    id: 'user-3', 
+    name: 'Samuel Green', 
+    email: 's.green@example.com', 
+    avatarUrl: 'https://placehold.co/100x100.png', 
+    role: 'Student',
+    studentId: 'ASQ-002',
+    grade: 'Grade 10',
+    section: 'A',
+    attendancePercentage: 85,
+    averageScore: 76,
+    feeStatus: 'Pending',
+  },
+  { 
+    id: 'user-4', 
+    name: 'Maria Garcia', 
+    email: 'm.garcia@example.com', 
+    avatarUrl: 'https://placehold.co/100x100.png', 
+    role: 'Student',
+    studentId: 'ASQ-003',
+    grade: 'Grade 11',
+    section: 'B',
+    attendancePercentage: 99,
+    averageScore: 92,
+    feeStatus: 'Paid',
+  },
+  { 
+    id: 'user-5', 
+    name: 'Admin User', 
+    email: 'admin@example.com', 
+    avatarUrl: 'https://placehold.co/100x100.png', 
+    role: 'Admin' 
+  },
 ];
 
 export const userProgress: UserProgress = {

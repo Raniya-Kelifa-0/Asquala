@@ -19,6 +19,14 @@ export type User = {
   email: string;
   avatarUrl: string;
   role: 'Student' | 'Teacher' | 'Admin';
+  // Student-specific fields
+  studentId?: string;
+  grade?: string;
+  section?: string;
+  attendancePercentage?: number;
+  averageScore?: number;
+  feeStatus?: 'Paid' | 'Pending' | 'Overdue';
+  parentContact?: string;
 };
 
 export type UserProgress = {

@@ -38,7 +38,7 @@ export default function AdminLayout({
   const menuItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/admin/users", label: "Students", icon: GraduationCap, tooltip: "Students" },
-    { href: "/admin/users", label: "Teachers", icon: Users, tooltip: "Teachers" },
+    { href: "#", label: "Teachers", icon: Users, tooltip: "Teachers" },
     { href: "/admin/courses", label: "Classes & Subjects", icon: BookOpen, tooltip: "Classes & Subjects" },
     { href: "#", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
     { href: "#", label: "Finance", icon: Banknote, tooltip: "Finance" },
