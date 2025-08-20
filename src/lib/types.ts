@@ -27,6 +27,7 @@ export type User = {
   averageScore?: number;
   feeStatus?: 'Paid' | 'Pending' | 'Overdue';
   parentContact?: string;
+  homeroomTeacher?: string;
 };
 
 export type UserProgress = {

@@ -12,17 +12,28 @@ export const user: User = {
   attendancePercentage: 95,
   averageScore: 88,
   feeStatus: 'Paid',
+  homeroomTeacher: 'Dr. Evelyn Reed',
 };
 
-export const users: User[] = [
-  user,
+const teachers = [
   { 
     id: 'user-2', 
     name: 'Dr. Evelyn Reed', 
     email: 'e.reed@example.com', 
     avatarUrl: 'https://placehold.co/100x100.png', 
-    role: 'Teacher' 
+    role: 'Teacher' as const
   },
+  { 
+    id: 'user-6', 
+    name: 'Mr. David Chen', 
+    email: 'd.chen@example.com', 
+    avatarUrl: 'https://placehold.co/100x100.png', 
+    role: 'Teacher' as const
+  },
+];
+
+const students: User[] = [
+  user,
   { 
     id: 'user-3', 
     name: 'Samuel Green', 
@@ -35,6 +46,7 @@ export const users: User[] = [
     attendancePercentage: 85,
     averageScore: 76,
     feeStatus: 'Pending',
+    homeroomTeacher: 'Dr. Evelyn Reed',
   },
   { 
     id: 'user-4', 
@@ -48,7 +60,41 @@ export const users: User[] = [
     attendancePercentage: 99,
     averageScore: 92,
     feeStatus: 'Paid',
+    homeroomTeacher: 'Mr. David Chen',
   },
+  {
+    id: 'user-7',
+    name: 'Chinwe Okoro',
+    email: 'c.okoro@example.com',
+    avatarUrl: 'https://placehold.co/100x100.png',
+    role: 'Student',
+    studentId: 'ASQ-004',
+    grade: 'Grade 10',
+    section: 'B',
+    attendancePercentage: 91,
+    averageScore: 85,
+    feeStatus: 'Paid',
+    homeroomTeacher: 'Dr. Evelyn Reed',
+  },
+  {
+    id: 'user-8',
+    name: 'Liam Smith',
+    email: 'l.smith@example.com',
+    avatarUrl: 'https://placehold.co/100x100.png',
+    role: 'Student',
+    studentId: 'ASQ-005',
+    grade: 'Grade 11',
+    section: 'A',
+    attendancePercentage: 78,
+    averageScore: 68,
+    feeStatus: 'Overdue',
+    homeroomTeacher: 'Mr. David Chen',
+  },
+];
+
+export const users: User[] = [
+  ...teachers,
+  ...students,
   { 
     id: 'user-5', 
     name: 'Admin User', 
