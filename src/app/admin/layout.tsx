@@ -6,6 +6,11 @@ import {
   Settings,
   LayoutGrid,
   Bell,
+  GraduationCap,
+  ClipboardCheck,
+  LineChart,
+  MessageSquare,
+  Banknote,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -32,9 +37,13 @@ export default function AdminLayout({
 
   const menuItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
-    { href: "/admin/users", label: "Manage Users", icon: Users, tooltip: "Manage Users" },
-    { href: "/admin/courses", label: "Manage Courses", icon: BookOpen, tooltip: "Manage Courses" },
-    { href: "/admin/announcements", label: "Announcements", icon: Bell, tooltip: "Announcements" },
+    { href: "/admin/users", label: "Students", icon: GraduationCap, tooltip: "Students" },
+    { href: "/admin/users", label: "Teachers", icon: Users, tooltip: "Teachers" },
+    { href: "/admin/courses", label: "Classes & Subjects", icon: BookOpen, tooltip: "Classes & Subjects" },
+    { href: "#", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
+    { href: "#", label: "Finance", icon: Banknote, tooltip: "Finance" },
+    { href: "#", label: "Reports & Analytics", icon: LineChart, tooltip: "Reports & Analytics" },
+    { href: "/admin/announcements", label: "Communication", icon: MessageSquare, tooltip: "Communication" },
   ];
 
   return (
@@ -50,10 +59,10 @@ export default function AdminLayout({
             </div>
             <SidebarMenu>
               {menuItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href))}
+                    isActive={pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href) && item.href !== "#")}
                     tooltip={item.tooltip}
                   >
                     <Link href={item.href}>
@@ -68,10 +77,10 @@ export default function AdminLayout({
           <SidebarFooter>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="System Settings">
+                    <SidebarMenuButton asChild tooltip="Settings">
                         <Link href="#">
                             <Settings />
-                            <span>System Settings</span>
+                            <span>Settings</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

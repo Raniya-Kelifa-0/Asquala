@@ -5,13 +5,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Users, BookOpen, Bell, BarChart3 } from "lucide-react";
+import { Users, BookOpen, Bell, GraduationCap } from "lucide-react";
 
 export default function AdminDashboard() {
   const stats = [
-    { title: "Total Students", value: "1,250", icon: Users },
+    { title: "Total Students", value: "1,250", icon: GraduationCap },
+    { title: "Total Teachers", value: "75", icon: Users },
     { title: "Active Courses", value: "48", icon: BookOpen },
-    { title: "Teachers", value: "75", icon: Users },
     { title: "Pending Approvals", value: "12", icon: Bell },
   ];
 
