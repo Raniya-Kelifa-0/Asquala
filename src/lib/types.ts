@@ -87,6 +87,13 @@ export type Exam = {
   status: 'Scheduled' | 'Completed' | 'Cancelled';
 };
 
+export type Announcement = {
+  id: string;
+  title: string;
+  content: string;
+  date: Date;
+};
+
 // Types for School Structure
 export type Subject = {
   id: string;

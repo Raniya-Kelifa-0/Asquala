@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -261,6 +261,21 @@ export const gradebookData: GradebookEntry[] = [
     { studentId: 'user-4', courseId: 'cs101', grade: 'C+' },
     { studentId: 'user-1', courseId: 'phy101', grade: 'B+' },
     { studentId: 'user-3', courseId: 'phy101', grade: 'A' },
+];
+
+export const announcements: Announcement[] = [
+  {
+    id: 'ann-1',
+    title: 'Parent-Teacher Conference',
+    content: 'The quarterly parent-teacher conference will be held next Saturday. Please sign up for a time slot with your child\'s homeroom teacher.',
+    date: new Date('2024-10-20'),
+  },
+  {
+    id: 'ann-2',
+    title: 'School Holiday Announcement',
+    content: 'The school will be closed this coming Friday for a national holiday. Classes will resume on Monday.',
+    date: new Date('2024-10-15'),
+  }
 ];
 
 
