@@ -1,7 +1,6 @@
 "use client"
 import Link from "next/link"
 import {
-  Users,
   BookOpen,
   ClipboardCheck,
   LayoutGrid,
@@ -20,7 +19,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
@@ -33,12 +31,12 @@ export default function TeacherLayout({
   const pathname = usePathname();
 
   const menuItems = [
-    { href: "/teacher", label: "Dashboard", icon: LayoutGrid },
-    { href: "/teacher/classes", label: "My Classes", icon: BookOpen },
-    { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck },
-    { href: "/teacher/attendance", label: "Attendance", icon: Fingerprint },
-    { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles },
-    { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare },
+    { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
+    { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
+    { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
+    { href: "/teacher/attendance", label: "Attendance", icon: Fingerprint, tooltip: "Attendance" },
+    { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
+    { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
   ];
 
   return (
@@ -47,10 +45,11 @@ export default function TeacherLayout({
         <Sidebar>
           <SidebarHeader>
             <Logo />
+            <SidebarTrigger className="absolute right-2 top-3 group-data-[collapsible=icon]:hidden" />
           </SidebarHeader>
           <SidebarContent>
              <div className="px-4 py-2">
-              <p className="text-sm font-semibold text-muted-foreground">Teacher Panel</p>
+              <p className="text-sm font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Teacher Panel</p>
             </div>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -58,10 +57,11 @@ export default function TeacherLayout({
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href || (item.href !== "/teacher" && pathname.startsWith(item.href))}
+                    tooltip={item.tooltip}
                   >
                     <Link href={item.href}>
-                      <item.icon className="h-4 w-4" />
-                      {item.label}
+                      <item.icon />
+                      <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

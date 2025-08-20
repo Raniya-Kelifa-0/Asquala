@@ -31,10 +31,10 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   const menuItems = [
-    { href: "/admin", label: "Dashboard", icon: LayoutGrid },
-    { href: "/admin/users", label: "Manage Users", icon: Users },
-    { href: "/admin/courses", label: "Manage Courses", icon: BookOpen },
-    { href: "/admin/announcements", label: "Announcements", icon: Bell },
+    { href: "/admin", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
+    { href: "/admin/users", label: "Manage Users", icon: Users, tooltip: "Manage Users" },
+    { href: "/admin/courses", label: "Manage Courses", icon: BookOpen, tooltip: "Manage Courses" },
+    { href: "/admin/announcements", label: "Announcements", icon: Bell, tooltip: "Announcements" },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default function AdminLayout({
           </SidebarHeader>
           <SidebarContent>
             <div className="px-4 py-2">
-              <p className="text-sm font-semibold text-muted-foreground">Admin Panel</p>
+              <p className="text-sm font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
             </div>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -54,10 +54,11 @@ export default function AdminLayout({
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href))}
+                    tooltip={item.tooltip}
                   >
                     <Link href={item.href}>
-                      <item.icon className="h-4 w-4" />
-                      {item.label}
+                      <item.icon />
+                      <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -67,10 +68,10 @@ export default function AdminLayout({
           <SidebarFooter>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild tooltip="System Settings">
                         <Link href="#">
-                            <Settings className="h-4 w-4" />
-                            System Settings
+                            <Settings />
+                            <span>System Settings</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

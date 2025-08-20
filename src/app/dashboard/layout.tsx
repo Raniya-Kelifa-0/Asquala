@@ -35,12 +35,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   const menuItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-    { href: "/dashboard/courses", label: "Courses", icon: Book },
-    { href: "/dashboard/grades", label: "My Grades", icon: GraduationCap },
-    { href: "/dashboard/attendance", label: "Attendance", icon: Fingerprint },
-    { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck },
-    { href: "/dashboard/schedule", label: "Schedule", icon: Calendar },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
+    { href: "/dashboard/courses", label: "Courses", icon: Book, tooltip: "Courses" },
+    { href: "/dashboard/grades", label: "My Grades", icon: GraduationCap, tooltip: "My Grades" },
+    { href: "/dashboard/attendance", label: "Attendance", icon: Fingerprint, tooltip: "Attendance" },
+    { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck, tooltip: "Quizzes" },
+    { href: "/dashboard/schedule", label: "Schedule", icon: Calendar, tooltip: "Schedule" },
   ];
 
   return (
@@ -57,10 +57,11 @@ export default function DashboardLayout({
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))}
+                    tooltip={item.tooltip}
                   >
                     <Link href={item.href}>
-                      <item.icon className="h-4 w-4" />
-                      {item.label}
+                      <item.icon />
+                      <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -70,10 +71,10 @@ export default function DashboardLayout({
           <SidebarFooter>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuButton asChild tooltip="Settings">
                         <Link href="#">
-                            <Settings className="h-4 w-4" />
-                            Settings
+                            <Settings />
+                            <span>Settings</span>
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -83,7 +84,7 @@ export default function DashboardLayout({
 
         <div className="flex flex-1 flex-col">
           <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-            <SidebarTrigger className="md:hidden" />
+            <SidebarTrigger className="hidden md:flex" />
             <div className="w-full flex-1">
               <form>
                 <div className="relative">
