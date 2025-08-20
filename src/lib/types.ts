@@ -76,6 +76,17 @@ export type GradebookEntry = {
     grade: string;
 };
 
+export type Exam = {
+  id: string;
+  name: string;
+  grade: string;
+  section: string;
+  subject: string;
+  startDate: Date;
+  endDate: Date;
+  status: 'Scheduled' | 'Completed' | 'Cancelled';
+};
+
 // Types for School Structure
 export type Subject = {
   id: string;

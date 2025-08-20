@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -231,6 +231,15 @@ export const quizzes: Quiz[] = [
   { id: 'q1', title: 'Quiz 1: Variables', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-08-15'), questions: 10 },
   { id: 'q2', title: 'Midterm Exam', courseTitle: 'Fundamentals of Physics', dueDate: new Date('2024-08-22'), questions: 25 },
   { id: 'q3', title: 'Quiz 2: Control Structures', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-09-01'), questions: 15 },
+];
+
+export const exams: Exam[] = [
+  { id: 'exam-1', name: 'Midterm Exam', grade: 'Grade 10', section: 'A', subject: 'Physics', startDate: new Date('2024-10-15'), endDate: new Date('2024-10-15'), status: 'Scheduled' },
+  { id: 'exam-2', name: 'Midterm Exam', grade: 'Grade 10', section: 'B', subject: 'Physics', startDate: new Date('2024-10-15'), endDate: new Date('2024-10-15'), status: 'Scheduled' },
+  { id: 'exam-3', name: 'Final Exam', grade: 'Grade 11', section: 'A', subject: 'Calculus', startDate: new Date('2024-12-10'), endDate: new Date('2024-12-12'), status: 'Scheduled' },
+  { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 10', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
+  { id: 'exam-5', name: 'Pop Quiz', grade: 'Grade 11', section: 'A', subject: 'Advanced CS', startDate: new Date('2024-09-01'), endDate: new Date('2024-09-01'), status: 'Completed' },
+  { id: 'exam-6', name: 'Practice Test', grade: 'Grade 10', section: 'A', subject: 'Computer Science', startDate: new Date('2024-08-25'), endDate: new Date('2024-08-25'), status: 'Cancelled' },
 ];
 
 export const schedule: ScheduleEvent[] = [

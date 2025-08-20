@@ -40,7 +40,7 @@ export default function AdminLayout({
     { href: "/admin/users", label: "Students", icon: GraduationCap, tooltip: "Students" },
     { href: "/admin/teachers", label: "Teachers", icon: Users, tooltip: "Teachers" },
     { href: "/admin/courses", label: "Classes & Subjects", icon: BookOpen, tooltip: "Classes & Subjects" },
-    { href: "#", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
+    { href: "/admin/exams", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
     { href: "#", label: "Finance", icon: Banknote, tooltip: "Finance" },
     { href: "#", label: "Reports & Analytics", icon: LineChart, tooltip: "Reports & Analytics" },
     { href: "/admin/announcements", label: "Communication", icon: MessageSquare, tooltip: "Communication" },
