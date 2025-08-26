@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -5,9 +6,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Users, BookOpen, BarChart3, Clock } from "lucide-react";
-import { courses, user, users } from "@/lib/data";
+import { Users, BookOpen, BarChart3, Clock, Megaphone } from "lucide-react";
+import { courses, user, users, announcements } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
+import { format } from "date-fns";
 
 export default function TeacherDashboard() {
   // Assuming the logged-in user is a teacher. 
@@ -48,18 +50,50 @@ export default function TeacherDashboard() {
         ))}
       </div>
       
-      <section>
-        <h2 className="text-2xl font-semibold font-headline mb-4">My Assigned Courses</h2>
-        {teacherCourses.length > 0 ? (
-           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {teacherCourses.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
-        ) : (
-          <p>You are not assigned to any courses yet.</p>
-        )}
-      </section>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="lg:col-span-2">
+            <h2 className="text-2xl font-semibold font-headline mb-4">My Assigned Courses</h2>
+            {teacherCourses.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {teacherCourses.map((course) => (
+                <CourseCard key={course.id} course={course} />
+                ))}
+            </div>
+            ) : (
+            <p>You are not assigned to any courses yet.</p>
+            )}
+        </section>
+
+        <aside>
+           <h2 className="text-2xl font-semibold font-headline mb-4">Announcements</h2>
+           <Card>
+            <CardContent className="pt-6">
+                {announcements.length > 0 ? (
+                    <div className="space-y-4">
+                    {announcements.map((announcement) => (
+                        <div key={announcement.id} className="flex items-start gap-4">
+                            <div className="p-2 bg-primary/10 text-primary rounded-full">
+                                <Megaphone className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3 className="font-semibold text-sm">{announcement.title}</h3>
+                                <p className="text-xs text-muted-foreground">{format(announcement.date, 'PPP')}</p>
+                                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                                    {announcement.content}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                    <p>No new announcements.</p>
+                    </div>
+                )}
+            </CardContent>
+           </Card>
+        </aside>
+      </div>
 
     </div>
   );
