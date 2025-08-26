@@ -30,7 +30,7 @@ export default function GradesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">My Grades</h1>
+        <h1 className="text-3xl font-bold font-headline">My Grades & Results</h1>
         <p className="text-muted-foreground">
           View your academic performance and track your progress.
         </p>
