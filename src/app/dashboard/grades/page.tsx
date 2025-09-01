@@ -107,7 +107,7 @@ export default function GradesPage() {
           })}
         </div>
 
-        <DialogContent className="max-w-3xl p-0">
+        <DialogContent className="max-w-4xl p-0">
           <DialogHeader className="p-6 pb-0">
               <DialogTitle>Official Report Card</DialogTitle>
               <DialogDescription>
@@ -115,9 +115,9 @@ export default function GradesPage() {
               </DialogDescription>
           </DialogHeader>
            <ReportCardView 
-              studentName={user.name} 
-              studentGrade={user.grade || 'N/A'}
+              student={user}
               grades={selectedQuarterGrades}
+              quarter={selectedQuarterGrades[0]?.quarter || ''}
            />
         </DialogContent>
       </Dialog>
