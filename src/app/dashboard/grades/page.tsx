@@ -9,7 +9,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -21,11 +20,13 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Award, CheckCircle } from "lucide-react";
+import { Award } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { ReportCardView } from "@/components/report-card-view";
 import { cn } from "@/lib/utils";
 import type { Grade } from "@/lib/types";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 export default function GradesPage() {
   const [selectedQuarterGrades, setSelectedQuarterGrades] = useState<Grade[]>([]);
@@ -108,17 +109,21 @@ export default function GradesPage() {
         </div>
 
         <DialogContent className="max-w-4xl p-0">
-          <DialogHeader className="p-6 pb-0">
-              <DialogTitle>Official Report Card</DialogTitle>
-              <DialogDescription>
-                  Your report card for the academic term. You can save or print this page.
-              </DialogDescription>
-          </DialogHeader>
-           <ReportCardView 
-              student={user}
-              grades={selectedQuarterGrades}
-              quarter={selectedQuarterGrades[0]?.quarter || ''}
-           />
+          <ScrollArea className="max-h-[90vh]">
+            <DialogHeader className="p-6 pb-0">
+                <DialogTitle>Official Report Card</DialogTitle>
+                <DialogDescription>
+                    Your report card for the academic term. You can save or print this page.
+                </DialogDescription>
+            </DialogHeader>
+            <ReportCardView 
+                student={user}
+                grades={selectedQuarterGrades}
+                quarter={selectedQuarterGrades[0]?.quarter || ''}
+                rank={{ position: 5, total: 25 }}
+                conduct="A"
+            />
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>
