@@ -8,7 +8,6 @@ import {
   ClipboardCheck,
   Search,
   Settings,
-  Fingerprint,
   Bell,
   Award,
 } from "lucide-react"
@@ -40,7 +39,6 @@ export default function DashboardLayout({
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/dashboard/courses", label: "Courses", icon: Book, tooltip: "Courses" },
     { href: "/dashboard/grades", label: "Grades & Results", icon: GraduationCap, tooltip: "Grades & Results" },
-    { href: "/dashboard/attendance", label: "Attendance", icon: Fingerprint, tooltip: "Attendance" },
     { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck, tooltip: "Quizzes" },
     { href: "/dashboard/schedule", label: "Schedule", icon: Calendar, tooltip: "Schedule" },
     { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
