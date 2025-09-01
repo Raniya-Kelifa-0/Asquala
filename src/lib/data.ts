@@ -257,10 +257,13 @@ export const reportCardStatus: ReportCardStatus = {
 };
 
 export const quizzes: Quiz[] = [
+  // Quarter 1
   { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
+  { id: 'q7', title: 'Fractions Practice', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-09-28'), questions: 10, quarter: 'Quarter 1', type: 'Practice Test' },
   { id: 'q2', title: 'Grammar Practice', courseTitle: 'English for Grade 6', dueDate: new Date('2024-09-20'), questions: 20, quarter: 'Quarter 1', type: 'Practice Test' },
   { id: 'q3', title: 'Mid-term Exam Prep', courseTitle: 'Environmental Science for Grade 6', dueDate: new Date('2024-10-01'), questions: 30, quarter: 'Quarter 1', type: 'Practice Test' },
   
+  // Quarter 2
   { id: 'q4', title: 'Verb Conjugation', courseTitle: 'Amharic for Grade 6', dueDate: new Date('2024-11-10'), questions: 15, quarter: 'Quarter 2', type: 'Quiz' },
   { id: 'q5', title: 'Geometry Basics', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-11-25'), questions: 10, quarter: 'Quarter 2', type: 'Quiz' },
   { id: 'q6', title: 'End of Quarter Review', courseTitle: 'English for Grade 6', dueDate: new Date('2024-12-05'), questions: 40, quarter: 'Quarter 2', type: 'Practice Test' },
@@ -310,3 +313,5 @@ export let announcements: Announcement[] = [
 
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
+
+    
