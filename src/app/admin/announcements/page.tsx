@@ -29,6 +29,7 @@ import type { Announcement } from "@/lib/types";
 
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleCreateAnnouncement = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,9 +46,8 @@ export default function AnnouncementsPage() {
     
     setAnnouncements([newAnnouncement, ...announcements]);
     
-    // In a real app, you would also close the dialog here.
-    // For simplicity, we'll let the user close it manually.
     form.reset();
+    setIsDialogOpen(false); // Close the dialog
   };
 
   return (
@@ -59,7 +59,7 @@ export default function AnnouncementsPage() {
             Create and manage announcements for all users.
           </p>
         </div>
-        <Dialog>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -124,7 +124,7 @@ export default function AnnouncementsPage() {
                         <h3 className="font-semibold">{announcement.title}</h3>
                         <p className="text-xs text-muted-foreground">{format(announcement.date, 'PPP')}</p>
                     </div>
-                  <p className="text-sm text-muted-foreground mt-1 truncate">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {announcement.content}
                   </p>
                 </div>
