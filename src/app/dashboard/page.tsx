@@ -27,14 +27,16 @@ export default function Dashboard() {
       </div>
 
        {user.grade === 'Grade 6' && (
-        <Alert className="relative overflow-hidden border-0 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] text-primary-foreground animate-gradient">
+        <Alert className="relative overflow-hidden border-0 bg-gradient-to-r from-primary via-accent to-primary text-primary-foreground">
             <div className="absolute inset-0 bg-black/20"></div>
-            <div className="relative z-10">
-                <Trophy className="h-4 w-4 !text-primary-foreground" />
-                <AlertTitle className="font-bold">Milestone: Regional Exam Year!</AlertTitle>
-                <AlertDescription>
-                    This is a key academic year. Your performance in the Grade 6 regional exam will determine your progression to Middle School. Stay focused!
-                </AlertDescription>
+            <div className="relative z-10 flex items-start gap-3">
+                <span className="text-2xl" role="img" aria-label="Trophy Emoji">🏆</span>
+                <div>
+                    <AlertTitle className="font-bold">Milestone: National Exam Year!</AlertTitle>
+                    <AlertDescription>
+                        This is a key academic year. Your performance in the Grade 6 national exam will determine your progression to Middle School. Stay focused!
+                    </AlertDescription>
+                </div>
             </div>
         </Alert>
        )}
