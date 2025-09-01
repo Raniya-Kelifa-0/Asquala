@@ -3,12 +3,12 @@ import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance
 
 export const user: User = {
   id: 'user-1',
-  name: 'Alex Johnson',
+  name: 'Mohammed',
   email: 'learner@example.com',
   avatarUrl: 'https://placehold.co/100x100.png',
   role: 'Student',
   studentId: 'ASQ-001',
-  grade: 'Grade 9',
+  grade: 'Grade 6',
   section: 'A',
   attendancePercentage: 95,
   averageScore: 88,
@@ -48,7 +48,7 @@ const students: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png', 
     role: 'Student',
     studentId: 'ASQ-002',
-    grade: 'Grade 9',
+    grade: 'Grade 8',
     section: 'A',
     attendancePercentage: 85,
     averageScore: 76,
