@@ -43,7 +43,7 @@ export type UserProgress = {
 export type Grade = {
   courseId: string;
   courseTitle: string;
-  grade: string;
+  grade: number;
   quarter: string;
 };
 
@@ -73,7 +73,7 @@ export type Attendance = {
 export type GradebookEntry = {
     studentId: string;
     courseId: string;
-    grade: string;
+    grade: number | null;
 };
 
 export type Exam = {
@@ -109,7 +109,7 @@ export type Section = {
 };
 
 export type SchoolGrade = {
-  id: string;
+  id:string;
   name: string;
   sections: Section[];
 };

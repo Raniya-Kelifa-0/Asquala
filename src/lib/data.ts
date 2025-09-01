@@ -5,7 +5,7 @@ export const user: User = {
   id: 'user-1',
   name: 'Mohammed',
   email: 'learner@example.com',
-  avatarUrl: 'https://placehold.co/100x100.png',
+  avatarUrl: '/asq.png',
   role: 'Student',
   studentId: 'ASQ-001',
   grade: 'Grade 6',
@@ -240,14 +240,14 @@ export const schoolStructure: SchoolGrade[] = [
 
 
 export const grades: Grade[] = [
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A-', quarter: 'Quarter 1' },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'B+', quarter: 'Quarter 1' },
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 'A', quarter: 'Quarter 2' },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 'A-', quarter: 'Quarter 2' },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A', quarter: 'Quarter 3' },
-  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 'B', quarter: 'Quarter 3' },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 'A+', quarter: 'Quarter 4' },
-  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 'A-', quarter: 'Quarter 4' },
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 92, quarter: 'Quarter 1' },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 88, quarter: 'Quarter 1' },
+  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 95, quarter: 'Quarter 2' },
+  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 91, quarter: 'Quarter 2' },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 97, quarter: 'Quarter 3' },
+  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 82, quarter: 'Quarter 3' },
+  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 98, quarter: 'Quarter 4' },
+  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 90, quarter: 'Quarter 4' },
 ];
 
 export const quizzes: Quiz[] = [
@@ -278,11 +278,11 @@ export const attendance: Attendance[] = [
 ];
 
 export const gradebookData: GradebookEntry[] = [
-    { studentId: 'user-1', courseId: 'cs101', grade: 'A-' },
-    { studentId: 'user-3', courseId: 'cs101', grade: 'B' },
-    { studentId: 'user-4', courseId: 'cs101', grade: 'C+' },
-    { studentId: 'user-1', courseId: 'phy101', grade: 'B+' },
-    { studentId: 'user-3', courseId: 'phy101', grade: 'A' },
+    { studentId: 'user-1', courseId: 'cs101', grade: 92 },
+    { studentId: 'user-3', courseId: 'cs101', grade: 85 },
+    { studentId: 'user-4', courseId: 'cs101', grade: 78 },
+    { studentId: 'user-1', courseId: 'phy101', grade: 88 },
+    { studentId: 'user-3', courseId: 'phy101', grade: 91 },
 ];
 
 export let announcements: Announcement[] = [

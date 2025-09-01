@@ -40,10 +40,11 @@ export default function GradebookPage() {
   const { toast } = useToast();
 
   const handleGradeChange = (studentId: string, newGrade: string) => {
+    const gradeValue = newGrade === '' ? null : Number(newGrade);
     setGradebookData(prevData =>
       prevData.map(entry =>
         entry.studentId === studentId && entry.courseId === selectedCourse
-          ? { ...entry, grade: newGrade }
+          ? { ...entry, grade: gradeValue }
           : entry
       )
     );
@@ -96,8 +97,8 @@ export default function GradebookPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Student</TableHead>
-                <TableHead className="w-[150px]">Current Grade</TableHead>
-                <TableHead className="w-[150px]">Update Grade</TableHead>
+                <TableHead className="w-[150px]">Current Score</TableHead>
+                <TableHead className="w-[150px]">Update Score</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -119,14 +120,16 @@ export default function GradebookPage() {
                             </div>
                         </div>
                         </TableCell>
-                        <TableCell className="font-medium text-center">{entry.grade || 'N/A'}</TableCell>
+                        <TableCell className="font-medium text-center">{entry.grade !== null ? entry.grade : 'N/A'}</TableCell>
                         <TableCell>
                             <Input 
-                                type="text" 
-                                placeholder="e.g., A-"
-                                defaultValue={entry.grade}
+                                type="number" 
+                                placeholder="e.g., 85"
+                                value={entry.grade ?? ''}
                                 onChange={(e) => handleGradeChange(student.id, e.target.value)}
                                 className="max-w-[100px]"
+                                max="100"
+                                min="0"
                             />
                         </TableCell>
                     </TableRow>

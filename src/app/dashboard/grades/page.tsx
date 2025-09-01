@@ -18,10 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export default function GradesPage() {
-  const getGradeColor = (grade: string) => {
-    if (grade.startsWith('A')) return 'bg-green-500 hover:bg-green-500';
-    if (grade.startsWith('B')) return 'bg-blue-500 hover:bg-blue-500';
-    if (grade.startsWith('C')) return 'bg-yellow-500 hover:bg-yellow-500';
+  const getGradeColor = (grade: number) => {
+    if (grade >= 90) return 'bg-green-500 hover:bg-green-500';
+    if (grade >= 80) return 'bg-blue-500 hover:bg-blue-500';
+    if (grade >= 70) return 'bg-yellow-500 hover:bg-yellow-500';
     return 'bg-red-500 hover:bg-red-500';
   };
 
@@ -47,7 +47,7 @@ export default function GradesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Course</TableHead>
-                    <TableHead className="text-right">Grade</TableHead>
+                    <TableHead className="text-right">Score</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -55,7 +55,7 @@ export default function GradesPage() {
                     <TableRow key={grade.courseId}>
                       <TableCell className="font-medium">{grade.courseTitle}</TableCell>
                       <TableCell className="text-right">
-                        <Badge className={cn("text-white", getGradeColor(grade.grade))}>{grade.grade}</Badge>
+                        <Badge className={cn("text-white w-12 justify-center", getGradeColor(grade.grade))}>{grade.grade}</Badge>
                       </TableCell>
                     </TableRow>
                   ))}
