@@ -81,8 +81,8 @@ export default function DashboardLayout({
         </Sidebar>
 
         <div className="flex flex-1 flex-col">
-          <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-            <SidebarTrigger className="hidden md:flex" />
+          <header className="flex h-14 items-center gap-4 border-b bg-primary text-primary-foreground px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+            <SidebarTrigger className="hidden md:flex hover:bg-primary/90" />
             <div className="w-full flex-1">
               <form>
                 <div className="relative">

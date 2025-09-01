@@ -69,8 +69,8 @@ export default function TeacherLayout({
         </Sidebar>
 
         <div className="flex flex-1 flex-col">
-          <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-            <SidebarTrigger className="md:hidden" />
+          <header className="flex h-14 items-center gap-4 border-b bg-primary text-primary-foreground px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+            <SidebarTrigger className="md:hidden hover:bg-primary/90" />
             <div className="w-full flex-1" />
             <UserNav />
           </header>
