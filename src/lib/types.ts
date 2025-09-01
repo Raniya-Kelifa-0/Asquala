@@ -47,7 +47,7 @@ export type Grade = {
   quarter: string;
 };
 
-export type CertificateStatus = {
+export type ReportCardStatus = {
   [quarter: string]: boolean;
 };
 

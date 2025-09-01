@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { grades, user, certificateStatus } from "@/lib/data";
+import { grades, user, reportCardStatus } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Award, CheckCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
-import { CertificateView } from "@/components/certificate-view";
+import { ReportCardView } from "@/components/report-card-view";
 import { cn } from "@/lib/utils";
 import type { Grade } from "@/lib/types";
 
@@ -39,7 +39,7 @@ export default function GradesPage() {
 
   const quarters = [...new Set(grades.map(g => g.quarter))].sort();
 
-  const handleViewCertificate = (quarter: string) => {
+  const handleViewReportCard = (quarter: string) => {
     const gradesForQuarter = grades.filter(g => g.quarter === quarter);
     setSelectedQuarterGrades(gradesForQuarter);
   };
@@ -49,14 +49,14 @@ export default function GradesPage() {
       <div>
         <h1 className="text-3xl font-bold font-headline">My Grades & Results</h1>
         <p className="text-muted-foreground">
-          View your academic performance by quarter and generate approved certificates.
+          View your academic performance by quarter and generate approved report cards.
         </p>
       </div>
 
       <Dialog>
         <div className="space-y-6">
           {quarters.map(quarter => {
-            const isApproved = certificateStatus[quarter];
+            const isApproved = reportCardStatus[quarter];
             const gradesForQuarter = grades.filter(g => g.quarter === quarter);
             const averageScore = gradesForQuarter.reduce((acc, g) => acc + g.grade, 0) / gradesForQuarter.length;
 
@@ -71,14 +71,14 @@ export default function GradesPage() {
                   </div>
                   {isApproved ? (
                      <DialogTrigger asChild>
-                        <Button onClick={() => handleViewCertificate(quarter)}>
+                        <Button onClick={() => handleViewReportCard(quarter)}>
                             <Award className="mr-2 h-4 w-4" />
-                            View Certificate
+                            View Report Card
                         </Button>
                      </DialogTrigger>
                   ) : (
                     <Button disabled variant="outline">
-                      Certificate Pending
+                      Report Card Pending
                     </Button>
                   )}
                 </CardHeader>
@@ -109,12 +109,12 @@ export default function GradesPage() {
 
         <DialogContent className="max-w-3xl p-0">
           <DialogHeader className="p-6 pb-0">
-              <DialogTitle>Certificate of Achievement</DialogTitle>
+              <DialogTitle>Official Report Card</DialogTitle>
               <DialogDescription>
-                  Your certificate for the academic term. You can save or print this page.
+                  Your report card for the academic term. You can save or print this page.
               </DialogDescription>
           </DialogHeader>
-           <CertificateView 
+           <ReportCardView 
               studentName={user.name} 
               studentGrade={user.grade || 'N/A'}
               grades={selectedQuarterGrades}

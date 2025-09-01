@@ -7,14 +7,14 @@ import { Separator } from "@/components/ui/separator";
 import { Star, Award, MessageSquare } from "lucide-react";
 import Image from "next/image";
 
-interface CertificateViewProps {
+interface ReportCardViewProps {
   studentName: string;
   studentGrade: string;
   grades: Grade[];
 }
 
-export function CertificateView({ studentName, studentGrade, grades }: CertificateViewProps) {
-  const averageScore = grades.reduce((acc, g) => acc + g.grade, 0) / grades.length;
+export function ReportCardView({ studentName, studentGrade, grades }: ReportCardViewProps) {
+  const averageScore = grades.length > 0 ? grades.reduce((acc, g) => acc + g.grade, 0) / grades.length : 0;
   const rank = 3; // Mock data for rank
 
   return (
@@ -26,16 +26,16 @@ export function CertificateView({ studentName, studentGrade, grades }: Certifica
                 <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
                 <div>
                     <h1 className="text-3xl font-bold font-headline text-primary">Asquala International Academy</h1>
-                    <p className="text-muted-foreground">Certificate of Achievement</p>
+                    <p className="text-muted-foreground">Official Report Card</p>
                 </div>
             </div>
         </header>
 
         <main className="space-y-6">
             <div className="text-center">
-                <p className="text-lg">This certificate is proudly presented to</p>
+                <p className="text-lg">This report card is for</p>
                 <h2 className="text-4xl font-bold font-headline animate-gradient bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] bg-clip-text text-transparent my-2">{studentName}</h2>
-                <p className="text-lg">for outstanding academic performance in <span className="font-semibold">{studentGrade}</span>.</p>
+                <p className="text-lg">for academic performance in <span className="font-semibold">{studentGrade}</span>.</p>
             </div>
 
             <Separator />

@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, CertificateStatus } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -251,7 +251,7 @@ export const grades: Grade[] = [
   { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 88, quarter: 'Quarter 2' },
 ];
 
-export const certificateStatus: CertificateStatus = {
+export const reportCardStatus: ReportCardStatus = {
   'Quarter 1': true, // Approved by teacher
   'Quarter 2': false, // Pending approval
 };
