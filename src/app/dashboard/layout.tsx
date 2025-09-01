@@ -39,7 +39,7 @@ export default function DashboardLayout({
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/dashboard/courses", label: "Courses", icon: Book, tooltip: "Courses" },
     { href: "/dashboard/grades", label: "Grades & Results", icon: GraduationCap, tooltip: "Grades & Results" },
-    { href: "/dashboard/quizzes", label: "Quizzes", icon: ClipboardCheck, tooltip: "Quizzes" },
+    { href: "/dashboard/quizzes", label: "Quizzes & Practice Tests", icon: ClipboardCheck, tooltip: "Quizzes & Practice Tests" },
     { href: "/dashboard/schedule", label: "Schedule", icon: Calendar, tooltip: "Schedule" },
     { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
     { href: "/dashboard/certificates", label: "Certificates", icon: Award, tooltip: "Certificates" },

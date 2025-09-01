@@ -57,6 +57,8 @@ export type Quiz = {
   courseTitle: string;
   dueDate: Date;
   questions: number;
+  quarter: string;
+  type: 'Quiz' | 'Practice Test';
 };
 
 export type ScheduleEvent = {

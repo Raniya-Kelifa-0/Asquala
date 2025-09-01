@@ -257,9 +257,13 @@ export const reportCardStatus: ReportCardStatus = {
 };
 
 export const quizzes: Quiz[] = [
-  { id: 'q1', title: 'Quiz 1: Variables', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-08-15'), questions: 10 },
-  { id: 'q2', title: 'Midterm Exam', courseTitle: 'Fundamentals of Physics', dueDate: new Date('2024-08-22'), questions: 25 },
-  { id: 'q3', title: 'Quiz 2: Control Structures', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-09-01'), questions: 15 },
+  { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
+  { id: 'q2', title: 'Grammar Practice', courseTitle: 'English for Grade 6', dueDate: new Date('2024-09-20'), questions: 20, quarter: 'Quarter 1', type: 'Practice Test' },
+  { id: 'q3', title: 'Mid-term Exam Prep', courseTitle: 'Environmental Science for Grade 6', dueDate: new Date('2024-10-01'), questions: 30, quarter: 'Quarter 1', type: 'Practice Test' },
+  
+  { id: 'q4', title: 'Verb Conjugation', courseTitle: 'Amharic for Grade 6', dueDate: new Date('2024-11-10'), questions: 15, quarter: 'Quarter 2', type: 'Quiz' },
+  { id: 'q5', title: 'Geometry Basics', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-11-25'), questions: 10, quarter: 'Quarter 2', type: 'Quiz' },
+  { id: 'q6', title: 'End of Quarter Review', courseTitle: 'English for Grade 6', dueDate: new Date('2024-12-05'), questions: 40, quarter: 'Quarter 2', type: 'Practice Test' },
 ];
 
 export const exams: Exam[] = [
