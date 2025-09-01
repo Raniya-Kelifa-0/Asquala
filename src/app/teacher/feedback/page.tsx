@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -13,14 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles, Loader2, Copy, Check } from "lucide-react";
 import { generateFeedback } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AIFeedbackPage() {
   const [assignmentTopic, setAssignmentTopic] = useState("");
   const [studentSubmission, setStudentSubmission] = useState("");
   const [generatedFeedback, setGeneratedFeedback] = useState("");
   const [isGenerating, startGenerationTransition] = useTransition();
+  const [isCopied, setIsCopied] = useState(false);
+  const { toast } = useToast();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -33,6 +37,20 @@ export default function AIFeedbackPage() {
       });
       setGeneratedFeedback(feedback);
     });
+  };
+
+  const handleCopy = () => {
+    if (generatedFeedback) {
+      navigator.clipboard.writeText(generatedFeedback);
+      toast({
+        title: "Feedback Copied!",
+        description: "The generated feedback is now in your clipboard.",
+      });
+      setIsCopied(true);
+      setTimeout(() => {
+        setIsCopied(false);
+      }, 2000);
+    }
   };
 
   return (
@@ -90,11 +108,22 @@ export default function AIFeedbackPage() {
         </Card>
 
         <Card className="sticky top-24">
-          <CardHeader>
-            <CardTitle>Generated Feedback</CardTitle>
-            <CardDescription>
-              Review and use the AI-generated feedback below.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-start justify-between">
+            <div>
+                <CardTitle>Generated Feedback</CardTitle>
+                <CardDescription>
+                Review and use the AI-generated feedback below.
+                </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleCopy}
+              disabled={!generatedFeedback || isCopied}
+            >
+              {isCopied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              <span className="sr-only">Copy Feedback</span>
+            </Button>
           </CardHeader>
           <CardContent className="min-h-[250px]">
             {isGenerating ? (
