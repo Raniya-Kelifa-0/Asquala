@@ -2,7 +2,7 @@
 import { CourseCard } from "@/components/course-card"
 import { courses, user, userProgress, announcements } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Bell, AlertTriangle } from "lucide-react"
+import { Bell, AlertTriangle, Trophy } from "lucide-react"
 import { format } from "date-fns"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
@@ -27,12 +27,15 @@ export default function Dashboard() {
       </div>
 
        {user.grade === 'Grade 6' && (
-        <Alert variant="destructive" className="border-yellow-500/50 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400">
-            <AlertTriangle className="h-4 w-4 !text-yellow-600 dark:!text-yellow-400" />
-            <AlertTitle className="font-bold">Important: Regional Exam Year</AlertTitle>
-            <AlertDescription>
-                This is a key academic year. Your performance in the Grade 6 regional exam will determine your progression to Middle School. Stay focused!
-            </AlertDescription>
+        <Alert className="relative overflow-hidden border-0 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] text-primary-foreground animate-gradient">
+            <div className="absolute inset-0 bg-black/20"></div>
+            <div className="relative z-10">
+                <Trophy className="h-4 w-4 !text-primary-foreground" />
+                <AlertTitle className="font-bold">Milestone: Regional Exam Year!</AlertTitle>
+                <AlertDescription>
+                    This is a key academic year. Your performance in the Grade 6 regional exam will determine your progression to Middle School. Stay focused!
+                </AlertDescription>
+            </div>
         </Alert>
        )}
 
