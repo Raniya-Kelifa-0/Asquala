@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -25,7 +25,7 @@ const teachers: User[] = [
     role: 'Teacher',
     teacherId: 'T-001',
     subjects: ['Physics', 'Chemistry'],
-    classesTaught: ['Grade 9A', 'Grade 9B', 'Grade 11 Natural Science'],
+    classesTaught: ['Grade 8A', 'Grade 8B', 'Grade 9A'],
   },
   { 
     id: 'user-6', 
@@ -310,8 +310,30 @@ export let announcements: Announcement[] = [
   }
 ];
 
+export const messages: Message[] = [
+  {
+    id: 'msg-1',
+    senderId: 'user-2', // Dr. Evelyn Reed
+    recipientId: 'user-3', // Samuel Green
+    text: "Hi Samuel, just a reminder about the upcoming physics test on Friday. Let me know if you have any questions!",
+    timestamp: new Date('2024-10-22T10:00:00Z'),
+  },
+  {
+    id: 'msg-2',
+    senderId: 'user-3', // Samuel Green
+    recipientId: 'user-2', // Dr. Evelyn Reed
+    text: "Thanks, Dr. Reed. I was wondering if we could go over the chapter on optics again?",
+    timestamp: new Date('2024-10-22T10:05:00Z'),
+  },
+   {
+    id: 'msg-3',
+    senderId: 'user-2', // Dr. Evelyn Reed
+    recipientId: 'user-1', // Mohammed
+    text: "Hello Mohammed, I've reviewed your latest essay. Excellent work on the introduction, it really captures the reader's attention. Let's work on developing the conclusion a bit more.",
+    timestamp: new Date('2024-10-21T14:30:00Z'),
+  },
+];
+
 
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
-
-    

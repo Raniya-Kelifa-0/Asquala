@@ -100,6 +100,14 @@ export type Announcement = {
   date: Date;
 };
 
+export type Message = {
+  id: string;
+  senderId: string;
+  recipientId: string;
+  text: string;
+  timestamp: Date;
+};
+
 // Types for School Structure
 export type Subject = {
   id: string;

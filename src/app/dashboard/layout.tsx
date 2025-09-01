@@ -8,6 +8,7 @@ import {
   Search,
   Settings,
   Bell,
+  MessageSquare,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -38,6 +39,7 @@ export default function DashboardLayout({
     { href: "/dashboard/courses", label: "Courses", icon: Book, tooltip: "Courses" },
     { href: "/dashboard/grades", label: "Grades & Results", icon: GraduationCap, tooltip: "Grades & Results" },
     { href: "/dashboard/quizzes", label: "Quizzes & Practice Tests", icon: ClipboardCheck, tooltip: "Quizzes & Practice Tests" },
+    { href: "/dashboard/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
     { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
   ];
 
