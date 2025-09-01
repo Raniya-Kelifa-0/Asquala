@@ -5,9 +5,9 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Accordion,
@@ -53,39 +53,36 @@ export default function QuizzesPage() {
                     </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-6">
-                    <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {Object.entries(subjects).map(([subject, tests]) => (
-                        <div key={subject}>
-                            <h3 className="font-semibold mb-4 text-lg border-b pb-2">{subject}</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <Card key={subject}>
+                            <CardHeader>
+                                <CardTitle>{subject}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
                                 {tests.map((quiz) => (
-                                    <Card key={quiz.id} className="flex flex-col">
-                                        <CardHeader>
-                                            <CardTitle className="flex items-center gap-2">
-                                                <FileText className="text-primary h-5 w-5" />
-                                                {quiz.title}
-                                            </CardTitle>
-                                            <CardDescription>
+                                    <div key={quiz.id} className="p-4 rounded-md border bg-muted/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-2">
                                                  <Badge variant={quiz.type === 'Quiz' ? 'default' : 'secondary'}>{quiz.type}</Badge>
-                                            </CardDescription>
-                                        </CardHeader>
-                                        <CardContent className="flex-grow space-y-2">
-                                            <div className="flex items-center text-sm text-muted-foreground">
-                                                <HelpCircle className="mr-2 h-4 w-4" />
-                                                <span>{quiz.questions} questions</span>
+                                                 <h4 className="font-semibold">{quiz.title}</h4>
                                             </div>
-                                            <div className="flex items-center text-sm text-muted-foreground">
-                                                <Clock className="mr-2 h-4 w-4" />
-                                                <span>Due by {format(quiz.dueDate, 'PPP')}</span>
+                                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                                                <div className="flex items-center">
+                                                    <HelpCircle className="mr-1.5 h-3 w-3" />
+                                                    <span>{quiz.questions} questions</span>
+                                                </div>
+                                                <div className="flex items-center">
+                                                    <Clock className="mr-1.5 h-3 w-3" />
+                                                    <span>Due by {format(quiz.dueDate, 'PPP')}</span>
+                                                </div>
                                             </div>
-                                        </CardContent>
-                                        <CardFooter>
-                                            <Button className="w-full">Start {quiz.type}</Button>
-                                        </CardFooter>
-                                    </Card>
+                                        </div>
+                                        <Button size="sm" className="w-full sm:w-auto">Start</Button>
+                                    </div>
                                 ))}
-                            </div>
-                        </div>
+                            </CardContent>
+                        </Card>
                     ))}
                     </div>
                 </AccordionContent>
