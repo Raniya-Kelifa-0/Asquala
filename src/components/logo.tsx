@@ -5,7 +5,7 @@ export default function Logo() {
   return (
     <Link href="/" className="flex items-center h-full gap-2 group-data-[collapsible=icon]:justify-center">
       <Image 
-        src="/asq.png" 
+        src="https://picsum.photos/120/30" 
         alt="Asquala Logo" 
         width={120} 
         height={30}
