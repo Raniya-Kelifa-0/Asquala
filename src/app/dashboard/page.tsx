@@ -2,8 +2,9 @@
 import { CourseCard } from "@/components/course-card"
 import { courses, user, userProgress, announcements } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Bell } from "lucide-react"
+import { Bell, AlertTriangle } from "lucide-react"
 import { format } from "date-fns"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function Dashboard() {
   const enrolledCourses = courses.filter((course) =>
@@ -24,6 +25,16 @@ export default function Dashboard() {
           Continue your learning journey and achieve your goals.
         </p>
       </div>
+
+       {user.grade === 'Grade 6' && (
+        <Alert variant="destructive" className="border-yellow-500/50 bg-yellow-500/10 text-yellow-700 dark:text-yellow-400">
+            <AlertTriangle className="h-4 w-4 !text-yellow-600 dark:!text-yellow-400" />
+            <AlertTitle className="font-bold">Important: Regional Exam Year</AlertTitle>
+            <AlertDescription>
+                This is a key academic year. Your performance in the Grade 6 regional exam will determine your progression to Middle School. Stay focused!
+            </AlertDescription>
+        </Alert>
+       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2">

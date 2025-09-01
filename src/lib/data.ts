@@ -112,14 +112,61 @@ export const users: User[] = [
 ];
 
 export const userProgress: UserProgress = {
-    enrolledCourseIds: ['cs101', 'phy101', 'art101', 'math202'],
+    enrolledCourseIds: ['eng6', 'math6', 'envsci6', 'amh6'],
     completedLessonIds: {
-        'cs101': ['cs101-1', 'cs101-2'],
-        'phy101': ['phy101-1'],
+        'eng6': ['eng6-1'],
+        'math6': ['math6-1', 'math6-2'],
     },
 };
 
 export const courses: Course[] = [
+  {
+    id: 'eng6',
+    title: 'English for Grade 6',
+    description: 'Develop your English language skills, including reading, writing, and comprehension, as per the Grade 6 curriculum.',
+    category: 'Languages',
+    image: 'https://placehold.co/600x400.png',
+    lessons: [
+      { id: 'eng6-1', title: 'Reading Comprehension', content: 'Learn to analyze texts and understand their meaning...' },
+      { id: 'eng6-2', title: 'Grammar and Punctuation', content: 'Master the rules of English grammar...' },
+      { id: 'eng6-3', title: 'Creative Writing', content: 'Express your ideas through stories and poems...' },
+    ],
+  },
+  {
+    id: 'math6',
+    title: 'Mathematics for Grade 6',
+    description: 'Covering key mathematical concepts for Grade 6, including arithmetic, geometry, and basic algebra.',
+    category: 'Mathematics',
+    image: 'https://placehold.co/600x400.png',
+    lessons: [
+      { id: 'math6-1', title: 'Advanced Arithmetic', content: 'Working with fractions, decimals, and percentages...' },
+      { id: 'math6-2', title: 'Introduction to Geometry', content: 'Learn about shapes, angles, and measurements...' },
+      { id: 'math6-3', title: 'Problem Solving', content: 'Apply mathematical concepts to solve real-world problems...' },
+    ],
+  },
+  {
+    id: 'envsci6',
+    title: 'Environmental Science for Grade 6',
+    description: 'Explore the natural world, ecosystems, and the importance of environmental conservation.',
+    category: 'Science',
+    image: 'https://placehold.co/600x400.png',
+    lessons: [
+        { id: 'envsci6-1', title: 'Ecosystems and Biomes', content: 'Learn about different types of ecosystems...' },
+        { id: 'envsci6-2', title: 'The Water Cycle', content: 'Understand the process of evaporation, condensation, and precipitation...' },
+        { id: 'envsci6-3', title: 'Conservation', content: 'Learn why it is important to protect our planet...' },
+    ],
+  },
+  {
+    id: 'amh6',
+    title: 'Amharic for Grade 6',
+    description: 'Enhance your Amharic language proficiency through reading, writing, and grammar exercises.',
+    category: 'Languages',
+    image: 'https://placehold.co/600x400.png',
+    lessons: [
+        { id: 'amh6-1', title: 'Advanced Reading', content: 'Analyze complex Amharic texts...' },
+        { id: 'amh6-2', title: 'Writing Skills', content: 'Practice writing essays and formal letters...' },
+    ],
+  },
   {
     id: 'cs101',
     title: 'Introduction to Computer Science',
@@ -129,45 +176,6 @@ export const courses: Course[] = [
     lessons: [
       { id: 'cs101-1', title: 'Welcome to CS101', content: 'This is the introductory lesson...' },
       { id: 'cs101-2', title: 'Variables and Data Types', content: 'Learn about different data types like integers, strings, and booleans...' },
-      { id: 'cs101-3', title: 'Control Structures', content: 'Understand if-statements, loops, and functions...' },
-      { id: 'cs101-4', title: 'Basic Algorithms', content: 'Explore fundamental algorithms like sorting and searching...' },
-    ],
-  },
-  {
-    id: 'phy101',
-    title: 'Fundamentals of Physics',
-    description: 'Explore the basic principles of classical mechanics, thermodynamics, and electromagnetism.',
-    category: 'Science',
-    image: 'https://placehold.co/600x400.png',
-    lessons: [
-      { id: 'phy101-1', title: 'Introduction to Mechanics', content: 'Learn about Newton\'s laws of motion...' },
-      { id: 'phy101-2', title: 'Work and Energy', content: 'Understand the concepts of kinetic and potential energy...' },
-      { id: 'phy101-3', title: 'Thermodynamics', content: 'Explore the laws of thermodynamics...' },
-    ],
-  },
-  {
-    id: 'art101',
-    title: 'History of Modern Art',
-    description: 'A journey through the major art movements of the 20th century, from Cubism to Pop Art.',
-    category: 'Arts & Humanities',
-    image: 'https://placehold.co/600x400.png',
-    lessons: [
-        { id: 'art101-1', title: 'The Rise of Modernism', content: 'An overview of the cultural shifts that led to modern art...' },
-        { id: 'art101-2', title: 'Cubism and Picasso', content: 'Explore the revolutionary style of Cubism...' },
-        { id: 'art101-3', title: 'Surrealism and Dreams', content: 'Dive into the subconscious with Surrealist artists...' },
-        { id: 'art101-4', title: 'Abstract Expressionism', content: 'Discover the bold and emotional works of the New York School...' },
-    ],
-  },
-  {
-    id: 'math202',
-    title: 'Linear Algebra',
-    description: 'Learn about vector spaces, matrices, and linear transformations. Essential for many fields in science and engineering.',
-    category: 'Mathematics',
-    image: 'https://placehold.co/600x400.png',
-    lessons: [
-        { id: 'math202-1', title: 'Vectors and Spaces', content: 'Introduction to vector spaces and linear combinations...' },
-        { id: 'math202-2', title: 'Matrix Operations', content: 'Learn how to add, subtract, and multiply matrices...' },
-        { id: 'math202-3', title: 'Determinants', content: 'Calculate determinants and understand their properties...' },
     ],
   },
 ];
@@ -175,7 +183,7 @@ export const courses: Course[] = [
 export const schoolStructure: SchoolGrade[] = [
   {
     id: 'grade-8',
-    name: 'Grade 8',
+    name: 'Grade 8 (Middle School)',
     sections: [
       {
         id: 'sec-8a',
@@ -191,7 +199,7 @@ export const schoolStructure: SchoolGrade[] = [
   },
   {
     id: 'grade-9',
-    name: 'Grade 9',
+    name: 'Grade 9 (High School)',
     sections: [
       {
         id: 'sec-9a',
@@ -206,7 +214,7 @@ export const schoolStructure: SchoolGrade[] = [
   },
   {
     id: 'grade-12',
-    name: 'Grade 12',
+    name: 'Grade 12 (High School)',
     sections: [
       {
         id: 'sec-12-ns',
