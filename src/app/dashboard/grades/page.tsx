@@ -21,7 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Award } from "lucide-react";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { CertificateView } from "@/components/certificate-view";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +54,12 @@ export default function GradesPage() {
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-3xl p-0">
+            <DialogHeader className="p-6 pb-0">
+                <DialogTitle>Certificate of Achievement</DialogTitle>
+                <DialogDescription>
+                    Your certificate for the academic term. You can save or print this page.
+                </DialogDescription>
+            </DialogHeader>
              <CertificateView 
                 studentName={user.name} 
                 studentGrade={user.grade || 'N/A'}
