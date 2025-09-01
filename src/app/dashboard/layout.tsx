@@ -2,14 +2,12 @@
 import Link from "next/link"
 import {
   Book,
-  Calendar,
   GraduationCap,
   LayoutGrid,
   ClipboardCheck,
   Search,
   Settings,
   Bell,
-  Award,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -41,7 +39,6 @@ export default function DashboardLayout({
     { href: "/dashboard/grades", label: "Grades & Results", icon: GraduationCap, tooltip: "Grades & Results" },
     { href: "/dashboard/quizzes", label: "Quizzes & Practice Tests", icon: ClipboardCheck, tooltip: "Quizzes & Practice Tests" },
     { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
-    { href: "/dashboard/certificates", label: "Certificates", icon: Award, tooltip: "Certificates" },
   ];
 
   return (
