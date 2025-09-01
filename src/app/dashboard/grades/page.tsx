@@ -1,4 +1,8 @@
-import { grades } from "@/lib/data";
+
+"use client";
+
+import { useState } from "react";
+import { grades, user } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -15,9 +19,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Award } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { CertificateView } from "@/components/certificate-view";
 import { cn } from "@/lib/utils";
 
 export default function GradesPage() {
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
+
   const getGradeColor = (grade: number) => {
     if (grade >= 90) return 'bg-green-500 hover:bg-green-500';
     if (grade >= 80) return 'bg-blue-500 hover:bg-blue-500';
@@ -29,11 +39,28 @@ export default function GradesPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold font-headline">My Grades & Results</h1>
-        <p className="text-muted-foreground">
-          View your academic performance and track your progress.
-        </p>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold font-headline">My Grades & Results</h1>
+          <p className="text-muted-foreground">
+            View your academic performance and track your progress.
+          </p>
+        </div>
+        <Dialog open={isCertificateOpen} onOpenChange={setIsCertificateOpen}>
+          <DialogTrigger asChild>
+             <Button>
+                <Award className="mr-2 h-4 w-4" />
+                Generate Certificate
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl p-0">
+             <CertificateView 
+                studentName={user.name} 
+                studentGrade={user.grade || 'N/A'}
+                grades={grades}
+             />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="space-y-6">
@@ -47,7 +74,7 @@ export default function GradesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Course</TableHead>
-                    <TableHead className="text-right">Score</TableHead>
+                    <TableHead className="text-right">Final Score</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

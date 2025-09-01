@@ -125,7 +125,7 @@ export const courses: Course[] = [
     title: 'English for Grade 6',
     description: 'Develop your English language skills, including reading, writing, and comprehension, as per the Grade 6 curriculum.',
     category: 'Languages',
-    image: 'https://placehold.co/600x400.png',
+    image: 'https://picsum.photos/600/400',
     lessons: [
       { id: 'eng6-1', title: 'Reading Comprehension', content: 'Learn to analyze texts and understand their meaning...' },
       { id: 'eng6-2', title: 'Grammar and Punctuation', content: 'Master the rules of English grammar...' },
@@ -137,7 +137,7 @@ export const courses: Course[] = [
     title: 'Mathematics for Grade 6',
     description: 'Covering key mathematical concepts for Grade 6, including arithmetic, geometry, and basic algebra.',
     category: 'Mathematics',
-    image: 'https://placehold.co/600x400.png',
+    image: 'https://picsum.photos/600/400',
     lessons: [
       { id: 'math6-1', title: 'Advanced Arithmetic', content: 'Working with fractions, decimals, and percentages...' },
       { id: 'math6-2', title: 'Introduction to Geometry', content: 'Learn about shapes, angles, and measurements...' },
@@ -149,7 +149,7 @@ export const courses: Course[] = [
     title: 'Environmental Science for Grade 6',
     description: 'Explore the natural world, ecosystems, and the importance of environmental conservation.',
     category: 'Science',
-    image: 'https://placehold.co/600x400.png',
+    image: 'https://picsum.photos/600/400',
     lessons: [
         { id: 'envsci6-1', title: 'Ecosystems and Biomes', content: 'Learn about different types of ecosystems...' },
         { id: 'envsci6-2', title: 'The Water Cycle', content: 'Understand the process of evaporation, condensation, and precipitation...' },
@@ -161,7 +161,7 @@ export const courses: Course[] = [
     title: 'Amharic for Grade 6',
     description: 'Enhance your Amharic language proficiency through reading, writing, and grammar exercises.',
     category: 'Languages',
-    image: 'https://placehold.co/600x400.png',
+    image: 'https://picsum.photos/600/400',
     lessons: [
         { id: 'amh6-1', title: 'Advanced Reading', content: 'Analyze complex Amharic texts...' },
         { id: 'amh6-2', title: 'Writing Skills', content: 'Practice writing essays and formal letters...' },
@@ -172,7 +172,7 @@ export const courses: Course[] = [
     title: 'Introduction to Computer Science',
     description: 'Learn the fundamentals of programming and computer science. This course covers algorithms, data structures, and more.',
     category: 'Computer Science',
-    image: 'https://placehold.co/600x400.png',
+    image: 'https://picsum.photos/600/400',
     lessons: [
       { id: 'cs101-1', title: 'Welcome to CS101', content: 'This is the introductory lesson...' },
       { id: 'cs101-2', title: 'Variables and Data Types', content: 'Learn about different data types like integers, strings, and booleans...' },
@@ -240,14 +240,10 @@ export const schoolStructure: SchoolGrade[] = [
 
 
 export const grades: Grade[] = [
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 92, quarter: 'Quarter 1' },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 88, quarter: 'Quarter 1' },
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', grade: 95, quarter: 'Quarter 2' },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', grade: 91, quarter: 'Quarter 2' },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 97, quarter: 'Quarter 3' },
-  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 82, quarter: 'Quarter 3' },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', grade: 98, quarter: 'Quarter 4' },
-  { courseId: 'math202', courseTitle: 'Linear Algebra', grade: 90, quarter: 'Quarter 4' },
+  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 92, quarter: 'Final' },
+  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 88, quarter: 'Final' },
+  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 95, quarter: 'Final' },
+  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 91, quarter: 'Final' },
 ];
 
 export const quizzes: Quiz[] = [
@@ -278,11 +274,8 @@ export const attendance: Attendance[] = [
 ];
 
 export const gradebookData: GradebookEntry[] = [
-    { studentId: 'user-1', courseId: 'cs101', grade: 92 },
-    { studentId: 'user-3', courseId: 'cs101', grade: 85 },
-    { studentId: 'user-4', courseId: 'cs101', grade: 78 },
-    { studentId: 'user-1', courseId: 'phy101', grade: 88 },
-    { studentId: 'user-3', courseId: 'phy101', grade: 91 },
+    { studentId: 'user-1', courseId: 'eng6', grade: 92 },
+    { studentId: 'user-1', courseId: 'math6', grade: 88 },
 ];
 
 export let announcements: Announcement[] = [
