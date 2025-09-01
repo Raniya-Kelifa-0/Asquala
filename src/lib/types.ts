@@ -47,6 +47,10 @@ export type Grade = {
   quarter: string;
 };
 
+export type CertificateStatus = {
+  [quarter: string]: boolean;
+};
+
 export type Quiz = {
   id: string;
   title: string;

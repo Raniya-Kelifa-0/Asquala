@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, CertificateStatus } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -240,11 +240,21 @@ export const schoolStructure: SchoolGrade[] = [
 
 
 export const grades: Grade[] = [
-  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 92, quarter: 'Final' },
-  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 88, quarter: 'Final' },
-  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 95, quarter: 'Final' },
-  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 91, quarter: 'Final' },
+  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 92, quarter: 'Quarter 1' },
+  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 88, quarter: 'Quarter 1' },
+  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 95, quarter: 'Quarter 1' },
+  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 91, quarter: 'Quarter 1' },
+
+  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 89, quarter: 'Quarter 2' },
+  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 91, quarter: 'Quarter 2' },
+  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 94, quarter: 'Quarter 2' },
+  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 88, quarter: 'Quarter 2' },
 ];
+
+export const certificateStatus: CertificateStatus = {
+  'Quarter 1': true, // Approved by teacher
+  'Quarter 2': false, // Pending approval
+};
 
 export const quizzes: Quiz[] = [
   { id: 'q1', title: 'Quiz 1: Variables', courseTitle: 'Introduction to Computer Science', dueDate: new Date('2024-08-15'), questions: 10 },
