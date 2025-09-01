@@ -5,7 +5,6 @@ import {
   ClipboardCheck,
   LayoutGrid,
   MessageSquare,
-  Fingerprint,
   Sparkles,
 } from "lucide-react"
 
@@ -34,7 +33,6 @@ export default function TeacherLayout({
     { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
     { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
-    { href: "/teacher/attendance", label: "Attendance", icon: Fingerprint, tooltip: "Attendance" },
     { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
     { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
   ];
