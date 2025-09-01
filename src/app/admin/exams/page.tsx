@@ -58,7 +58,7 @@ export default function ExamsPage() {
 
   const handleDownloadTemplate = () => {
     const csvHeader = "Exam Name,Grade,Section,Subject,Start Date (YYYY-MM-DD)\n";
-    const csvExample = "Midterm Exam,Grade 10,A,Physics,2024-10-15\n";
+    const csvExample = "Grade 8 Regional Exam,Grade 8,A,General Science,2024-06-15\n";
     const csvContent = csvHeader + csvExample;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");

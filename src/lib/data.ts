@@ -8,7 +8,7 @@ export const user: User = {
   avatarUrl: 'https://placehold.co/100x100.png',
   role: 'Student',
   studentId: 'ASQ-001',
-  grade: 'Grade 10',
+  grade: 'Grade 9',
   section: 'A',
   attendancePercentage: 95,
   averageScore: 88,
@@ -25,7 +25,7 @@ const teachers: User[] = [
     role: 'Teacher',
     teacherId: 'T-001',
     subjects: ['Physics', 'Chemistry'],
-    classesTaught: ['Grade 10A', 'Grade 10B', 'Grade 11A'],
+    classesTaught: ['Grade 9A', 'Grade 9B', 'Grade 11 Natural Science'],
   },
   { 
     id: 'user-6', 
@@ -35,7 +35,7 @@ const teachers: User[] = [
     role: 'Teacher',
     teacherId: 'T-002',
     subjects: ['Computer Science', 'Mathematics'],
-    classesTaught: ['Grade 11A', 'Grade 11B', 'Grade 12'],
+    classesTaught: ['Grade 11 Natural Science', 'Grade 12 Natural Science'],
   },
 ];
 
@@ -48,7 +48,7 @@ const students: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png', 
     role: 'Student',
     studentId: 'ASQ-002',
-    grade: 'Grade 10',
+    grade: 'Grade 9',
     section: 'A',
     attendancePercentage: 85,
     averageScore: 76,
@@ -63,7 +63,7 @@ const students: User[] = [
     role: 'Student',
     studentId: 'ASQ-003',
     grade: 'Grade 11',
-    section: 'B',
+    section: 'Natural Science',
     attendancePercentage: 99,
     averageScore: 92,
     feeStatus: 'Paid',
@@ -76,7 +76,7 @@ const students: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png',
     role: 'Student',
     studentId: 'ASQ-004',
-    grade: 'Grade 10',
+    grade: 'Grade 8',
     section: 'B',
     attendancePercentage: 91,
     averageScore: 85,
@@ -90,8 +90,8 @@ const students: User[] = [
     avatarUrl: 'https://placehold.co/100x100.png',
     role: 'Student',
     studentId: 'ASQ-005',
-    grade: 'Grade 11',
-    section: 'A',
+    grade: 'Grade 12',
+    section: 'Social Science',
     attendancePercentage: 78,
     averageScore: 68,
     feeStatus: 'Overdue',
@@ -174,41 +174,56 @@ export const courses: Course[] = [
 
 export const schoolStructure: SchoolGrade[] = [
   {
-    id: 'grade-10',
-    name: 'Grade 10',
+    id: 'grade-8',
+    name: 'Grade 8',
     sections: [
       {
-        id: 'sec-10a',
+        id: 'sec-8a',
         name: 'A',
         homeroomTeacher: 'Dr. Evelyn Reed',
         subjects: [
-          { id: 'PHY-10', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'CHEM-10', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
-          { id: 'CS-10', name: 'Computer Science', teacher: 'Mr. David Chen' },
-        ],
-      },
-      {
-        id: 'sec-10b',
-        name: 'B',
-        homeroomTeacher: 'Dr. Evelyn Reed',
-        subjects: [
-          { id: 'PHY-10', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'BIO-10', name: 'Biology', teacher: 'Dr. Evelyn Reed' },
+          { id: 'PHY-8', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'CHEM-8', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
+          { id: 'BIO-8', name: 'Biology', teacher: 'Dr. Evelyn Reed' },
         ],
       },
     ],
   },
   {
-    id: 'grade-11',
-    name: 'Grade 11',
+    id: 'grade-9',
+    name: 'Grade 9',
     sections: [
       {
-        id: 'sec-11a',
+        id: 'sec-9a',
         name: 'A',
+        homeroomTeacher: 'Dr. Evelyn Reed',
+        subjects: [
+          { id: 'PHY-9', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'CHEM-9', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'grade-12',
+    name: 'Grade 12',
+    sections: [
+      {
+        id: 'sec-12-ns',
+        name: 'Natural Science',
         homeroomTeacher: 'Mr. David Chen',
         subjects: [
-          { id: 'CS-11', name: 'Advanced CS', teacher: 'Mr. David Chen' },
-          { id: 'MATH-11', name: 'Calculus', teacher: 'Mr. David Chen' },
+          { id: 'CS-12', name: 'Advanced CS', teacher: 'Mr. David Chen' },
+          { id: 'MATH-12', name: 'Calculus II', teacher: 'Mr. David Chen' },
+        ],
+      },
+       {
+        id: 'sec-12-ss',
+        name: 'Social Science',
+        homeroomTeacher: 'Mr. David Chen',
+        subjects: [
+          { id: 'HIST-12', name: 'History', teacher: 'Mr. David Chen' },
+          { id: 'GEO-12', name: 'Geography', teacher: 'Mr. David Chen' },
         ],
       },
     ],
@@ -234,12 +249,11 @@ export const quizzes: Quiz[] = [
 ];
 
 export const exams: Exam[] = [
-  { id: 'exam-1', name: 'Midterm Exam', grade: 'Grade 10', section: 'A', subject: 'Physics', startDate: new Date('2024-10-15'), endDate: new Date('2024-10-15'), status: 'Scheduled' },
-  { id: 'exam-2', name: 'Midterm Exam', grade: 'Grade 10', section: 'B', subject: 'Physics', startDate: new Date('2024-10-15'), endDate: new Date('2024-10-15'), status: 'Scheduled' },
-  { id: 'exam-3', name: 'Final Exam', grade: 'Grade 11', section: 'A', subject: 'Calculus', startDate: new Date('2024-12-10'), endDate: new Date('2024-12-12'), status: 'Scheduled' },
-  { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 10', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
-  { id: 'exam-5', name: 'Pop Quiz', grade: 'Grade 11', section: 'A', subject: 'Advanced CS', startDate: new Date('2024-09-01'), endDate: new Date('2024-09-01'), status: 'Completed' },
-  { id: 'exam-6', name: 'Practice Test', grade: 'Grade 10', section: 'A', subject: 'Computer Science', startDate: new Date('2024-08-25'), endDate: new Date('2024-08-25'), status: 'Cancelled' },
+  { id: 'exam-1', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'A', subject: 'General Science', startDate: new Date('2024-06-15'), endDate: new Date('2024-06-15'), status: 'Scheduled' },
+  { id: 'exam-2', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'B', subject: 'Mathematics', startDate: new Date('2024-06-16'), endDate: new Date('2024-06-16'), status: 'Scheduled' },
+  { id: 'exam-3', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'Natural Science', subject: 'Physics', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-10'), status: 'Scheduled' },
+  { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 9', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
+  { id: 'exam-5', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'Social Science', subject: 'History', startDate: new Date('2025-07-11'), endDate: new Date('2025-07-11'), status: 'Scheduled' },
 ];
 
 export const schedule: ScheduleEvent[] = [
@@ -263,7 +277,7 @@ export const gradebookData: GradebookEntry[] = [
     { studentId: 'user-3', courseId: 'phy101', grade: 'A' },
 ];
 
-export const announcements: Announcement[] = [
+export let announcements: Announcement[] = [
   {
     id: 'ann-1',
     title: 'Parent-Teacher Conference',
