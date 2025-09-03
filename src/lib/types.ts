@@ -14,6 +14,11 @@ export type Course = {
   image: string;
 };
 
+export type ClassDetails = Course & {
+    students: User[];
+    schedule: ScheduleEvent[];
+};
+
 export type User = {
   id: string;
   name: string;

@@ -9,9 +9,19 @@ import { Progress } from "@/components/ui/progress";
 interface CourseCardProps {
   course: Course;
   progress?: number;
+  role?: 'student' | 'teacher';
 }
 
-export function CourseCard({ course, progress }: CourseCardProps) {
+export function CourseCard({ course, progress, role = 'student' }: CourseCardProps) {
+  const isTeacher = role === 'teacher';
+  const linkHref = isTeacher ? `/teacher/classes/${course.id}` : `/dashboard/courses/${course.id}`;
+  
+  const getButtonText = () => {
+    if (isTeacher) return 'View Class';
+    if (progress !== undefined && progress > 0) return 'Continue Learning';
+    return 'Start Course';
+  };
+
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-xl">
       <CardHeader className="p-0">
@@ -27,7 +37,7 @@ export function CourseCard({ course, progress }: CourseCardProps) {
         <div className="p-6 pb-2">
           <Badge variant="secondary" className="mb-2">{course.category}</Badge>
           <CardTitle className="font-headline text-xl leading-tight">
-            <Link href={`/dashboard/courses/${course.id}`} className="hover:text-primary transition-colors">
+            <Link href={linkHref} className="hover:text-primary transition-colors">
               {course.title}
             </Link>
           </CardTitle>
@@ -37,7 +47,7 @@ export function CourseCard({ course, progress }: CourseCardProps) {
         <CardDescription>{course.description}</CardDescription>
       </CardContent>
       <CardFooter className="flex flex-col items-start gap-4">
-        {progress !== undefined && (
+        {progress !== undefined && !isTeacher && (
           <div className="w-full">
             <div className="flex justify-between text-sm text-muted-foreground mb-1">
               <span>Progress</span>
@@ -47,8 +57,8 @@ export function CourseCard({ course, progress }: CourseCardProps) {
           </div>
         )}
         <Button asChild className="w-full bg-primary hover:bg-primary/90">
-          <Link href={`/dashboard/courses/${course.id}`}>
-            {progress !== undefined && progress > 0 ? 'Continue Learning' : 'Start Course'}
+          <Link href={linkHref}>
+            {getButtonText()}
           </Link>
         </Button>
       </CardFooter>
