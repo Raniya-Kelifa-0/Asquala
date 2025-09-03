@@ -11,88 +11,149 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import type { Message } from "@/lib/types";
+import type { Message, User } from "@/lib/types";
 
 export default function StudentMessagingPage() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [selectedConversation, setSelectedConversation] = useState<User | null>(null);
 
-  // For students, we'll just show one conversation thread with their homeroom teacher.
-  const homeroomTeacher = users.find(u => u.name === currentUser.homeroomTeacher);
-  const conversationPartner = homeroomTeacher;
+  // Find all unique teachers the student has messaged with
+  const conversationPartnerIds = new Set<string>();
+  messages.forEach(msg => {
+    if (msg.senderId === currentUser.id) {
+      conversationPartnerIds.add(msg.recipientId);
+    }
+    if (msg.recipientId === currentUser.id) {
+      conversationPartnerIds.add(msg.senderId);
+    }
+  });
 
-  const conversationMessages = messages.filter(
-    (msg) =>
-      (msg.senderId === currentUser.id && msg.recipientId === conversationPartner?.id) ||
-      (msg.senderId === conversationPartner?.id && msg.recipientId === currentUser.id)
-  ).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+  const teacherList = users.filter(user => user.role === 'Teacher' && conversationPartnerIds.has(user.id));
+  
+  const handleSelectConversation = (user: User) => {
+    setSelectedConversation(user);
+  };
+
+  const conversationMessages = selectedConversation 
+    ? messages.filter(
+        (msg) =>
+          (msg.senderId === currentUser.id && msg.recipientId === selectedConversation.id) ||
+          (msg.senderId === selectedConversation.id && msg.recipientId === currentUser.id)
+      ).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+    : [];
 
   return (
     <div className="space-y-8">
-       <div>
+      <div>
         <h1 className="text-3xl font-bold font-headline">Messaging</h1>
         <p className="text-muted-foreground">
           Communicate with your teachers.
         </p>
       </div>
 
-       <Card className="h-[calc(100vh-12rem)]">
-          <CardHeader className="flex flex-row items-center gap-4">
-              <Avatar>
-                <AvatarImage src={conversationPartner?.avatarUrl} alt={conversationPartner?.name} data-ai-hint="user avatar" />
-                <AvatarFallback>{conversationPartner?.name?.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-              </Avatar>
-              <div>
-                <CardTitle>{conversationPartner?.name}</CardTitle>
-                <CardDescription>Homeroom Teacher</CardDescription>
-              </div>
-          </CardHeader>
-          <CardContent className="h-full flex flex-col">
-            <ScrollArea className="flex-grow p-4 -mx-4">
-              <div className="space-y-4">
-                {conversationMessages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={cn(
-                      "flex items-end gap-2",
-                      message.senderId === currentUser.id ? "justify-end" : "justify-start"
-                    )}
-                  >
-                    {message.senderId !== currentUser.id && (
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={conversationPartner?.avatarUrl} data-ai-hint="user avatar" />
-                        <AvatarFallback>{conversationPartner?.name?.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                      </Avatar>
-                    )}
-                    <div
-                      className={cn(
-                        "max-w-xs rounded-lg p-3",
-                        message.senderId === currentUser.id
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted"
-                      )}
-                    >
-                      <p className="text-sm">{message.text}</p>
-                       <p className="text-xs mt-1 opacity-75 text-right">{format(message.timestamp, 'p')}</p>
-                    </div>
+      <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
+        <Card>
+            <CardHeader>
+                <CardTitle>Conversations</CardTitle>
+                 <CardDescription>Select a teacher to message.</CardDescription>
+            </CardHeader>
+          <ScrollArea>
+            <div className="space-y-2 p-4 pt-0">
+              {teacherList.map((teacher) => (
+                <button
+                  key={teacher.id}
+                  onClick={() => handleSelectConversation(teacher)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors",
+                    selectedConversation?.id === teacher.id ? "bg-accent text-accent-foreground" : "hover:bg-muted"
+                  )}
+                >
+                  <Avatar>
+                    <AvatarImage src={teacher.avatarUrl} alt={teacher.name} data-ai-hint="user avatar" />
+                    <AvatarFallback>{teacher.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-semibold">{teacher.name}</p>
+                    <p className="text-xs text-muted-foreground">{teacher.subjects?.join(', ')}</p>
                   </div>
-                ))}
-                 {conversationMessages.length === 0 && (
-                  <div className="text-center text-muted-foreground py-16">
-                    <p>No messages yet. Start the conversation!</p>
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
-            <div className="mt-auto pt-4">
-              <form className="flex items-center gap-2">
-                <Input placeholder="Type your message..." className="flex-grow" />
-                <Button type="submit" size="icon">
-                  <Send className="h-4 w-4" />
-                </Button>
-              </form>
+                </button>
+              ))}
+              {teacherList.length === 0 && (
+                <div className="p-4 text-center text-sm text-muted-foreground">
+                  No conversations started yet.
+                </div>
+              )}
             </div>
-          </CardContent>
+          </ScrollArea>
         </Card>
+
+        <Card className="flex flex-col">
+          {selectedConversation ? (
+            <>
+              <CardHeader className="flex flex-row items-center gap-4">
+                <Avatar>
+                  <AvatarImage src={selectedConversation.avatarUrl} alt={selectedConversation.name} data-ai-hint="user avatar" />
+                  <AvatarFallback>{selectedConversation.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                </Avatar>
+                <div>
+                   <CardTitle>{selectedConversation.name}</CardTitle>
+                   <CardDescription>{selectedConversation.role}</CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="flex-grow flex flex-col">
+                <ScrollArea className="flex-grow p-4 -mx-4">
+                  <div className="space-y-4">
+                    {conversationMessages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={cn(
+                          "flex items-end gap-2",
+                          message.senderId === currentUser.id ? "justify-end" : "justify-start"
+                        )}
+                      >
+                        {message.senderId !== currentUser.id && (
+                           <Avatar className="h-8 w-8">
+                             <AvatarImage src={selectedConversation.avatarUrl} data-ai-hint="user avatar" />
+                             <AvatarFallback>{selectedConversation.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                           </Avatar>
+                        )}
+                        <div
+                          className={cn(
+                            "max-w-xs rounded-lg p-3",
+                            message.senderId === currentUser.id
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted"
+                          )}
+                        >
+                          <p className="text-sm">{message.text}</p>
+                          <p className="text-xs mt-1 opacity-75 text-right">{format(message.timestamp, 'p')}</p>
+                        </div>
+                      </div>
+                    ))}
+                    {conversationMessages.length === 0 && (
+                      <div className="text-center text-muted-foreground py-16">
+                        <p>No messages yet. Start the conversation!</p>
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
+                <div className="mt-auto pt-4">
+                  <form className="flex items-center gap-2">
+                    <Input placeholder={`Message ${selectedConversation.name}...`} className="flex-grow" />
+                    <Button type="submit" size="icon">
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </form>
+                </div>
+              </CardContent>
+            </>
+          ) : (
+            <div className="flex h-full items-center justify-center text-center text-muted-foreground">
+              <p>Select a teacher from the list to view the conversation.</p>
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }
