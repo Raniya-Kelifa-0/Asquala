@@ -71,7 +71,7 @@ export default function TeacherLayout({
         </Sidebar>
 
         <div className="flex flex-1 flex-col">
-          <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+          <header className="flex h-14 items-center gap-4 border-b bg-muted px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
             <SidebarTrigger />
              <div className="w-full flex-1">
               <form>
