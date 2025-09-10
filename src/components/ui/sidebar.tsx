@@ -41,11 +41,7 @@ const SidebarContext = React.createContext<SidebarContext | null>(null)
 
 function useSidebar() {
   const context = React.useContext(SidebarContext)
-  if (!context) {
-    throw new Error("useSidebar must be used within a SidebarProvider.")
-  }
-
-  return context
+  return context; // Can be null if not inside a provider
 }
 
 const SidebarProvider = React.forwardRef<
@@ -176,7 +172,11 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const sidebarContext = useSidebar();
+    if (!sidebarContext) {
+      throw new Error("Sidebar must be used within a SidebarProvider.");
+    }
+    const { isMobile, state, openMobile, setOpenMobile } = sidebarContext;
 
     if (collapsible === "none") {
       return (
@@ -242,7 +242,11 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar()
+  const sidebarContext = useSidebar();
+  if (!sidebarContext) {
+    throw new Error("SidebarTrigger must be used within a SidebarProvider.");
+  }
+  const { toggleSidebar } = sidebarContext;
 
   return (
     <Button
@@ -396,7 +400,11 @@ const SidebarMenuButton = React.forwardRef<
     ref
   ) => {
     const Comp = asChild ? Slot : "button"
-    const { isMobile, state } = useSidebar()
+    const sidebarContext = useSidebar();
+    if (!sidebarContext) {
+      throw new Error("SidebarMenuButton must be used within a SidebarProvider.");
+    }
+    const { isMobile, state } = sidebarContext;
 
     const button = (
       <Comp
