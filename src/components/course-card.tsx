@@ -25,7 +25,7 @@ export function CourseCard({ course, progress, role = 'student' }: CourseCardPro
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-xl">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
+        <div className="relative h-40 w-full sm:h-48">
           <Image
             src={course.image}
             alt={course.title}
@@ -34,19 +34,19 @@ export function CourseCard({ course, progress, role = 'student' }: CourseCardPro
             data-ai-hint={`${course.category} course`}
           />
         </div>
-        <div className="p-6 pb-2">
+        <div className="p-4 pb-2 sm:p-6 sm:pb-2">
           <Badge variant="secondary" className="mb-2">{course.category}</Badge>
-          <CardTitle className="font-headline text-xl leading-tight">
+          <CardTitle className="font-headline text-lg sm:text-xl leading-tight">
             <Link href={linkHref} className="hover:text-primary transition-colors">
               {course.title}
             </Link>
           </CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow">
+      <CardContent className="flex-grow p-4 sm:p-6">
         <CardDescription>{course.description}</CardDescription>
       </CardContent>
-      <CardFooter className="flex flex-col items-start gap-4">
+      <CardFooter className="flex flex-col items-start gap-4 p-4 sm:p-6">
         {progress !== undefined && !isTeacher && (
           <div className="w-full">
             <div className="flex justify-between text-sm text-muted-foreground mb-1">

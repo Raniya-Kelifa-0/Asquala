@@ -1,20 +1,54 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import { CheckCircle, Sparkles, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import type { Lesson, Course } from "@/lib/types";
-import { summarizeLesson } from "@/lib/actions";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { useState, useTransition } from 'react';
+import { CheckCircle, Sparkles, Loader2, Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import type { Lesson, Course } from '@/lib/types';
+import { summarizeLesson } from '@/lib/actions';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 interface LessonViewProps {
   course: Course;
   lesson: Lesson;
   initialCompleted: boolean;
+}
+
+function LessonSidebarNav({ course, currentLessonId }: { course: Course, currentLessonId: string }) {
+  return (
+    <nav className="flex flex-col gap-1 pr-4">
+      {course.lessons.map(l => (
+        <Link
+          key={l.id}
+          href={`/dashboard/courses/${course.id}/${l.id}`}
+          className={cn(
+            'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+            currentLessonId === l.id &&
+              'bg-accent text-accent-foreground hover:text-accent-foreground'
+          )}
+        >
+          <CheckCircle className="h-4 w-4" />
+          {l.title}
+        </Link>
+      ))}
+    </nav>
+  );
 }
 
 export default function LessonView({ course, lesson, initialCompleted }: LessonViewProps) {
@@ -32,87 +66,114 @@ export default function LessonView({ course, lesson, initialCompleted }: LessonV
   };
 
   return (
-    <div className="grid md:grid-cols-[280px_1fr] gap-8 items-start">
-      <aside className="hidden md:block">
-        <div className="sticky top-24">
-          <h3 className="text-lg font-semibold mb-4 font-headline">{course.title}</h3>
-          <ScrollArea className="h-[calc(100vh-12rem)]">
-            <nav className="flex flex-col gap-1 pr-4">
-              {course.lessons.map((l) => (
-                <Link
-                  key={l.id}
-                  href={`/dashboard/courses/${course.id}/${l.id}`}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                    lesson.id === l.id && "bg-accent text-accent-foreground hover:text-accent-foreground"
-                  )}
-                >
-                  <CheckCircle className="h-4 w-4" />
-                  {l.title}
-                </Link>
-              ))}
-            </nav>
-          </ScrollArea>
+    <div>
+       <div className="md:hidden mb-4">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline">
+                <Menu className="h-4 w-4 mr-2" />
+                Course Menu
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[300px]">
+                <SheetHeader className='text-left'>
+                    <SheetTitle>{course.title}</SheetTitle>
+                </SheetHeader>
+                <ScrollArea className="h-[calc(100vh-8rem)] mt-6 pr-4">
+                    <LessonSidebarNav course={course} currentLessonId={lesson.id} />
+                </ScrollArea>
+            </SheetContent>
+          </Sheet>
         </div>
-      </aside>
-
-      <main className="bg-card p-6 md:p-8 rounded-lg shadow-md">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">{lesson.title}</h1>
-        <div className="prose prose-lg max-w-none text-foreground/90 mb-8">
-          <p>{lesson.content}</p>
-          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Button onClick={() => setIsCompleted(!isCompleted)} variant={isCompleted ? "secondary" : "default"} size="lg">
-            <CheckCircle className="mr-2 h-4 w-4" />
-            {isCompleted ? "Mark as Incomplete" : "Mark as Complete"}
-          </Button>
-          <Button onClick={handleSummarize} variant="outline" size="lg" disabled={isSummarizing}>
-            {isSummarizing ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4 text-accent" />
-            )}
-            Summarize Lesson
-          </Button>
-        </div>
-
-        {isCompleted && (
-          <Alert className="mt-8 border-primary/50 bg-primary/5">
-            <CheckCircle className="h-4 w-4 !text-primary" />
-            <AlertTitle className="text-primary">Lesson Completed!</AlertTitle>
-            <AlertDescription>
-              Great job! You can now proceed to the next lesson.
-            </AlertDescription>
-          </Alert>
-        )}
-      </main>
-
-      <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-headline">
-              <Sparkles className="h-5 w-5 text-accent"/>
-              AI Lesson Summary
-            </DialogTitle>
-            <DialogDescription>
-              Here are the key points from &quot;{lesson.title}&quot;.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            {isSummarizing ? (
-              <div className="flex items-center justify-center h-32">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="text-sm text-foreground whitespace-pre-wrap rounded-md bg-secondary p-4">
-                {summary}
-              </div>
-            )}
+      <div className="grid md:grid-cols-[280px_1fr] gap-8 items-start">
+        <aside className="hidden md:block">
+          <div className="sticky top-24">
+            <h3 className="text-lg font-semibold mb-4 font-headline">
+              {course.title}
+            </h3>
+            <ScrollArea className="h-[calc(100vh-12rem)]">
+              <LessonSidebarNav course={course} currentLessonId={lesson.id} />
+            </ScrollArea>
           </div>
-        </DialogContent>
-      </Dialog>
+        </aside>
+
+        <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
+            {lesson.title}
+          </h1>
+          <div className="prose prose-lg max-w-none text-foreground/90 mb-8">
+            <p>{lesson.content}</p>
+            <p>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+              tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+              veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+              commodo consequat. Duis aute irure dolor in reprehenderit in voluptate
+              velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint
+              occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+              mollit anim id est laborum.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button
+              onClick={() => setIsCompleted(!isCompleted)}
+              variant={isCompleted ? 'secondary' : 'default'}
+              size="lg"
+            >
+              <CheckCircle className="mr-2 h-4 w-4" />
+              {isCompleted ? 'Mark as Incomplete' : 'Mark as Complete'}
+            </Button>
+            <Button
+              onClick={handleSummarize}
+              variant="outline"
+              size="lg"
+              disabled={isSummarizing}
+            >
+              {isSummarizing ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="mr-2 h-4 w-4 text-accent" />
+              )}
+              Summarize Lesson
+            </Button>
+          </div>
+
+          {isCompleted && (
+            <Alert className="mt-8 border-primary/50 bg-primary/5">
+              <CheckCircle className="h-4 w-4 !text-primary" />
+              <AlertTitle className="text-primary">Lesson Completed!</AlertTitle>
+              <AlertDescription>
+                Great job! You can now proceed to the next lesson.
+              </AlertDescription>
+            </Alert>
+          )}
+        </main>
+
+        <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
+          <DialogContent className="sm:max-w-[480px]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 font-headline">
+                <Sparkles className="h-5 w-5 text-accent" />
+                AI Lesson Summary
+              </DialogTitle>
+              <DialogDescription>
+                Here are the key points from &quot;{lesson.title}&quot;.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              {isSummarizing ? (
+                <div className="flex items-center justify-center h-32">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              ) : (
+                <div className="text-sm text-foreground whitespace-pre-wrap rounded-md bg-secondary p-4">
+                  {summary}
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
     </div>
   );
 }
