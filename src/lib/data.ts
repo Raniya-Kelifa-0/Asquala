@@ -175,46 +175,50 @@ export const courses: Course[] = [
 export const schoolStructure: SchoolGrade[] = [
   {
     id: 'grade-8',
-    name: 'Grade 8 (Middle School)',
+    name: 'Grade 8',
     sections: [
       {
         id: 'sec-8a',
         name: 'A',
         homeroomTeacher: 'Dr. Evelyn Reed',
         subjects: [
-          { id: 'PHY-8', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'CHEM-8', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
-          { id: 'BIO-8', name: 'Biology', teacher: 'Dr. Evelyn Reed' },
+          { id: 'AMH-8', name: 'Amharic', teacher: 'Dr. Evelyn Reed' },
+          { id: 'ENG-8', name: 'English', teacher: 'Dr. Evelyn Reed' },
+          { id: 'MATH-8', name: 'Mathematics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'GSC-8', name: 'General Science', teacher: 'Dr. Evelyn Reed' },
+          { id: 'SST-8', name: 'Social Studies', teacher: 'Dr. Evelyn Reed' },
         ],
       },
-    ],
-  },
-  {
-    id: 'grade-9',
-    name: 'Grade 9 (High School)',
-    sections: [
-      {
-        id: 'sec-9a',
-        name: 'A',
+       {
+        id: 'sec-8b',
+        name: 'B',
         homeroomTeacher: 'Dr. Evelyn Reed',
         subjects: [
-          { id: 'PHY-9', name: 'Physics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'CHEM-9', name: 'Chemistry', teacher: 'Dr. Evelyn Reed' },
+          { id: 'AMH-8', name: 'Amharic', teacher: 'Dr. Evelyn Reed' },
+          { id: 'ENG-8', name: 'English', teacher: 'Dr. Evelyn Reed' },
+          { id: 'MATH-8', name: 'Mathematics', teacher: 'Dr. Evelyn Reed' },
+          { id: 'GSC-8', name: 'General Science', teacher: 'Dr. Evelyn Reed' },
+          { id: 'SST-8', name: 'Social Studies', teacher: 'Dr. Evelyn Reed' },
         ],
       },
     ],
   },
   {
     id: 'grade-12',
-    name: 'Grade 12 (High School)',
+    name: 'Grade 12',
     sections: [
       {
         id: 'sec-12-ns',
         name: 'Natural Science',
         homeroomTeacher: 'Mr. David Chen',
         subjects: [
-          { id: 'CS-12', name: 'Advanced CS', teacher: 'Mr. David Chen' },
-          { id: 'MATH-12', name: 'Calculus II', teacher: 'Mr. David Chen' },
+          { id: 'AMH-12', name: 'Amharic', teacher: 'Mr. David Chen' },
+          { id: 'ENG-12', name: 'English', teacher: 'Mr. David Chen' },
+          { id: 'MATH-12', name: 'Mathematics', teacher: 'Mr. David Chen' },
+          { id: 'PHY-12', name: 'Physics', teacher: 'Mr. David Chen' },
+          { id: 'CHEM-12', name: 'Chemistry', teacher: 'Mr. David Chen' },
+          { id: 'BIO-12', name: 'Biology', teacher: 'Mr. David Chen' },
+          { id: 'SAT-12', name: 'SAT', teacher: 'Mr. David Chen' },
         ],
       },
        {
@@ -222,8 +226,12 @@ export const schoolStructure: SchoolGrade[] = [
         name: 'Social Science',
         homeroomTeacher: 'Mr. David Chen',
         subjects: [
+          { id: 'AMH-12', name: 'Amharic', teacher: 'Mr. David Chen' },
+          { id: 'ENG-12', name: 'English', teacher: 'Mr. David Chen' },
+          { id: 'MATH-12', name: 'Mathematics', teacher: 'Mr. David Chen' },
           { id: 'HIST-12', name: 'History', teacher: 'Mr. David Chen' },
           { id: 'GEO-12', name: 'Geography', teacher: 'Mr. David Chen' },
+          { id: 'ECON-12', name: 'Economics', teacher: 'Mr. David Chen' },
         ],
       },
     ],
