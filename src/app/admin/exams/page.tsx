@@ -169,38 +169,12 @@ export default function ExamsPage() {
         onExamScheduled={handleScheduleExam}
       />
 
-      <Tabs defaultValue="national">
+      <Tabs defaultValue="school">
         <TabsList>
-            <TabsTrigger value="national">National Exams</TabsTrigger>
             <TabsTrigger value="school">School Exams</TabsTrigger>
+            <TabsTrigger value="national">National Exams</TabsTrigger>
         </TabsList>
-        <TabsContent value="national" className="mt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {nationalExams.map(exam => (
-                    <Card key={exam.id} className="flex flex-col">
-                        <CardHeader>
-                            <CardTitle>{exam.name}</CardTitle>
-                            <CardDescription>{exam.grade}, {exam.subject}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-center justify-center">
-                            <Countdown date={exam.startDate} />
-                        </CardContent>
-                        <CardContent>
-                            <div className="flex items-center text-sm text-muted-foreground">
-                                <Clock className="mr-2 h-4 w-4" />
-                                <span>Scheduled for: {format(exam.startDate, 'PPP')}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
-             {nationalExams.length === 0 && (
-              <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
-                  <p>No national exams have been scheduled yet.</p>
-              </div>
-            )}
-        </TabsContent>
-        <TabsContent value="school" className="mt-6">
+         <TabsContent value="school" className="mt-6">
             <Card>
                 <CardHeader>
                 <CardTitle>Scheduled School Exams</CardTitle>
@@ -265,6 +239,32 @@ export default function ExamsPage() {
                     )}
                 </CardContent>
             </Card>
+        </TabsContent>
+        <TabsContent value="national" className="mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {nationalExams.map(exam => (
+                    <Card key={exam.id} className="flex flex-col">
+                        <CardHeader>
+                            <CardTitle>{exam.name}</CardTitle>
+                            <CardDescription>{exam.grade}, {exam.subject}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-center justify-center">
+                            <Countdown date={exam.startDate} />
+                        </CardContent>
+                        <CardContent>
+                            <div className="flex items-center text-sm text-muted-foreground">
+                                <Clock className="mr-2 h-4 w-4" />
+                                <span>Scheduled for: {format(exam.startDate, 'PPP')}</span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+             {nationalExams.length === 0 && (
+              <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
+                  <p>No national exams have been scheduled yet.</p>
+              </div>
+            )}
         </TabsContent>
       </Tabs>
     </div>
