@@ -172,72 +172,60 @@ export const courses: Course[] = [
   },
 ];
 
-export const schoolStructure: SchoolGrade[] = [
-  {
-    id: 'grade-8',
-    name: 'Grade 8',
-    sections: [
-      {
-        id: 'sec-8a',
-        name: 'A',
-        homeroomTeacher: 'Dr. Evelyn Reed',
-        subjects: [
-          { id: 'AMH-8', name: 'Amharic', teacher: 'Dr. Evelyn Reed' },
-          { id: 'ENG-8', name: 'English', teacher: 'Dr. Evelyn Reed' },
-          { id: 'MATH-8', name: 'Mathematics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'GSC-8', name: 'General Science', teacher: 'Dr. Evelyn Reed' },
-          { id: 'SST-8', name: 'Social Studies', teacher: 'Dr. Evelyn Reed' },
-        ],
-      },
-       {
-        id: 'sec-8b',
-        name: 'B',
-        homeroomTeacher: 'Dr. Evelyn Reed',
-        subjects: [
-          { id: 'AMH-8', name: 'Amharic', teacher: 'Dr. Evelyn Reed' },
-          { id: 'ENG-8', name: 'English', teacher: 'Dr. Evelyn Reed' },
-          { id: 'MATH-8', name: 'Mathematics', teacher: 'Dr. Evelyn Reed' },
-          { id: 'GSC-8', name: 'General Science', teacher: 'Dr. Evelyn Reed' },
-          { id: 'SST-8', name: 'Social Studies', teacher: 'Dr. Evelyn Reed' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'grade-12',
-    name: 'Grade 12',
-    sections: [
-      {
-        id: 'sec-12-ns',
-        name: 'Natural Science',
-        homeroomTeacher: 'Mr. David Chen',
-        subjects: [
-          { id: 'AMH-12', name: 'Amharic', teacher: 'Mr. David Chen' },
-          { id: 'ENG-12', name: 'English', teacher: 'Mr. David Chen' },
-          { id: 'MATH-12', name: 'Mathematics', teacher: 'Mr. David Chen' },
-          { id: 'PHY-12', name: 'Physics', teacher: 'Mr. David Chen' },
-          { id: 'CHEM-12', name: 'Chemistry', teacher: 'Mr. David Chen' },
-          { id: 'BIO-12', name: 'Biology', teacher: 'Mr. David Chen' },
-          { id: 'SAT-12', name: 'SAT', teacher: 'Mr. David Chen' },
-        ],
-      },
-       {
-        id: 'sec-12-ss',
-        name: 'Social Science',
-        homeroomTeacher: 'Mr. David Chen',
-        subjects: [
-          { id: 'AMH-12', name: 'Amharic', teacher: 'Mr. David Chen' },
-          { id: 'ENG-12', name: 'English', teacher: 'Mr. David Chen' },
-          { id: 'MATH-12', name: 'Mathematics', teacher: 'Mr. David Chen' },
-          { id: 'HIST-12', name: 'History', teacher: 'Mr. David Chen' },
-          { id: 'GEO-12', name: 'Geography', teacher: 'Mr. David Chen' },
-          { id: 'ECON-12', name: 'Economics', teacher: 'Mr. David Chen' },
-        ],
-      },
-    ],
-  },
-];
+const curriculum = {
+  "Grade 1": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
+  "Grade 2": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
+  "Grade 3": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
+  "Grade 4": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
+  "Grade 5": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 6": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 7": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 8": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 9": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Geography", "History", "Civics & Ethical Education", "Economics", "Information Technology", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 10": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Geography", "History", "Civics & Ethical Education", "Economics", "Information Technology", "Health & Physical Education", "Vocational & Technical Education"] },
+  "Grade 11 (Natural Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Information Technology", "Health & Physical Education"] },
+  "Grade 11 (Social Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Geography", "History", "Economics", "Civics & Ethical Education", "Information Technology", "Health & Physical Education"] },
+  "Grade 12 (Natural Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Information Technology", "Health & Physical Education"] },
+  "Grade 12 (Social Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Geography", "History", "Economics", "Civics & Ethical Education", "Information Technology", "Health & Physical Education"] }
+};
 
+const transformCurriculumToSchoolStructure = (curriculumData: typeof curriculum): SchoolGrade[] => {
+  const gradeMap: { [grade: string]: SchoolGrade } = {};
+
+  Object.entries(curriculumData).forEach(([gradeName, { subjects }]) => {
+    const gradeMatch = gradeName.match(/Grade (\d+)/);
+    if (!gradeMatch) return;
+    const gradeNumber = gradeMatch[1];
+    const gradeId = `grade-${gradeNumber}`;
+    const gradeKey = `Grade ${gradeNumber}`;
+    const sectionName = gradeName.includes("Stream") ? gradeName.split('(')[1].replace(')', '') : 'A';
+    const sectionId = `sec-${gradeNumber}-${sectionName.toLowerCase().replace(/\s/g, '-')}`;
+
+    if (!gradeMap[gradeKey]) {
+      gradeMap[gradeKey] = {
+        id: gradeId,
+        name: gradeKey,
+        sections: [],
+      };
+    }
+
+    gradeMap[gradeKey].sections.push({
+      id: sectionId,
+      name: sectionName,
+      homeroomTeacher: 'Not Assigned',
+      subjects: subjects.map(subjectName => ({
+        id: subjectName.slice(0, 4).toUpperCase() + `-${gradeNumber}`,
+        name: subjectName,
+        teacher: 'Not Assigned',
+      })),
+    });
+  });
+
+  return Object.values(gradeMap);
+};
+
+
+export const schoolStructure: SchoolGrade[] = transformCurriculumToSchoolStructure(curriculum);
 
 export const grades: Grade[] = [
   { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 92, quarter: 'Quarter 1' },
