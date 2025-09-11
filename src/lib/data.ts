@@ -258,11 +258,10 @@ export const quizzes: Quiz[] = [
 ];
 
 export const exams: Exam[] = [
-  { id: 'exam-1', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'A', subject: 'General Science', startDate: new Date('2024-06-15'), endDate: new Date('2024-06-15'), status: 'Scheduled' },
-  { id: 'exam-2', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'B', subject: 'Mathematics', startDate: new Date('2024-06-16'), endDate: new Date('2024-06-16'), status: 'Scheduled' },
-  { id: 'exam-3', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'Natural Science', subject: 'Physics', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-10'), status: 'Scheduled' },
+  { id: 'exam-nat-6', name: 'Grade 6 National Exam', grade: 'Grade 6', section: 'All', subject: 'General', startDate: new Date('2025-06-10'), endDate: new Date('2025-06-12'), status: 'Scheduled' },
+  { id: 'exam-nat-8', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'All', subject: 'General', startDate: new Date('2025-06-15'), endDate: new Date('2025-06-16'), status: 'Scheduled' },
+  { id: 'exam-nat-12', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'All', subject: 'General', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-12'), status: 'Scheduled' },
   { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 9', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
-  { id: 'exam-5', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'Social Science', subject: 'History', startDate: new Date('2025-07-11'), endDate: new Date('2025-07-11'), status: 'Scheduled' },
 ];
 
 export const schedule: ScheduleEvent[] = [
@@ -319,3 +318,5 @@ export const messages: Message[] = [
 
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
+
+    
