@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { schoolStructure } from "@/lib/data";
+import { schoolStructure as initialSchoolStructure } from "@/lib/data";
 import {
   Dialog,
   DialogContent,
@@ -37,9 +37,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { SchoolGrade, Subject } from "@/lib/types";
 
 export default function AdminCoursesPage() {
-  const [grades, setGrades] = useState(schoolStructure);
+  const [grades, setGrades] = useState<SchoolGrade[]>(initialSchoolStructure);
   const [activeTab, setActiveTab] = useState(grades[0]?.id || "");
   const [subjectName, setSubjectName] = useState("");
   const [subjectCode, setSubjectCode] = useState("");
@@ -49,20 +50,42 @@ export default function AdminCoursesPage() {
     event.preventDefault();
     const form = event.currentTarget;
     const gradeName = (form.elements.namedItem("grade-name") as HTMLInputElement).value;
-    console.log("New Grade:", gradeName);
-    // Add logic to update state/backend
+    const newGrade: SchoolGrade = {
+      id: `grade-${gradeName.toLowerCase().replace(/\s/g, '-')}`,
+      name: gradeName,
+      sections: [],
+    };
+    setGrades([...grades, newGrade]);
+    setActiveTab(newGrade.id);
+    form.reset();
   };
 
   const handleAddSubject = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log("New Subject:", { subjectName, subjectCode, grade: selectedGradeForNewSubject });
-    // Add logic to update state/backend
+    setGrades(grades.map(grade => {
+      if (grade.id === selectedGradeForNewSubject && grade.sections.length > 0) {
+        // For simplicity, add the new subject to the first section of the selected grade
+        const newSubject: Subject = {
+          id: subjectCode,
+          name: subjectName,
+          teacher: "Not Assigned",
+        };
+        const updatedSections = [...grade.sections];
+        updatedSections[0] = {
+          ...updatedSections[0],
+          subjects: [...updatedSections[0].subjects, newSubject],
+        };
+        return { ...grade, sections: updatedSections };
+      }
+      return grade;
+    }));
+    setSubjectName("");
+    setSubjectCode("");
   };
 
   const handleSubjectNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const name = e.target.value;
     setSubjectName(name);
-    // Auto-generate subject code
     const code = name.slice(0, 4).toUpperCase();
     setSubjectCode(code);
   };
@@ -79,7 +102,6 @@ export default function AdminCoursesPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          {/* Add New Grade Dialog */}
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline">
@@ -116,7 +138,6 @@ export default function AdminCoursesPage() {
             </DialogContent>
           </Dialog>
 
-          {/* Add Subject Dialog */}
           <Dialog>
             <DialogTrigger asChild>
               <Button>

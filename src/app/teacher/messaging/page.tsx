@@ -16,14 +16,12 @@ import type { Message, User } from "@/lib/types";
 export default function TeacherMessagingPage() {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [selectedConversation, setSelectedConversation] = useState<User | null>(null);
+  const [newMessage, setNewMessage] = useState("");
 
-  // Mock: Assuming the logged-in teacher is Dr. Evelyn Reed
   const currentTeacherId = 'user-2'; 
   const teacher = users.find(u => u.id === currentTeacherId);
 
-  // Get all students taught by this teacher
   const studentList = users.filter(u => u.role === 'Student' && teacher?.classesTaught?.some(c => `${u.grade}${u.section}`.includes(c.replace(/\s/g, ''))));
-
 
   const handleSelectConversation = (user: User) => {
     setSelectedConversation(user);
@@ -36,6 +34,22 @@ export default function TeacherMessagingPage() {
           (msg.senderId === selectedConversation.id && msg.recipientId === currentTeacherId)
       ).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
     : [];
+
+  const handleSendMessage = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!newMessage.trim() || !selectedConversation) return;
+
+    const message: Message = {
+      id: `msg-${Date.now()}`,
+      senderId: currentTeacherId,
+      recipientId: selectedConversation.id,
+      text: newMessage,
+      timestamp: new Date(),
+    };
+
+    setMessages([...messages, message]);
+    setNewMessage("");
+  };
 
   return (
     <div className="space-y-8">
@@ -123,8 +137,13 @@ export default function TeacherMessagingPage() {
                   </div>
                 </ScrollArea>
                 <div className="mt-auto pt-4">
-                  <form className="flex items-center gap-2">
-                    <Input placeholder={`Message ${selectedConversation.name}...`} className="flex-grow" />
+                  <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+                    <Input 
+                      placeholder={`Message ${selectedConversation.name}...`} 
+                      className="flex-grow"
+                      value={newMessage}
+                      onChange={(e) => setNewMessage(e.target.value)}
+                    />
                     <Button type="submit" size="icon">
                       <Send className="h-4 w-4" />
                     </Button>
