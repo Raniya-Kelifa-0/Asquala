@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, Attendance, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
 
 export const user: User = {
   id: 'user-1',
@@ -10,9 +10,7 @@ export const user: User = {
   studentId: 'ASQ-001',
   grade: 'Grade 6',
   section: 'A',
-  attendancePercentage: 95,
   averageScore: 88,
-  feeStatus: 'Paid',
   homeroomTeacher: 'Dr. Evelyn Reed',
 };
 
@@ -50,9 +48,7 @@ const students: User[] = [
     studentId: 'ASQ-002',
     grade: 'Grade 8',
     section: 'A',
-    attendancePercentage: 85,
     averageScore: 76,
-    feeStatus: 'Pending',
     homeroomTeacher: 'Dr. Evelyn Reed',
   },
   { 
@@ -64,9 +60,7 @@ const students: User[] = [
     studentId: 'ASQ-003',
     grade: 'Grade 11',
     section: 'Natural Science',
-    attendancePercentage: 99,
     averageScore: 92,
-    feeStatus: 'Paid',
     homeroomTeacher: 'Mr. David Chen',
   },
   {
@@ -78,9 +72,7 @@ const students: User[] = [
     studentId: 'ASQ-004',
     grade: 'Grade 8',
     section: 'B',
-    attendancePercentage: 91,
     averageScore: 85,
-    feeStatus: 'Paid',
     homeroomTeacher: 'Dr. Evelyn Reed',
   },
   {
@@ -92,9 +84,7 @@ const students: User[] = [
     studentId: 'ASQ-005',
     grade: 'Grade 12',
     section: 'Social Science',
-    attendancePercentage: 78,
     averageScore: 68,
-    feeStatus: 'Overdue',
     homeroomTeacher: 'Mr. David Chen',
   },
 ];
@@ -282,12 +272,6 @@ export const schedule: ScheduleEvent[] = [
     { id: 'e2', title: 'PHY101 Lab', date: new Date('2024-08-13T14:00:00'), type: 'lecture' },
     { id: 'e3', title: 'CS101 Midterm', date: new Date('2024-09-20T10:00:00'), type: 'exam' },
     { id: 'e4', title: 'Public Holiday', date: new Date('2024-09-02'), type: 'holiday' },
-];
-
-export const attendance: Attendance[] = [
-  { courseId: 'cs101', courseTitle: 'Introduction to Computer Science', present: 28, absent: 2, totalClasses: 30 },
-  { courseId: 'phy101', courseTitle: 'Fundamentals of Physics', present: 25, absent: 5, totalClasses: 30 },
-  { courseId: 'art101', courseTitle: 'History of Modern Art', present: 30, absent: 0, totalClasses: 30 },
 ];
 
 export const gradebookData: GradebookEntry[] = [

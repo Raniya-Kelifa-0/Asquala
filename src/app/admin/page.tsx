@@ -13,8 +13,8 @@ export default function AdminDashboard() {
   const stats = [
     { title: "Total Students", value: "1,250", icon: GraduationCap, description: "+20.1% from last month" },
     { title: "Total Teachers", value: "75", icon: Users, description: "+180.1% from last month" },
-    { title: "Fee Collection", value: "ETB 45,231.89", icon: DollarSign, description: "+19% from last month" },
-    { title: "Today's Attendance", value: "92.5%", icon: CalendarClock, description: "-2% from yesterday" },
+    { title: "Courses Offered", value: "25", icon: BookOpen, description: "+5 from last year" },
+    { title: "Upcoming Exams", value: "3", icon: CalendarClock, description: "In the next 30 days" },
   ];
 
   const quickActions = [
@@ -86,11 +86,11 @@ export default function AdminDashboard() {
        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
             <CardHeader>
-                <CardTitle>Financial Overview</CardTitle>
-                <CardDescription>Summary of fee collections.</CardDescription>
+                <CardTitle>Enrollment by Grade</CardTitle>
+                <CardDescription>Summary of student distribution.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground text-sm">Financial data is not yet available.</p>
+                <p className="text-muted-foreground text-sm">Enrollment data is not yet available.</p>
             </CardContent>
         </Card>
         <Card>

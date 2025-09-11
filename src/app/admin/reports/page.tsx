@@ -20,7 +20,7 @@ export default function ReportsPage() {
   const reports = [
     {
       title: "Student Performance",
-      description: "Analyze grade averages, top performers, and attendance vs. grades.",
+      description: "Analyze grade averages, top performers, and overall academic progress.",
       icon: GraduationCap,
     },
     {
@@ -29,19 +29,9 @@ export default function ReportsPage() {
       icon: Users,
     },
     {
-      title: "Attendance Reports",
-      description: "Track daily, monthly, and yearly attendance by student, class, or grade.",
-      icon: ClipboardCheck,
-    },
-    {
       title: "Exam Analytics",
       description: "Review results summary per exam, class, or subject.",
       icon: BarChart2,
-    },
-    {
-      title: "Financial Reports",
-      description: "Track fee collection trends, outstanding fees, and payment summaries.",
-      icon: Banknote,
     },
     {
       title: "Custom Report Builder",

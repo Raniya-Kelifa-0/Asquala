@@ -29,9 +29,7 @@ export type User = {
   studentId?: string;
   grade?: string;
   section?: string;
-  attendancePercentage?: number;
   averageScore?: number;
-  feeStatus?: 'Paid' | 'Pending' | 'Overdue';
   parentContact?: string;
   homeroomTeacher?: string;
   // Teacher-specific fields
@@ -71,14 +69,6 @@ export type ScheduleEvent = {
   title: string;
   date: Date;
   type: 'lecture' | 'exam' | 'holiday';
-};
-
-export type Attendance = {
-  courseId: string;
-  courseTitle: string;
-  present: number;
-  absent: number;
-  totalClasses: number;
 };
 
 export type GradebookEntry = {

@@ -79,7 +79,6 @@ export default function TeacherClassDetailsPage({
                     <TableRow>
                         <TableHead>Student</TableHead>
                         <TableHead>Student ID</TableHead>
-                        <TableHead className="text-center">Attendance</TableHead>
                         <TableHead className="text-center">Overall Score</TableHead>
                     </TableRow>
                     </TableHeader>
@@ -96,14 +95,6 @@ export default function TeacherClassDetailsPage({
                             </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground">{student.studentId}</TableCell>
-                        <TableCell className="text-center">
-                             <span className={cn(
-                                "font-semibold",
-                                student.attendancePercentage && student.attendancePercentage < 90 ? "text-destructive" : "text-green-600"
-                            )}>
-                                {student.attendancePercentage}%
-                            </span>
-                        </TableCell>
                         <TableCell className="text-center">
                             <Badge variant={student.averageScore && student.averageScore >= 80 ? 'default' : 'secondary'}>
                                 {student.averageScore}%

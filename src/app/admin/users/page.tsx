@@ -55,19 +55,6 @@ export default function StudentsPage() {
     return matchesSearch && matchesGrade && matchesSection && matchesTeacher;
   });
 
-  const getFeeStatusVariant = (status: string) => {
-    switch (status) {
-      case "Paid":
-        return "bg-green-100 text-green-800";
-      case "Pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "Overdue":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -131,9 +118,7 @@ export default function StudentsPage() {
                 <TableHead>Student</TableHead>
                 <TableHead>Grade & Section</TableHead>
                 <TableHead>Homeroom Teacher</TableHead>
-                <TableHead>Attendance</TableHead>
                 <TableHead>Avg. Score</TableHead>
-                <TableHead>Fee Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -157,20 +142,7 @@ export default function StudentsPage() {
                     <div className="text-sm text-muted-foreground">Section {student.section}</div>
                   </TableCell>
                   <TableCell>{student.homeroomTeacher}</TableCell>
-                   <TableCell>
-                    <span className={cn(
-                        "font-semibold",
-                        student.attendancePercentage && student.attendancePercentage < 90 ? "text-destructive" : "text-green-600"
-                    )}>
-                        {student.attendancePercentage}%
-                    </span>
-                   </TableCell>
                    <TableCell className="font-medium">{student.averageScore}%</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={cn("capitalize", getFeeStatusVariant(student.feeStatus ?? ''))}>
-                      {student.feeStatus}
-                    </Badge>
-                  </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
