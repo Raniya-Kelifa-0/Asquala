@@ -52,19 +52,20 @@ const Countdown = ({ date }: { date: Date }) => {
     const calculateDays = () => {
       const today = new Date();
       const examDate = new Date(date);
-      const daysRemaining = differenceInDays(examDate, today);
+      // Add 1 to include the current day in the countdown
+      const daysRemaining = differenceInDays(examDate, today) + 1;
       setDays(daysRemaining > 0 ? daysRemaining : 0);
     };
 
     calculateDays();
-    const interval = setInterval(calculateDays, 1000 * 60 * 60 * 24); // Recalculate daily
-    return () => clearInterval(interval);
+    // No need for an interval if we are just showing days. 
+    // The component will re-render and recalculate on page load.
   }, [date]);
 
   return (
-    <div className="text-center bg-primary text-primary-foreground p-3 rounded-lg">
-      <div className="text-4xl font-bold">{days}</div>
-      <div className="text-xs uppercase tracking-wider">Days Remaining</div>
+    <div className="text-center bg-primary text-primary-foreground p-3 rounded-lg w-40 h-40 flex flex-col items-center justify-center shadow-lg">
+      <div className="text-5xl font-bold tracking-tighter">{days}</div>
+      <div className="text-sm uppercase tracking-wider mt-1">{days === 1 ? 'Day' : 'Days'} Left</div>
     </div>
   );
 };
@@ -246,7 +247,7 @@ export default function ExamsPage() {
                     <Card key={exam.id} className="flex flex-col">
                         <CardHeader>
                             <CardTitle>{exam.name}</CardTitle>
-                            <CardDescription>{exam.grade}, {exam.subject}</CardDescription>
+                            <CardDescription>{exam.grade}</CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow flex items-center justify-center">
                             <Countdown date={exam.startDate} />

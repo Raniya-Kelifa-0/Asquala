@@ -258,9 +258,9 @@ export const quizzes: Quiz[] = [
 ];
 
 export const exams: Exam[] = [
-  { id: 'exam-nat-6', name: 'Grade 6 National Exam', grade: 'Grade 6', section: 'All', subject: 'General', startDate: new Date('2025-06-10'), endDate: new Date('2025-06-12'), status: 'Scheduled' },
-  { id: 'exam-nat-8', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'All', subject: 'General', startDate: new Date('2025-06-15'), endDate: new Date('2025-06-16'), status: 'Scheduled' },
-  { id: 'exam-nat-12', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'All', subject: 'General', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-12'), status: 'Scheduled' },
+  { id: 'exam-nat-6', name: 'Grade 6 National Exam', grade: 'Grade 6', section: 'All', subject: '', startDate: new Date('2025-06-10'), endDate: new Date('2025-06-12'), status: 'Scheduled' },
+  { id: 'exam-nat-8', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'All', subject: '', startDate: new Date('2025-06-15'), endDate: new Date('2025-06-16'), status: 'Scheduled' },
+  { id: 'exam-nat-12', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'All', subject: '', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-12'), status: 'Scheduled' },
   { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 9', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
 ];
 
