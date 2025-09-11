@@ -16,6 +16,9 @@ export default function Dashboard() {
     if (totalLessons === 0) return 0;
     return (completed / totalLessons) * 100;
   }
+  
+  const isNationalExamYear = ['Grade 6', 'Grade 8', 'Grade 12'].includes(user.grade || '');
+  const nationalExamGrade = user.grade?.split(' ')[1];
 
   return (
     <div className="space-y-8">
@@ -26,7 +29,7 @@ export default function Dashboard() {
         </p>
       </div>
 
-       {user.grade === 'Grade 6' && (
+       {isNationalExamYear && (
         <Alert className="relative overflow-hidden border-0 bg-gradient-to-r from-primary via-accent to-primary text-primary-foreground">
             <div className="absolute inset-0 bg-black/20"></div>
             <div className="relative z-10 flex items-start gap-3">
@@ -34,7 +37,7 @@ export default function Dashboard() {
                 <div>
                     <AlertTitle className="font-bold">Milestone: National Exam Year!</AlertTitle>
                     <AlertDescription>
-                        This is a key academic year. Your performance in the Grade 6 national exam will determine your progression to Middle School. Stay focused!
+                        This is a key academic year. Your performance in the Grade {nationalExamGrade} national exam is crucial for your progression. Stay focused!
                     </AlertDescription>
                 </div>
             </div>

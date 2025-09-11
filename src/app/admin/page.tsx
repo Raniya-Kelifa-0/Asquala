@@ -15,6 +15,8 @@ import { NewTeacherDialog } from "@/components/new-teacher-dialog";
 import { NewAnnouncementDialog } from "@/components/new-announcement-dialog";
 import { NewExamDialog } from "@/components/new-exam-dialog";
 import { Button } from "@/components/ui/button";
+import { exams } from "@/lib/data";
+import { format } from "date-fns";
 
 export default function AdminDashboard() {
   const [isStudentDialogOpen, setStudentDialogOpen] = useState(false);
@@ -35,6 +37,11 @@ export default function AdminDashboard() {
       { label: "Schedule Exam", icon: CalendarPlus, action: () => setExamDialogOpen(true) },
       { label: "New Announcement", icon: Megaphone, action: () => setAnnouncementDialogOpen(true) },
   ];
+
+  const upcomingExams = exams
+    .filter(e => e.startDate > new Date())
+    .sort((a,b) => a.startDate.getTime() - b.startDate.getTime())
+    .slice(0, 3);
 
   return (
     <div className="space-y-8">
@@ -109,7 +116,21 @@ export default function AdminDashboard() {
                     <CardDescription>Key dates to keep in mind.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-muted-foreground text-sm">No upcoming events.</p>
+                    {upcomingExams.length > 0 ? (
+                        <div className="space-y-3">
+                            {upcomingExams.map(exam => (
+                                <div key={exam.id} className="flex items-center justify-between text-sm">
+                                    <div>
+                                        <p className="font-medium">{exam.name}</p>
+                                        <p className="text-xs text-muted-foreground">{exam.grade} - {exam.subject}</p>
+                                    </div>
+                                    <p className="font-semibold">{format(exam.startDate, 'MMM d')}</p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground text-sm">No upcoming events.</p>
+                    )}
                 </CardContent>
             </Card>
         </div>
