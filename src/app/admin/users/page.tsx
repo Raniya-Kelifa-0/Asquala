@@ -25,18 +25,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -45,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { User } from "@/lib/types";
+import { NewStudentDialog } from "@/components/new-student-dialog";
 
 export default function StudentsPage() {
   const [users, setUsers] = useState<User[]>(initialUsers);
@@ -60,29 +51,8 @@ export default function StudentsPage() {
   const grades = ["all", ...Array.from(new Set(students.map(s => s.grade).filter(Boolean))) as string[]];
   const sections = ["all", ...Array.from(new Set(students.map(s => s.section).filter(Boolean))) as string[]];
   
-  const handleAddStudent = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const name = (form.elements.namedItem("name") as HTMLInputElement).value;
-    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
-    const grade = (form.elements.namedItem("grade") as HTMLSelectElement).value;
-    const section = (form.elements.namedItem("section") as HTMLInputElement).value;
-
-    const newStudent: User = {
-      id: `user-${Date.now()}`,
-      name,
-      email,
-      role: "Student",
-      studentId: `ASQ-${String(Date.now()).slice(-4)}`,
-      grade,
-      section,
-      averageScore: 0,
-      avatarUrl: `https://placehold.co/100x100.png`,
-    };
-
+  const handleAddStudent = (newStudent: User) => {
     setUsers([newStudent, ...users]);
-    form.reset();
-    setIsDialogOpen(false);
   };
 
   const filteredStudents = students.filter(student => {
@@ -102,86 +72,17 @@ export default function StudentsPage() {
             View, filter, and manage all students in the system.
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <UserPlus className="mr-2" />
-              Add New Student
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add a New Student</DialogTitle>
-              <DialogDescription>
-                Fill in the details below to enroll a new student.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleAddStudent}>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
-                    Full Name
-                  </Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    placeholder="e.g., John Smith"
-                    className="col-span-3"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="e.g., j.smith@example.com"
-                    className="col-span-3"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="grade" className="text-right">
-                    Grade
-                  </Label>
-                  <Select name="grade" required>
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select a grade" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Grade 6">Grade 6</SelectItem>
-                      <SelectItem value="Grade 7">Grade 7</SelectItem>
-                      <SelectItem value="Grade 8">Grade 8</SelectItem>
-                      <SelectItem value="Grade 9">Grade 9</SelectItem>
-                      <SelectItem value="Grade 10">Grade 10</SelectItem>
-                      <SelectItem value="Grade 11">Grade 11</SelectItem>
-                      <SelectItem value="Grade 12">Grade 12</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="section" className="text-right">
-                    Section
-                  </Label>
-                  <Input
-                    id="section"
-                    name="section"
-                    placeholder="e.g., A or 'Natural Science'"
-                    className="col-span-3"
-                    required
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit">Enroll Student</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => setIsDialogOpen(true)}>
+            <UserPlus className="mr-2" />
+            Add New Student
+        </Button>
       </div>
+
+       <NewStudentDialog 
+        open={isDialogOpen} 
+        onOpenChange={setIsDialogOpen} 
+        onStudentAdded={handleAddStudent} 
+      />
 
       <Card>
         <CardContent className="pt-6">

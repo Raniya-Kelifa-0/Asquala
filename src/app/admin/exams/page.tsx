@@ -1,7 +1,8 @@
 
 "use client";
 
-import { exams } from "@/lib/data";
+import { useState } from "react";
+import { exams as initialExams } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -40,8 +41,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { NewExamDialog } from "@/components/new-exam-dialog";
+import type { Exam } from "@/lib/types";
 
 export default function ExamsPage() {
+  const [exams, setExams] = useState<Exam[]>(initialExams);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
     
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -71,6 +76,10 @@ export default function ExamsPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleScheduleExam = (newExam: Exam) => {
+    setExams([newExam, ...exams]);
   };
 
   return (
@@ -118,12 +127,18 @@ export default function ExamsPage() {
             </DialogContent>
           </Dialog>
 
-          <Button>
+          <Button onClick={() => setIsDialogOpen(true)}>
             <CalendarPlus className="mr-2 h-4 w-4" />
             Schedule New Exam
           </Button>
         </div>
       </div>
+
+      <NewExamDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        onExamScheduled={handleScheduleExam}
+      />
 
       <Card>
          <CardHeader>

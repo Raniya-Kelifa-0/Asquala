@@ -10,44 +10,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { PlusCircle } from "lucide-react";
 import { announcements as initialAnnouncements } from "@/lib/data";
 import { format } from "date-fns";
 import type { Announcement } from "@/lib/types";
+import { NewAnnouncementDialog } from "@/components/new-announcement-dialog";
 
 export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const handleCreateAnnouncement = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const title = (form.elements.namedItem("title") as HTMLInputElement).value;
-    const content = (form.elements.namedItem("content") as HTMLTextAreaElement).value;
-
-    const newAnnouncement: Announcement = {
-      id: `ann-${Date.now()}`,
-      title,
-      content,
-      date: new Date(),
-    };
-    
+  const handleCreateAnnouncement = (newAnnouncement: Announcement) => {
     setAnnouncements([newAnnouncement, ...announcements]);
-    
-    form.reset();
-    setIsDialogOpen(false); // Close the dialog
   };
 
   return (
@@ -59,54 +33,17 @@ export default function AnnouncementsPage() {
             Create and manage announcements for all users.
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              New Announcement
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create a New Announcement</DialogTitle>
-              <DialogDescription>
-                This message will be broadcast to all students and teachers.
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleCreateAnnouncement}>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="title" className="text-right">
-                    Title
-                  </Label>
-                  <Input
-                    id="title"
-                    name="title"
-                    placeholder="e.g., School Holiday"
-                    className="col-span-3"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-start gap-4">
-                  <Label htmlFor="content" className="text-right pt-2">
-                    Content
-                  </Label>
-                  <Textarea
-                    id="content"
-                    name="content"
-                    placeholder="Enter the full announcement details here..."
-                    className="col-span-3 min-h-[120px]"
-                    required
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit">Publish Announcement</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => setIsDialogOpen(true)}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            New Announcement
+        </Button>
       </div>
+
+      <NewAnnouncementDialog 
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        onAnnouncementAdded={handleCreateAnnouncement}
+      />
 
       <Card>
         <CardHeader>

@@ -1,4 +1,7 @@
 
+"use client";
+
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -6,10 +9,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Users, BookOpen, GraduationCap, CalendarClock, UserPlus, Megaphone, CalendarPlus } from "lucide-react";
+import { NewStudentDialog } from "@/components/new-student-dialog";
+import { NewTeacherDialog } from "@/components/new-teacher-dialog";
+import { NewAnnouncementDialog } from "@/components/new-announcement-dialog";
+import { NewExamDialog } from "@/components/new-exam-dialog";
 import { Button } from "@/components/ui/button";
-import { Users, BookOpen, Bell, GraduationCap, DollarSign, CalendarClock, UserPlus, FileText, Megaphone, CalendarPlus } from "lucide-react";
 
 export default function AdminDashboard() {
+  const [isStudentDialogOpen, setStudentDialogOpen] = useState(false);
+  const [isTeacherDialogOpen, setTeacherDialogOpen] = useState(false);
+  const [isAnnouncementDialogOpen, setAnnouncementDialogOpen] = useState(false);
+  const [isExamDialogOpen, setExamDialogOpen] = useState(false);
+
   const stats = [
     { title: "Total Students", value: "1,250", icon: GraduationCap, description: "+20.1% from last month" },
     { title: "Total Teachers", value: "75", icon: Users, description: "+180.1% from last month" },
@@ -18,10 +30,10 @@ export default function AdminDashboard() {
   ];
 
   const quickActions = [
-      { label: "Add Student", icon: UserPlus },
-      { label: "Add Teacher", icon: UserPlus },
-      { label: "Schedule Exam", icon: CalendarPlus },
-      { label: "New Announcement", icon: Megaphone },
+      { label: "Add Student", icon: UserPlus, action: () => setStudentDialogOpen(true) },
+      { label: "Add Teacher", icon: UserPlus, action: () => setTeacherDialogOpen(true) },
+      { label: "Schedule Exam", icon: CalendarPlus, action: () => setExamDialogOpen(true) },
+      { label: "New Announcement", icon: Megaphone, action: () => setAnnouncementDialogOpen(true) },
   ];
 
   return (
@@ -83,7 +95,7 @@ export default function AdminDashboard() {
                 <CardContent>
                     <div className="grid grid-cols-2 gap-4">
                         {quickActions.map(action => (
-                            <Button key={action.label} variant="outline" className="flex-col h-24">
+                            <Button key={action.label} variant="outline" className="flex-col h-24" onClick={action.action}>
                                 <action.icon className="h-6 w-6 mb-2" />
                                 <span>{action.label}</span>
                             </Button>
@@ -102,6 +114,11 @@ export default function AdminDashboard() {
             </Card>
         </div>
       </div>
+
+      <NewStudentDialog open={isStudentDialogOpen} onOpenChange={setStudentDialogOpen} onStudentAdded={() => {}} />
+      <NewTeacherDialog open={isTeacherDialogOpen} onOpenChange={setTeacherDialogOpen} onTeacherAdded={() => {}} />
+      <NewAnnouncementDialog open={isAnnouncementDialogOpen} onOpenChange={setAnnouncementDialogOpen} onAnnouncementAdded={() => {}} />
+      <NewExamDialog open={isExamDialogOpen} onOpenChange={setExamDialogOpen} onExamScheduled={() => {}} />
     </div>
   );
 }
