@@ -21,8 +21,7 @@ export default function AdminDashboard() {
       { label: "Add Student", icon: UserPlus },
       { label: "Add Teacher", icon: UserPlus },
       { label: "Schedule Exam", icon: CalendarPlus },
-      { label: "Generate Report", icon: FileText },
-      { label: "Send Notification", icon: Megaphone },
+      { label: "New Announcement", icon: Megaphone },
   ];
 
   return (
@@ -33,14 +32,6 @@ export default function AdminDashboard() {
           <p className="text-muted-foreground">
             Welcome back, Admin! Here's an overview of your school.
           </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-            {quickActions.map(action => (
-                <Button key={action.label} variant="outline">
-                    <action.icon className="mr-2 h-4 w-4" />
-                    {action.label}
-                </Button>
-            ))}
         </div>
       </div>
 
@@ -64,46 +55,53 @@ export default function AdminDashboard() {
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-            <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
-                <CardDescription>A log of recent administrative actions and events.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground text-sm">No recent activity to display.</p>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle>Upcoming Exams & Events</CardTitle>
-                <CardDescription>Key dates to keep in mind.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <p className="text-muted-foreground text-sm">No upcoming events.</p>
-            </CardContent>
-        </Card>
+        <div className="lg:col-span-2 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Recent Activity</CardTitle>
+                    <CardDescription>A log of recent administrative actions and events.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground text-sm">No recent activity to display.</p>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Notifications & Alerts</CardTitle>
+                    <CardDescription>Urgent items that require your attention.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground text-sm">All clear! No urgent notifications.</p>
+                </CardContent>
+            </Card>
+        </div>
+        <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-2 gap-4">
+                        {quickActions.map(action => (
+                            <Button key={action.label} variant="outline" className="flex-col h-24">
+                                <action.icon className="h-6 w-6 mb-2" />
+                                <span>{action.label}</span>
+                            </Button>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Exams & Events</CardTitle>
+                    <CardDescription>Key dates to keep in mind.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground text-sm">No upcoming events.</p>
+                </CardContent>
+            </Card>
+        </div>
       </div>
-       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-            <CardHeader>
-                <CardTitle>Enrollment by Grade</CardTitle>
-                <CardDescription>Summary of student distribution.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground text-sm">Enrollment data is not yet available.</p>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle>Notifications & Alerts</CardTitle>
-                <CardDescription>Urgent items that require your attention.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <p className="text-muted-foreground text-sm">All clear! No urgent notifications.</p>
-            </CardContent>
-        </Card>
-      </div>
-
     </div>
   );
 }

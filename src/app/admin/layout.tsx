@@ -30,6 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
+import { schoolName } from "@/lib/data"
 
 export default function AdminLayout({
   children,
@@ -53,7 +54,10 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-            <Logo />
+            <div className="flex items-center gap-2">
+              <Logo />
+              <span className="font-bold text-lg group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            </div>
           </SidebarHeader>
           <SidebarContent>
             <div className="px-4 py-2">

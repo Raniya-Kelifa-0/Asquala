@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from "next/image";
@@ -7,9 +8,10 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 
 export default function Logo() {
+  // We can check the sidebar state to apply conditional classes.
+  // This is a safer way to handle context-specific styling.
   const sidebar = useSidebar();
-  const isCollapsed = sidebar?.state === "collapsed";
-  const [error, setError] = useState(false);
+  const isCollapsed = sidebar?.state === 'collapsed';
 
   return (
     <Link
@@ -19,30 +21,14 @@ export default function Logo() {
         isCollapsed ? "justify-center" : ""
       )}
     >
-      <div
-        className={cn(
-          "relative h-[30px]",
-          isCollapsed ? "w-8" : "w-[120px]"
-        )}
-      >
-        {!error ? (
-          <Image
-            src="/asq.png"
-            alt="Asquala Logo"
-            fill
-            sizes="(max-width: 768px) 32px, 120px"
-            className="object-contain"
-            onError={() => setError(true)} // if Next.js Image fails
-            priority
-          />
-        ) : (
-          <img
-            src="/asq.png"
-            alt="Asquala Logo"
-            className="h-full w-full object-contain"
-          />
-        )}
-      </div>
+      <Image
+        src="/asq.png"
+        alt="Asquala Logo"
+        width={30}
+        height={30}
+        className="object-contain"
+        data-ai-hint="logo"
+      />
     </Link>
   );
 }

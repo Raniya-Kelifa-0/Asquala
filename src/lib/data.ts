@@ -1,6 +1,8 @@
 
 import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
 
+export const schoolName = "Asquala Int. Academy";
+
 export const user: User = {
   id: 'user-1',
   name: 'Mohammed',
