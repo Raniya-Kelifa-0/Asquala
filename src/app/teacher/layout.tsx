@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Search,
   Sparkles,
+  Calendar,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
 import { schoolName } from "@/lib/data"
+import { Button } from "@/components/ui/button"
 
 export default function TeacherLayout({
   children,
@@ -37,6 +39,7 @@ export default function TeacherLayout({
     { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
     { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
+    { href: "/teacher/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
     { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
   ];
@@ -89,6 +92,12 @@ export default function TeacherLayout({
                 </div>
               </form>
             </div>
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/teacher/calendar">
+                    <Calendar className="h-5 w-5" />
+                    <span className="sr-only">School Calendar</span>
+                </Link>
+            </Button>
             <UserNav />
           </header>
           <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">

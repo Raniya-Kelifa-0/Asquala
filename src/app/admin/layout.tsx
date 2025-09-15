@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Banknote,
   Search,
+  Calendar,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
 import { schoolName } from "@/lib/data"
+import { Button } from "@/components/ui/button"
 
 export default function AdminLayout({
   children,
@@ -45,6 +47,7 @@ export default function AdminLayout({
     { href: "/admin/teachers", label: "Teachers", icon: Users, tooltip: "Teachers" },
     { href: "/admin/courses", label: "Classes & Subjects", icon: BookOpen, tooltip: "Classes & Subjects" },
     { href: "/admin/exams", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
+    { href: "/admin/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/admin/reports", label: "Reports & Analytics", icon: LineChart, tooltip: "Reports & Analytics" },
     { href: "/admin/announcements", label: "Communication", icon: MessageSquare, tooltip: "Communication" },
   ];
@@ -109,6 +112,12 @@ export default function AdminLayout({
                 </div>
               </form>
             </div>
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/admin/calendar">
+                    <Calendar className="h-5 w-5" />
+                    <span className="sr-only">School Calendar</span>
+                </Link>
+            </Button>
             <UserNav />
           </header>
           <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">

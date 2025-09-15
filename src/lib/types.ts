@@ -68,7 +68,8 @@ export type ScheduleEvent = {
   id: string;
   title: string;
   date: Date;
-  type: 'lecture' | 'exam' | 'holiday';
+  type: 'lecture' | 'exam' | 'holiday' | 'event';
+  description?: string;
 };
 
 export type GradebookEntry = {
@@ -122,3 +123,12 @@ export type SchoolGrade = {
   name: string;
   sections: Section[];
 };
+
+// Types for Calendar
+export type Holiday = {
+  name: string;
+  amharic_name: string;
+  date: Date;
+};
+
+export type CalendarEvent = Holiday & { type: 'holiday' };

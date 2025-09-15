@@ -10,6 +10,7 @@ import {
   Settings,
   Bell,
   MessageSquare,
+  Calendar,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
 import { schoolName } from "@/lib/data"
+import { Button } from "@/components/ui/button"
 
 export default function DashboardLayout({
   children,
@@ -41,6 +43,7 @@ export default function DashboardLayout({
     { href: "/dashboard/courses", label: "Courses", icon: Book, tooltip: "Courses" },
     { href: "/dashboard/grades", label: "Grades & Results", icon: GraduationCap, tooltip: "Grades & Results" },
     { href: "/dashboard/quizzes", label: "Quizzes & Practice Tests", icon: ClipboardCheck, tooltip: "Quizzes & Practice Tests" },
+    { href: "/dashboard/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/dashboard/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
     { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
   ];
@@ -102,6 +105,12 @@ export default function DashboardLayout({
                 </div>
               </form>
             </div>
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/dashboard/calendar">
+                    <Calendar className="h-5 w-5" />
+                    <span className="sr-only">School Calendar</span>
+                </Link>
+            </Button>
             <UserNav />
           </header>
           <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
