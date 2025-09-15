@@ -17,13 +17,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { format } from 'date-fns';
+import { format, startOfMonth, endOfMonth, addMonths } from 'date-fns';
 import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
 import { Switch } from "@/components/ui/switch"
 import { DualCalendar } from './dual-calendar';
 import { holidays as initialHolidays } from '@/lib/calendar-data';
-import { toEthiopian, ET_MONTHS } from '@/lib/ethiopian-calendar-converter';
+import { toEthiopian, toGregorian, ET_MONTHS, getDaysInEthiopianMonth } from '@/lib/ethiopian-calendar-converter';
 
 interface CalendarViewProps {
   initialEvents: ScheduleEvent[];
@@ -98,10 +98,33 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
   };
   
   const UpcomingEvents = useMemo(() => {
+    let startDate: Date;
+    let endDate: Date;
+
+    if (view === 'gregorian') {
+      startDate = startOfMonth(currentDate);
+      const nextMonth = addMonths(currentDate, 1);
+      endDate = endOfMonth(nextMonth);
+    } else {
+      const etCurrent = toEthiopian(currentDate);
+      
+      // Start of the current Ethiopian month
+      startDate = toGregorian(etCurrent.year, etCurrent.month, 1);
+      
+      // End of the next Ethiopian month
+      let nextMonth = etCurrent.month + 1;
+      let nextYear = etCurrent.year;
+      if (nextMonth > 13) {
+        nextMonth = 1;
+        nextYear += 1;
+      }
+      const daysInNextMonth = getDaysInEthiopianMonth(nextYear, nextMonth);
+      endDate = toGregorian(nextYear, nextMonth, daysInNextMonth);
+    }
+
     const upcoming = allEvents
-      .filter(e => e.date >= new Date())
-      .sort((a,b) => a.date.getTime() - b.date.getTime())
-      .slice(0, 5);
+      .filter(e => e.date >= startDate && e.date <= endDate)
+      .sort((a,b) => a.date.getTime() - b.date.getTime());
 
     return (
         <div className="space-y-4">
@@ -125,10 +148,10 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
                         </div>
                     );
                 })
-            ) : <p className="text-sm text-muted-foreground p-2">No upcoming events.</p>}
+            ) : <p className="text-sm text-muted-foreground p-2">No events for this period.</p>}
         </div>
     );
-  }, [allEvents, view]);
+  }, [allEvents, view, currentDate]);
 
   return (
     <div className="space-y-8">
@@ -181,7 +204,7 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
           <Card>
             <CardHeader>
               <CardTitle>Upcoming Events</CardTitle>
-              <CardDescription>A list of holidays and school events.</CardDescription>
+              <CardDescription>Events for current and next month.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 max-h-[60vh] overflow-y-auto">
               {UpcomingEvents}
