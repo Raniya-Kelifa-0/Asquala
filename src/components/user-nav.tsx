@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { user, announcements } from "@/lib/data"
 import Link from "next/link"
-import { Shield, LayoutDashboard, Bell } from "lucide-react"
+import { Shield, LayoutDashboard, Bell, User } from "lucide-react"
 
 export function UserNav() {
   const initials = user.name.split(' ').map(n => n[0]).join('');
@@ -47,10 +47,7 @@ export function UserNav() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-            <Avatar className="h-9 w-9">
-              <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="user avatar" />
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
+            <User className="h-6 w-6" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
