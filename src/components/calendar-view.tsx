@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Calendar as CalendarIcon, Flag } from 'lucide-react';
+import { PlusCircle, Calendar as CalendarIcon, Flag, Upload, Download } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -25,9 +25,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { format } from 'date-fns';
-import { Switch } from '@/components/ui/switch';
+import { format, startOfMonth, endOfMonth, addMonths, isWithinInterval } from 'date-fns';
 import { Badge } from './ui/badge';
+import { Separator } from './ui/separator';
 
 interface CalendarViewProps {
   initialEvents: ScheduleEvent[];
@@ -36,9 +36,13 @@ interface CalendarViewProps {
 
 export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
   const [events, setEvents] = useState<ScheduleEvent[]>(initialEvents);
+  const [schoolEvents, setSchoolEvents] = useState<ScheduleEvent[]>([]);
   const [holidays] = useState<Holiday[]>(initialHolidays);
   const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddEventDialogOpen, setAddEventDialogOpen] = useState(false);
+  const [isUploadDialogOpen, setUploadDialogOpen] = useState(false);
+
+  const allEvents = useMemo(() => [...events, ...schoolEvents], [events, schoolEvents]);
 
   const isSameDay = (d1: Date, d2: Date) => 
     d1.getDate() === d2.getDate() &&
@@ -46,12 +50,12 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
     d1.getFullYear() === d2.getFullYear();
 
   const holidayMatcher: Matcher = (date) => holidays.some(h => isSameDay(h.date, date));
-  const eventMatcher: Matcher = (date) => events.some(e => isSameDay(e.date, date));
+  const eventMatcher: Matcher = (date) => allEvents.some(e => isSameDay(e.date, date));
 
   const handleDayClick = (day: Date) => {
     if (isAdmin) {
       setSelectedDay(day);
-      setIsDialogOpen(true);
+      setAddEventDialogOpen(true);
     }
   };
 
@@ -72,13 +76,42 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
     
     setEvents([...events, newEvent]);
     form.reset();
-    setIsDialogOpen(false);
+    setAddEventDialogOpen(false);
     setSelectedDay(undefined);
+  };
+
+  const handleDownloadTemplate = () => {
+    const csvHeader = "Event Title,Date (YYYY-MM-DD),Description\n";
+    const csvExample = "Mid-Term Exams Begin,2025-10-15,Exams for all grades will start.\n";
+    const csvContent = csvHeader + csvExample;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute("download", "school_calendar_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleUploadCalendar = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    // In a real application, you would parse the uploaded file here.
+    // For this demo, we'll add a sample event to simulate the upload.
+    const sampleUploadedEvent: ScheduleEvent = {
+        id: `uploaded-${Date.now()}`,
+        title: "Uploaded: Sports Day",
+        description: "Annual school sports competition.",
+        date: new Date(new Date().getFullYear(), new Date().getMonth(), 28),
+        type: 'event',
+    };
+    setSchoolEvents([...schoolEvents, sampleUploadedEvent]);
+    setUploadDialogOpen(false);
   };
   
   const DayContent = (props: { date: Date }) => {
     const holiday = holidays.find(h => isSameDay(h.date, props.date));
-    const event = events.find(e => isSameDay(e.date, props.date));
+    const event = allEvents.find(e => isSameDay(e.date, props.date));
 
     return (
        <TooltipProvider delayDuration={0}>
@@ -108,22 +141,42 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
     );
   };
   
-  const upcomingEvents = useMemo(() => {
-    return [...holidays.map(h => ({ ...h, type: 'holiday', title: h.name })), ...events]
-      .filter(e => e.date >= new Date())
-      .sort((a,b) => a.date.getTime() - b.date.getTime())
-      .slice(0, 10);
-  }, [holidays, events]);
+  const getEventsForMonth = (date: Date) => {
+    const monthStart = startOfMonth(date);
+    const monthEnd = endOfMonth(date);
+    const allItems = [...holidays.map(h => ({ ...h, type: 'holiday', title: h.name })), ...allEvents];
+
+    return allItems
+      .filter(e => isWithinInterval(e.date, { start: monthStart, end: monthEnd }))
+      .sort((a,b) => a.date.getTime() - b.date.getTime());
+  }
+
+  const today = new Date();
+  const currentMonthEvents = getEventsForMonth(today);
+  const nextMonthEvents = getEventsForMonth(addMonths(today, 1));
 
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
           <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>School & Holiday Calendar</CardTitle>
+                <CardDescription>
+                  {isAdmin ? 'Click on a date to add a new event.' : 'View all official holidays and school events.'}
+                </CardDescription>
+              </div>
+              {isAdmin && (
+                <Button variant="outline" onClick={() => setUploadDialogOpen(true)}>
+                  <Upload className="mr-2 h-4 w-4" />
+                  Upload Calendar
+                </Button>
+              )}
+            </CardHeader>
             <CardContent className="p-2 sm:p-4">
               <DayPicker
                 mode="single"
-                selected={selectedDay}
                 onSelect={isAdmin ? setSelectedDay : undefined}
                 onDayClick={isAdmin ? handleDayClick : undefined}
                 modifiers={{ holiday: holidayMatcher, event: eventMatcher }}
@@ -150,57 +203,103 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
               <CardDescription>A list of holidays and school events.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 max-h-[60vh] overflow-y-auto">
-              {upcomingEvents.map((item, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <div className="flex flex-col items-center justify-center p-2 rounded-md bg-muted">
-                    <span className="text-sm font-bold">{format(item.date, 'MMM')}</span>
-                    <span className="text-lg font-bold">{format(item.date, 'd')}</span>
-                  </div>
-                  <div>
-                     <div className="flex items-center gap-2">
-                        {item.type === 'holiday' ? <Flag className="h-4 w-4 text-green-600" /> : <CalendarIcon className="h-4 w-4 text-primary" />}
-                        <p className="font-semibold">{item.title}</p>
-                     </div>
-                     <Badge variant={item.type === 'holiday' ? 'secondary' : 'default'} className="capitalize mt-1">{item.type}</Badge>
-                  </div>
-                </div>
-              ))}
-              {upcomingEvents.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-8">No upcoming events found.</p>
-              )}
+              <div>
+                <h4 className="font-semibold mb-2">{format(today, 'MMMM yyyy')}</h4>
+                {currentMonthEvents.length > 0 ? (
+                  currentMonthEvents.map((item, index) => (
+                    <div key={`cur-${index}`} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/50">
+                      <div className="font-bold text-center w-8">{format(item.date, 'd')}</div>
+                      <div>
+                        <p className="font-semibold text-sm">{item.title}</p>
+                        <Badge variant={item.type === 'holiday' ? 'secondary' : 'default'} className="capitalize mt-1 text-xs">{item.type}</Badge>
+                      </div>
+                    </div>
+                  ))
+                ) : <p className="text-sm text-muted-foreground p-2">No events this month.</p>}
+              </div>
+
+              <Separator />
+
+              <div>
+                <h4 className="font-semibold mb-2">{format(addMonths(today, 1), 'MMMM yyyy')}</h4>
+                {nextMonthEvents.length > 0 ? (
+                  nextMonthEvents.map((item, index) => (
+                    <div key={`next-${index}`} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/50">
+                      <div className="font-bold text-center w-8">{format(item.date, 'd')}</div>
+                      <div>
+                        <p className="font-semibold text-sm">{item.title}</p>
+                        <Badge variant={item.type === 'holiday' ? 'secondary' : 'default'} className="capitalize mt-1 text-xs">{item.type}</Badge>
+                      </div>
+                    </div>
+                  ))
+                ) : <p className="text-sm text-muted-foreground p-2">No events next month.</p>}
+              </div>
             </CardContent>
           </Card>
         </aside>
 
         {isAdmin && (
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add Event for {selectedDay && format(selectedDay, 'PPP')}</DialogTitle>
-                <DialogDescription>
-                  Create a new school event or announcement for this day.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleAddEvent}>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">Event Title</Label>
-                    <Input id="title" name="title" placeholder="e.g., Parent-Teacher Conference" required />
+          <>
+            <Dialog open={isAddEventDialogOpen} onOpenChange={setAddEventDialogOpen}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Event for {selectedDay && format(selectedDay, 'PPP')}</DialogTitle>
+                  <DialogDescription>
+                    Create a new school event or announcement for this day.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleAddEvent}>
+                  <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Event Title</Label>
+                      <Input id="title" name="title" placeholder="e.g., Parent-Teacher Conference" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Description (Optional)</Label>
+                      <Textarea id="description" name="description" placeholder="Add more details here..." />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Description (Optional)</Label>
-                    <Textarea id="description" name="description" placeholder="Add more details here..." />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button type="submit">
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Event
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+                  <DialogFooter>
+                    <Button type="submit">
+                      <PlusCircle className="mr-2 h-4 w-4" />
+                      Add Event
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={isUploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Upload School Calendar</DialogTitle>
+                  <DialogDescription>
+                    Upload a CSV file to add multiple school-specific events at once.
+                  </DialogDescription>
+                </DialogHeader>
+                 <form onSubmit={handleUploadCalendar}>
+                    <div className="grid gap-4 py-4">
+                        <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
+                            <p className="text-sm text-muted-foreground">
+                                Use our template to ensure your file is in the correct format. It should have columns for: <strong>Event Title</strong>, <strong>Date (YYYY-MM-DD)</strong>, and <strong>Description</strong>.
+                            </p>
+                            <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
+                                <Download className="mr-2 h-4 w-4"/>
+                                Download Template
+                            </Button>
+                        </div>
+                        <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
+                        <Label htmlFor="calendar-file">Calendar File</Label>
+                        <Input id="calendar-file" type="file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit">Upload and Add Events</Button>
+                    </DialogFooter>
+                 </form>
+              </DialogContent>
+            </Dialog>
+          </>
         )}
       </div>
     </div>
