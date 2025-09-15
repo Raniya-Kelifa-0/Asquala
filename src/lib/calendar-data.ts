@@ -30,7 +30,7 @@ const monthNameToNumber: { [key: string]: number } = {
 };
 
 const parseDate = (dateObj: { day: number, month: string, year: number }): Date => {
-    return new Date(dateObj.year, monthNameToNumber[dateObj.month], dateObj.day);
+    return new Date(Date.UTC(dateObj.year, monthNameToNumber[dateObj.month], dateObj.day));
 };
 
 export const holidays: Holiday[] = [
@@ -44,4 +44,4 @@ export const holidays: Holiday[] = [
         amharic_name: h.amharic_name,
         date: parseDate(h.gregorian_date)
     }))
-];
+].sort((a, b) => a.date.getTime() - b.date.getTime());
