@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Calendar as CalendarIcon, Flag, Upload, Download } from 'lucide-react';
+import { PlusCircle, Upload, Download } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,8 @@ import {
 import { format, startOfMonth, endOfMonth, addMonths, isWithinInterval } from 'date-fns';
 import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
+import { EthiopianCalendar } from './ethiopian-calendar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface CalendarViewProps {
   initialEvents: ScheduleEvent[];
@@ -42,7 +44,13 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
   const [isAddEventDialogOpen, setAddEventDialogOpen] = useState(false);
   const [isUploadDialogOpen, setUploadDialogOpen] = useState(false);
 
-  const allEvents = useMemo(() => [...events, ...schoolEvents], [events, schoolEvents]);
+  const allEvents = useMemo(() => [...events, ...schoolEvents, ...holidays.map(h => ({
+    id: h.name,
+    title: h.name,
+    date: h.date,
+    type: 'holiday',
+    description: h.amharic_name,
+  } as ScheduleEvent))], [events, schoolEvents, holidays]);
 
   const isSameDay = (d1: Date, d2: Date) => 
     d1.getDate() === d2.getDate() &&
@@ -50,7 +58,7 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
     d1.getFullYear() === d2.getFullYear();
 
   const holidayMatcher: Matcher = (date) => holidays.some(h => isSameDay(h.date, date));
-  const eventMatcher: Matcher = (date) => allEvents.some(e => isSameDay(e.date, date));
+  const eventMatcher: Matcher = (date) => allEvents.some(e => e.type !== 'holiday' && isSameDay(e.date, date));
 
   const handleDayClick = (day: Date) => {
     if (isAdmin) {
@@ -96,8 +104,6 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
 
   const handleUploadCalendar = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // In a real application, you would parse the uploaded file here.
-    // For this demo, we'll add a sample event to simulate the upload.
     const sampleUploadedEvent: ScheduleEvent = {
         id: `uploaded-${Date.now()}`,
         title: "Uploaded: Sports Day",
@@ -111,7 +117,7 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
   
   const DayContent = (props: { date: Date }) => {
     const holiday = holidays.find(h => isSameDay(h.date, props.date));
-    const event = allEvents.find(e => isSameDay(e.date, props.date));
+    const event = allEvents.find(e => e.type !== 'holiday' && isSameDay(e.date, props.date));
 
     return (
        <TooltipProvider delayDuration={0}>
@@ -144,9 +150,8 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
   const getEventsForMonth = (date: Date) => {
     const monthStart = startOfMonth(date);
     const monthEnd = endOfMonth(date);
-    const allItems = [...holidays.map(h => ({ ...h, type: 'holiday', title: h.name })), ...allEvents];
-
-    return allItems
+    
+    return allEvents
       .filter(e => isWithinInterval(e.date, { start: monthStart, end: monthEnd }))
       .sort((a,b) => a.date.getTime() - b.date.getTime());
   }
@@ -159,42 +164,55 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>School & Holiday Calendar</CardTitle>
-                <CardDescription>
-                  {isAdmin ? 'Click on a date to add a new event.' : 'View all official holidays and school events.'}
-                </CardDescription>
-              </div>
-              {isAdmin && (
-                <Button variant="outline" onClick={() => setUploadDialogOpen(true)}>
-                  <Upload className="mr-2 h-4 w-4" />
-                  Upload Calendar
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent className="p-2 sm:p-4">
-              <DayPicker
-                mode="single"
-                onSelect={isAdmin ? setSelectedDay : undefined}
-                onDayClick={isAdmin ? handleDayClick : undefined}
-                modifiers={{ holiday: holidayMatcher, event: eventMatcher }}
-                modifiersClassNames={{
-                  holiday: 'bg-green-100 text-green-800 font-bold rounded-full',
-                  event: 'bg-primary/20 text-primary font-bold rounded-full',
-                  selected: 'bg-primary text-primary-foreground',
-                  today: 'bg-accent text-accent-foreground',
-                }}
-                components={{
-                  DayContent: DayContent,
-                }}
-                className="w-full"
-                showOutsideDays
-                fixedWeeks
-              />
-            </CardContent>
-          </Card>
+          <Tabs defaultValue="ethiopian">
+            <Card>
+              <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <CardTitle>School & Holiday Calendar</CardTitle>
+                  <CardDescription>
+                    {isAdmin ? 'Click on a date to add a new event.' : 'View all official holidays and school events.'}
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <TabsList>
+                    <TabsTrigger value="ethiopian">Ethiopian</TabsTrigger>
+                    <TabsTrigger value="gregorian">Gregorian</TabsTrigger>
+                  </TabsList>
+                  {isAdmin && (
+                    <Button variant="outline" size="sm" onClick={() => setUploadDialogOpen(true)}>
+                      <Upload className="mr-2 h-4 w-4" />
+                      Upload
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="p-2 sm:p-4">
+                 <TabsContent value="ethiopian">
+                   <EthiopianCalendar 
+                      events={allEvents}
+                      onDayClick={isAdmin ? handleDayClick : undefined}
+                   />
+                </TabsContent>
+                <TabsContent value="gregorian">
+                  <DayPicker
+                    mode="single"
+                    onDayClick={isAdmin ? handleDayClick : undefined}
+                    modifiers={{ holiday: holidayMatcher, event: eventMatcher }}
+                    modifiersClassNames={{
+                      holiday: 'bg-green-100 text-green-800 font-bold rounded-full',
+                      event: 'bg-primary/20 text-primary font-bold rounded-full',
+                      selected: 'bg-primary text-primary-foreground',
+                      today: 'bg-accent text-accent-foreground',
+                    }}
+                    components={{ DayContent }}
+                    className="w-full"
+                    showOutsideDays
+                    fixedWeeks
+                  />
+                </TabsContent>
+              </CardContent>
+            </Card>
+          </Tabs>
         </div>
         <aside>
           <Card>
