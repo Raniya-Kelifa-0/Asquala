@@ -14,20 +14,29 @@ import {
 import { cn } from '@/lib/utils';
 
 // Self-contained Ethiopian date conversion logic
-const toEthiopian = (year: number, month: number, day: number): [number, number, number] => {
-  // A simplified conversion placeholder. A real implementation would be more complex.
-  if (month < 9) {
-    year -= 8;
-  } else if (month > 9 || (month === 9 && day >= 11)) {
-    year -= 7;
-  }
-  const monthEt = (month - 9 + 12) % 12;
-  // This is a highly simplified logic and may not be accurate for all dates
-  // It serves as a placeholder to avoid package dependency issues.
-  let dayEt = day - 10;
-  if (dayEt <= 0) dayEt += 30;
+const toEthiopian = (date: Date): { year: number, month: number, day: number } => {
+    // This is a placeholder. For an accurate implementation, a robust conversion algorithm is needed.
+    const gregYear = date.getFullYear();
+    const gregMonth = date.getMonth() + 1;
+    const gregDay = date.getDate();
 
-  return [year, monthEt + 1, dayEt];
+    let etYear = gregYear - 8;
+    if (gregMonth > 9 || (gregMonth === 9 && gregDay >= 11)) {
+        etYear += 1;
+    }
+
+    // This is a highly simplified logic and serves as a placeholder.
+    // A full implementation would require a more complex algorithm.
+    const startOfEthiopianYear = new Date(gregYear, 8, 11);
+    if (date < startOfEthiopianYear) {
+      // Adjust for dates before Ethiopian new year
+    }
+    
+    // Placeholder month and day calculation
+    const etMonth = ((gregMonth + 3) % 12) + 1;
+    const etDay = (gregDay + 20) % 30;
+
+    return { year: etYear, month: etMonth, day: etDay || 1 };
 };
 
 
@@ -44,7 +53,7 @@ const ET_MONTHS = [
 const ET_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function EthiopianCalendar({ events, onDayClick }: EthiopianCalendarProps) {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
 
   const handlePrevMonth = () => {
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
@@ -54,15 +63,17 @@ export function EthiopianCalendar({ events, onDayClick }: EthiopianCalendarProps
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
   };
   
-  const etDate = toEthiopian(currentDate.getFullYear(), currentDate.getMonth() + 1, currentDate.getDate());
-  const [etYear, etMonth, etDay] = etDate;
+  const etDate = toEthiopian(currentDate);
+  const etYear = etDate.year;
+  const etMonth = etDate.month;
+  const etDay = etDate.day;
 
   const monthName = ET_MONTHS[etMonth - 1];
 
   const getDaysInMonth = (year: number, month: number) => {
     if (month === 13) {
       // Leap year check for Pagume
-      return (year % 4 === 3) ? 6 : 5;
+      return (year % 4 === 3) ? 6 : 5; // Ethiopian leap year rule
     }
     return 30;
   };
@@ -72,8 +83,8 @@ export function EthiopianCalendar({ events, onDayClick }: EthiopianCalendarProps
   
   const getEventsForDay = (day: number) => {
      return events.filter(e => {
-        const eventEtDate = toEthiopian(e.date.getFullYear(), e.date.getMonth() + 1, e.date.getDate());
-        return eventEtDate[0] === etYear && eventEtDate[1] === etMonth && eventEtDate[2] === day;
+        const eventEtDate = toEthiopian(e.date);
+        return eventEtDate.year === etYear && eventEtDate.month === etMonth && eventEtDate.day === day;
      });
   }
 
@@ -104,8 +115,7 @@ export function EthiopianCalendar({ events, onDayClick }: EthiopianCalendarProps
                   <button
                     onClick={() => {
                       if (onDayClick) {
-                         // This conversion back to Gregorian is an approximation and might be off.
-                         // For a precise implementation, a more robust conversion logic is needed.
+                         // This conversion back to Gregorian is an approximation.
                          const gDate = new Date(currentDate);
                          gDate.setDate(gDate.getDate() + (day - etDay));
                          onDayClick(gDate);
