@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -24,7 +24,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { PlusCircle, Users, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +62,7 @@ export default function AdminStudentsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -153,6 +155,36 @@ export default function AdminStudentsPage() {
     };
   }, []);
 
+  const filteredGroupedStudents = useMemo(() => {
+    if (!searchTerm) {
+      return groupedStudents;
+    }
+
+    const lowercasedFilter = searchTerm.toLowerCase();
+    const filtered: GroupedStudents = {};
+
+    for (const grade in groupedStudents) {
+      for (const section in groupedStudents[grade]) {
+        const sectionData = groupedStudents[grade][section];
+        const filteredStudents = sectionData.students.filter(student =>
+          student.name?.toLowerCase().includes(lowercasedFilter) ||
+          student.guardian_phone_number?.includes(searchTerm)
+        );
+
+        if (filteredStudents.length > 0) {
+          if (!filtered[grade]) {
+            filtered[grade] = {};
+          }
+          if (!filtered[grade][section]) {
+            filtered[grade][section] = { students: [], averageScore: sectionData.averageScore };
+          }
+          filtered[grade][section].students = filteredStudents;
+        }
+      }
+    }
+    return filtered;
+  }, [searchTerm, groupedStudents]);
+
   const handleStudentAdded = (newStudent: User) => {
     // This is a simple implementation. For a more robust solution, you might refetch or merge more carefully.
     const grade = newStudent.grade || 'Ungraded';
@@ -177,10 +209,22 @@ export default function AdminStudentsPage() {
                 <h1 className="text-3xl font-bold font-headline">Students</h1>
                 <p className="text-muted-foreground">Manage student enrollment and view class performance.</p>
             </div>
-            <Button onClick={() => setIsDialogOpen(true)}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Student
-            </Button>
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search by name or phone..."
+                    className="w-full appearance-none bg-background pl-8 shadow-none md:w-64"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+              </div>
+              <Button onClick={() => setIsDialogOpen(true)}>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add New Student
+              </Button>
+            </div>
         </div>
 
         <NewStudentDialog
@@ -197,8 +241,8 @@ export default function AdminStudentsPage() {
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
           </div>
         ) : (
-          <Accordion type="multiple" className="space-y-4" defaultValue={Object.keys(groupedStudents)}>
-            {Object.entries(groupedStudents).map(([grade, sections]) => (
+          <Accordion type="multiple" className="space-y-4" defaultValue={Object.keys(filteredGroupedStudents)}>
+            {Object.entries(filteredGroupedStudents).map(([grade, sections]) => (
                 <Card key={grade}>
                     <CardHeader>
                         <CardTitle>{grade}</CardTitle>
@@ -225,6 +269,7 @@ export default function AdminStudentsPage() {
                                         <TableRow>
                                             <TableHead>Name</TableHead>
                                             <TableHead>Email</TableHead>
+                                            <TableHead>Guardian Phone</TableHead>
                                             <TableHead className='text-right'>Average Score</TableHead>
                                         </TableRow>
                                         </TableHeader>
@@ -233,6 +278,7 @@ export default function AdminStudentsPage() {
                                             <TableRow key={student.id}>
                                             <TableCell className="font-medium">{student.name}</TableCell>
                                             <TableCell>{student.email || 'N/A'}</TableCell>
+                                            <TableCell>{student.guardian_phone_number || 'N/A'}</TableCell>
                                             <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
                                             </TableRow>
                                         ))}
@@ -247,13 +293,19 @@ export default function AdminStudentsPage() {
             ))}
           </Accordion>
         )}
-        {Object.keys(groupedStudents).length === 0 && !isLoading && !error && (
+        {Object.keys(filteredGroupedStudents).length === 0 && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
                 <Users className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No students found</h3>
-                <p className="mt-1 text-sm text-gray-500">Get started by adding a new student.</p>
+                <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                  {searchTerm ? 'No Students Found' : 'No students found'}
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {searchTerm ? 'Try adjusting your search term.' : 'Get started by adding a new student.'}
+                </p>
             </div>
         )}
     </div>
   );
 }
+
+    

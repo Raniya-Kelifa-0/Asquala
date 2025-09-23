@@ -35,6 +35,7 @@ export type User = {
   feeStatus?: string;
   parentContact?: string;
   homeroomTeacher?: string;
+  guardian_phone_number?: string;
   // Teacher-specific fields
   teacherId?: string;
   subjects?: string[];
@@ -135,3 +136,5 @@ export type Holiday = {
 };
 
 export type CalendarEvent = Holiday & { type: 'holiday' };
+
+    
