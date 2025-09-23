@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Users, Search, MoreHorizontal, FileUp, Download, Edit } from "lucide-react";
+import { PlusCircle, Users, Search, MoreHorizontal, FileUp, Download, Edit, UserCheck } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +60,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { EditStudentDialog } from '@/components/edit-student-dialog';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 
 const UserTableSkeleton = () => (
@@ -151,7 +152,6 @@ export default function AdminStudentsPage() {
 
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
-        // Do not set loading to true on refetch
         if (!signal) setIsLoading(true);
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error('Authentication token not found.');
@@ -162,7 +162,7 @@ export default function AdminStudentsPage() {
             'ngrok-skip-browser-warning': 'true',
           },
           signal,
-          cache: 'no-store', // Ensure fresh data
+          cache: 'no-store',
         });
 
         if (response.status === 403) {
@@ -183,35 +183,28 @@ export default function AdminStudentsPage() {
         setAllUsers(usersData);
         const studentUsers = usersData.filter((user: User) => user.role === 'student');
 
-        // Grouping logic
         const grouped = studentUsers.reduce((acc: GroupedStudents, student: User) => {
             const grade = student.grade || 'Ungraded';
             const section = student.section || 'Unassigned';
 
-            if (!acc[grade]) {
-                acc[grade] = {};
-            }
-            if (!acc[grade][section]) {
-                acc[grade][section] = { students: [], averageScore: 0 };
-            }
+            if (!acc[grade]) acc[grade] = {};
+            if (!acc[grade][section]) acc[grade][section] = { students: [], averageScore: 0 };
+            
             acc[grade][section].students.push(student);
             return acc;
         }, {});
 
-        // Calculate average scores and ensure consistent homeroom teacher
         for (const grade in grouped) {
             for (const section in grouped[grade]) {
                 const sectionData = grouped[grade][section];
                 const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
-                // Find the first student with a teacher to represent the section
                 const teacherName = sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher;
                 sectionData.homeroomTeacher = teacherName || 'Unassigned';
             }
         }
         
-        // Sort grades numerically
         const sortedGrades = Object.keys(grouped).sort((a, b) => {
             const gradeA = parseInt(a.replace(/\D/g, ''));
             const gradeB = parseInt(b.replace(/\D/g, ''));
@@ -246,9 +239,7 @@ export default function AdminStudentsPage() {
   const teachers = useMemo(() => allUsers.filter(u => u.role === 'teacher'), [allUsers]);
 
   const filteredGroupedStudents = useMemo(() => {
-    if (!searchTerm) {
-      return groupedStudents;
-    }
+    if (!searchTerm) return groupedStudents;
 
     const lowercasedFilter = searchTerm.toLowerCase();
     const filtered: GroupedStudents = {};
@@ -262,12 +253,8 @@ export default function AdminStudentsPage() {
         );
 
         if (filteredStudents.length > 0) {
-          if (!filtered[grade]) {
-            filtered[grade] = {};
-          }
-          if (!filtered[grade][section]) {
-            filtered[grade][section] = { ...sectionData, students: [] };
-          }
+          if (!filtered[grade]) filtered[grade] = {};
+          if (!filtered[grade][section]) filtered[grade][section] = { ...sectionData, students: [] };
           filtered[grade][section].students = filteredStudents;
         }
       }
@@ -275,13 +262,8 @@ export default function AdminStudentsPage() {
     return filtered;
   }, [searchTerm, groupedStudents]);
 
-  const handleStudentAdded = () => {
-    fetchAndGroupStudents(); // Refetch all data
-  };
-  
-  const handleStudentUpdated = () => {
-    fetchAndGroupStudents(); // Refetch all data
-  };
+  const handleStudentAdded = () => fetchAndGroupStudents();
+  const handleStudentUpdated = () => fetchAndGroupStudents();
   
   const handleEditClick = (student: User) => {
     setSelectedStudent(student);
@@ -295,9 +277,7 @@ export default function AdminStudentsPage() {
 
       const response = await fetch(`/api/users/${studentId}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        headers: { 'Authorization': `Bearer ${token}` },
       });
 
       if (!response.ok) {
@@ -351,21 +331,18 @@ export default function AdminStudentsPage() {
     try {
         const response = await fetch('/api/register-bulk', {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-            },
+            headers: { 'Authorization': `Bearer ${token}` },
             body: formData,
         });
         const result = await response.json();
-        if (!response.ok) {
-            throw new Error(result.error || 'Failed to import students');
-        }
+        if (!response.ok) throw new Error(result.error || 'Failed to import students');
+        
         toast({
             title: "Import Successful",
             description: `${result.successful} students imported. ${result.failed} failed.`,
         });
         setIsImportDialogOpen(false);
-        fetchAndGroupStudents(); // Refresh the student list
+        fetchAndGroupStudents();
     } catch (err: any) {
         toast({
             title: "Import Failed",
@@ -374,65 +351,74 @@ export default function AdminStudentsPage() {
         });
     }
   };
+  
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return 'bg-green-100 text-green-800';
+    if (score >= 75) return 'bg-blue-100 text-blue-800';
+    if (score >= 60) return 'bg-yellow-100 text-yellow-800';
+    return 'bg-red-100 text-red-800';
+  };
 
   return (
     <div className="space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
                 <h1 className="text-3xl font-bold font-headline">Students</h1>
                 <p className="text-muted-foreground">Manage student enrollment and view class performance.</p>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="relative">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+              <div className="relative flex-grow">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
                     placeholder="Search by name or phone..."
-                    className="w-full appearance-none bg-background pl-8 shadow-none md:w-64"
+                    className="w-full appearance-none bg-background pl-8 shadow-none"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
               </div>
-               <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button variant="outline">
-                        <FileUp className="mr-2 h-4 w-4" />
-                        Import Students
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Import Students via CSV</DialogTitle>
-                        <DialogDescription>
-                            Upload a CSV file to enroll multiple students at once.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form onSubmit={handleImportSubmit}>
-                        <div className="grid gap-4 py-4">
-                            <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
-                                <p className="text-sm text-muted-foreground">
-                                    Ensure your file has columns for: <strong>name</strong>, <strong>grade</strong>, <strong>section</strong>, <strong>homeroomTeacher</strong>, and <strong>guardianPhoneNumber</strong>.
-                                </p>
-                                <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
-                                    <Download className="mr-2 h-4 w-4"/>
-                                    Download Template
-                                </Button>
-                            </div>
-                            <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
-                                <Label htmlFor="student-file">Student CSV File</Label>
-                                <Input id="student-file" name="student-file" type="file" accept=".csv" required />
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button type="submit">Upload and Enroll</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-              </Dialog>
-              <Button onClick={() => setIsNewStudentDialogOpen(true)}>
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Add New Student
-              </Button>
+               <div className="flex items-center gap-2">
+                 <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+                  <DialogTrigger asChild>
+                      <Button variant="outline" className="flex-grow">
+                          <FileUp className="mr-2 h-4 w-4" />
+                          Import
+                      </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                      <DialogHeader>
+                          <DialogTitle>Import Students via CSV</DialogTitle>
+                          <DialogDescription>
+                              Upload a CSV file to enroll multiple students at once.
+                          </DialogDescription>
+                      </DialogHeader>
+                      <form onSubmit={handleImportSubmit}>
+                          <div className="grid gap-4 py-4">
+                              <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
+                                  <p className="text-sm text-muted-foreground">
+                                      Ensure your file has columns for: <strong>name</strong>, <strong>grade</strong>, <strong>section</strong>, <strong>homeroomTeacher</strong>, and <strong>guardianPhoneNumber</strong>.
+                                  </p>
+                                  <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
+                                      <Download className="mr-2 h-4 w-4"/>
+                                      Download Template
+                                  </Button>
+                              </div>
+                              <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
+                                  <Label htmlFor="student-file">Student CSV File</Label>
+                                  <Input id="student-file" name="student-file" type="file" accept=".csv" required />
+                              </div>
+                          </div>
+                          <DialogFooter>
+                              <Button type="submit">Upload and Enroll</Button>
+                          </DialogFooter>
+                      </form>
+                  </DialogContent>
+                </Dialog>
+                <Button onClick={() => setIsNewStudentDialogOpen(true)} className="flex-grow">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    New Student
+                </Button>
+              </div>
             </div>
         </div>
 
@@ -459,67 +445,73 @@ export default function AdminStudentsPage() {
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
           </div>
         ) : (
-          <Accordion type="multiple" className="space-y-4" defaultValue={Object.keys(filteredGroupedStudents)}>
+          <Accordion type="multiple" className="w-full space-y-6" defaultValue={Object.keys(filteredGroupedStudents)}>
             {Object.entries(filteredGroupedStudents).map(([grade, sections]) => (
-                <Card key={grade}>
-                    <CardHeader>
-                        <CardTitle>{grade}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                       <Accordion type="multiple" className="space-y-2">
-                         {Object.entries(sections).map(([section, data]) => (
-                            <AccordionItem key={section} value={section} className="border rounded-lg px-4">
-                               <AccordionTrigger>
-                                  <div className='flex items-center justify-between w-full'>
-                                      <div className="text-left space-y-1">
-                                          <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
-                                          <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
-                                      </div>
-                                      <div className='text-right'>
-                                          <p className="text-sm text-muted-foreground">Semester Average</p>
-                                          <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
-                                      </div>
-                                  </div>
-                               </AccordionTrigger>
-                               <AccordionContent>
-                                    <Table>
-                                        <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Name</TableHead>
-                                            <TableHead>Email</TableHead>
-                                            <TableHead>Guardian Phone</TableHead>
-                                            <TableHead>Section</TableHead>
-                                            <TableHead className='text-right'>Average Score</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
-                                        </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                        {data.students.map((student) => (
-                                            <TableRow key={student.id}>
-                                            <TableCell className="font-medium">{student.name}</TableCell>
-                                            <TableCell>{student.email || 'N/A'}</TableCell>
-                                            <TableCell>
-                                                <ProtectedText text={student.guardian_phone_number} />
-                                            </TableCell>
-                                            <TableCell>{student.section}</TableCell>
-                                            <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
-                                            <TableCell className="text-right">
-                                               <StudentActions
-                                                  student={student}
-                                                  onEdit={handleEditClick}
-                                                  onDelete={handleDeleteStudent}
-                                                />
-                                            </TableCell>
-                                            </TableRow>
-                                        ))}
-                                        </TableBody>
-                                    </Table>
-                               </AccordionContent>
-                            </AccordionItem>
-                         ))}
-                       </Accordion>
-                    </CardContent>
-                </Card>
+              <AccordionItem value={grade} key={grade} className="border-none">
+                <AccordionTrigger className="text-2xl font-bold font-headline px-4 py-3 bg-muted rounded-lg hover:no-underline">
+                  {grade}
+                </AccordionTrigger>
+                <AccordionContent className="pt-4 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {Object.entries(sections).map(([section, data]) => (
+                      <Accordion key={section} type="single" collapsible className="w-full">
+                        <Card>
+                          <AccordionItem value={`item-${section}`} className="border-b-0">
+                            <AccordionTrigger className="hover:no-underline p-4">
+                              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-2">
+                                <div className="text-left">
+                                  <h4 className="font-semibold text-lg">Section: {section}</h4>
+                                  <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
+                                    <UserCheck className="h-4 w-4" />
+                                    {data.homeroomTeacher}
+                                  </p>
+                                </div>
+                                <div className="flex sm:flex-col items-end gap-2 text-right w-full sm:w-auto">
+                                  <Badge className={cn("text-base font-bold", getScoreColor(data.averageScore))}>
+                                    {data.averageScore}% avg
+                                  </Badge>
+                                  <p className="text-xs text-muted-foreground">{data.students.length} students</p>
+                                </div>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-2 pb-2">
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Guardian Phone</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {data.students.map((student) => (
+                                    <TableRow key={student.id}>
+                                      <TableCell>
+                                        <div className="font-medium">{student.name}</div>
+                                        <div className="text-xs text-muted-foreground">{student.averageScore || 'N/A'}%</div>
+                                      </TableCell>
+                                      <TableCell className="hidden sm:table-cell">
+                                        <ProtectedText text={student.guardian_phone_number} />
+                                      </TableCell>
+                                      <TableCell className="text-right">
+                                        <StudentActions
+                                          student={student}
+                                          onEdit={handleEditClick}
+                                          onDelete={handleDeleteStudent}
+                                        />
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Card>
+                      </Accordion>
+                    ))}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
             ))}
           </Accordion>
         )}
@@ -537,3 +529,5 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
+
+    
