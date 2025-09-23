@@ -26,6 +26,7 @@ interface User {
   email: string;
   role: 'student' | 'teacher';
   grade?: number; // Optional, as it may not apply to teachers
+  section?: string;
 }
 
 const UserTableSkeleton = () => (
@@ -38,6 +39,7 @@ const UserTableSkeleton = () => (
                         <TableHead><Skeleton className="h-5 w-20" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-32" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-16" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-16" /></TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -45,6 +47,7 @@ const UserTableSkeleton = () => (
                         <TableRow key={i}>
                             <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-48" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-12" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-12" /></TableCell>
                         </TableRow>
                     ))}
@@ -139,6 +142,7 @@ export default function AdminStudentsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Grade</TableHead>
+                <TableHead>Section</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -147,6 +151,7 @@ export default function AdminStudentsPage() {
                   <TableCell className="font-medium">{student.name}</TableCell>
                   <TableCell>{student.email}</TableCell>
                   <TableCell>{student.grade || 'N/A'}</TableCell>
+                  <TableCell>{student.section || 'N/A'}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
