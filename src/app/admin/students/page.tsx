@@ -89,8 +89,10 @@ type GroupedStudents = {
 };
 
 const StudentActions = ({ student, onEdit, onDelete }: { student: User, onEdit: (student: User) => void, onDelete: (studentId: string) => void }) => {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
   return (
-    <AlertDialog>
+    <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -103,31 +105,35 @@ const StudentActions = ({ student, onEdit, onDelete }: { student: User, onEdit: 
           <DropdownMenuItem onClick={() => onEdit(student)}>
             Edit
           </DropdownMenuItem>
-          <AlertDialogTrigger asChild>
-            <DropdownMenuItem className="text-destructive">
-              Delete
-            </DropdownMenuItem>
-          </AlertDialogTrigger>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the student account for <strong>{student.name}</strong> and remove their data from our servers.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            className="bg-destructive hover:bg-destructive/90"
-            onClick={() => onDelete(student.id)}
+          <DropdownMenuItem
+            className="text-destructive"
+            onSelect={() => setIsDeleteDialogOpen(true)}
           >
             Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the student account for <strong>{student.name}</strong> and remove their data from our servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={() => onDelete(student.id)}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 
@@ -483,23 +489,23 @@ export default function AdminStudentsPage() {
                        <Accordion type="multiple" className="space-y-2">
                          {Object.entries(sections).map(([section, data]) => (
                             <AccordionItem key={section} value={section} className="border rounded-lg px-4">
-                               <AccordionTrigger>
-                                   <div className='flex items-center justify-between w-full pr-4'>
-                                        <div className="text-left space-y-1">
-                                            <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
-                                            <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
-                                        </div>
-                                        <div className='flex items-center gap-4'>
-                                            <div className='text-right'>
-                                                <p className="text-sm text-muted-foreground">Semester Average</p>
-                                                <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
-                                            </div>
-                                            <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleEditHomeroomTeacher(grade, section, data.students); }}>
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                   </div>
-                                </AccordionTrigger>
+                               <div className="flex items-center justify-between w-full pr-4 py-4">
+                                  <AccordionTrigger className="w-full">
+                                      <div className='flex items-center justify-between w-full'>
+                                          <div className="text-left space-y-1">
+                                              <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
+                                              <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
+                                          </div>
+                                          <div className='text-right'>
+                                              <p className="text-sm text-muted-foreground">Semester Average</p>
+                                              <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
+                                          </div>
+                                      </div>
+                                  </AccordionTrigger>
+                                  <Button variant="ghost" size="icon" onClick={() => handleEditHomeroomTeacher(grade, section, data.students)} className="ml-4 flex-shrink-0">
+                                      <Edit className="h-4 w-4" />
+                                  </Button>
+                               </div>
                                <AccordionContent>
                                     <Table>
                                         <TableHeader>
