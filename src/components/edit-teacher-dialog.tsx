@@ -43,8 +43,8 @@ const getInitialFormData = (teacher: User): Partial<User> => ({
   name: teacher.name || '',
   email: teacher.email || '',
   phoneNumber: teacher.phoneNumber || '',
-  subjects: teacher.subjects || [],
-  classestaught: teacher.classestaught || [],
+  subjects: Array.isArray(teacher.subjects) ? teacher.subjects : [],
+  classestaught: Array.isArray(teacher.classestaught) ? teacher.classestaught : [],
   homeroomGrade: teacher.homeroomGrade || undefined,
   homeroomSection: teacher.homeroomSection || undefined,
 });
@@ -75,8 +75,11 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   
   const setIsHomeroomTeacher = (checked: boolean) => {
     if (checked) {
-      handleChange('homeroomGrade', formData.homeroomGrade || '');
+      // When checking the box, we don't know the grade/section yet, so we just enable the fields.
+      // We can pre-fill with existing data if available, but the main thing is to show the inputs.
+      handleChange('homeroomGrade', teacher.homeroomGrade || ''); 
     } else {
+      // When unchecking, clear the homeroom fields.
       setFormData(prev => ({...prev, homeroomGrade: undefined, homeroomSection: undefined}));
     }
   };
@@ -159,7 +162,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
       homeroomGrade: isHomeroomTeacher ? formData.homeroomGrade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroomSection : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
-      classesTaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
+      classestaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
     };
 
     const token = localStorage.getItem('authToken');
