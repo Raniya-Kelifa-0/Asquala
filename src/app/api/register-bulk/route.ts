@@ -3,6 +3,35 @@ import { NextRequest, NextResponse } from 'next/server';
 import Papa from 'papaparse';
 import { Readable } from 'stream';
 
+// Function to normalize Ethiopian phone numbers
+function normalizePhoneNumber(phone: string): string {
+    let normalizedPhone = phone.trim();
+
+    // Remove leading '+' if present
+    if (normalizedPhone.startsWith('+')) {
+        normalizedPhone = normalizedPhone.substring(1);
+    }
+
+    // If it starts with '251', it's likely correct
+    if (normalizedPhone.startsWith('251')) {
+        return `+${normalizedPhone}`;
+    }
+
+    // If it starts with '09' or '07', replace '0' with '+251'
+    if (normalizedPhone.startsWith('09') || normalizedPhone.startsWith('07')) {
+        return `+251${normalizedPhone.substring(1)}`;
+    }
+
+    // Fallback for numbers that might be missing the leading '0' (e.g. 912345678)
+    if (normalizedPhone.length === 9 && (normalizedPhone.startsWith('9') || normalizedPhone.startsWith('7'))) {
+        return `+251${normalizedPhone}`;
+    }
+    
+    // Return original if it doesn't match known patterns, though it might fail
+    return phone;
+}
+
+
 // This function simulates calling your single student registration endpoint
 async function registerStudent(studentData: any, token: string) {
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
@@ -30,7 +59,8 @@ async function registerStudent(studentData: any, token: string) {
 
         // Send SMS logic
         if (result.username && result.password && studentData.guardianPhoneNumber) {
-            await sendSms(studentData.guardianPhoneNumber, `Welcome to Asquala! Your child's login details are: Username: ${result.username} Password: ${result.password}`);
+            const normalizedPhone = normalizePhoneNumber(studentData.guardianPhoneNumber);
+            await sendSms(normalizedPhone, `Welcome to Asquala! Your child's login details are: Username: ${result.username} Password: ${result.password}`);
         }
 
         return { success: true, data: result };
