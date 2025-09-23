@@ -30,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
 import type { User } from '@/lib/types';
+import { ProtectedText } from '@/components/protected-text';
 
 
 const UserTableSkeleton = () => (
@@ -278,7 +279,9 @@ export default function AdminStudentsPage() {
                                             <TableRow key={student.id}>
                                             <TableCell className="font-medium">{student.name}</TableCell>
                                             <TableCell>{student.email || 'N/A'}</TableCell>
-                                            <TableCell>{student.guardian_phone_number || 'N/A'}</TableCell>
+                                            <TableCell>
+                                                <ProtectedText text={student.guardian_phone_number} />
+                                            </TableCell>
                                             <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
                                             </TableRow>
                                         ))}
@@ -307,5 +310,3 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
-
-    
