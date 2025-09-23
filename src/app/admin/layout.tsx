@@ -32,9 +32,11 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { usePathname, useRouter } from "next/navigation"
-import { schoolName } from "@/lib/data"
+
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+
+const schoolName = process.env.SCHOOL_NAME
 
 export default function AdminLayout({
   children,
@@ -70,6 +72,7 @@ export default function AdminLayout({
             </div>
           </SidebarHeader>
           <SidebarContent>
+          <Logo />
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
@@ -106,7 +109,7 @@ export default function AdminLayout({
             </SidebarMenu>
             <Separator className="my-2" />
              <div className="flex items-center justify-center gap-2 p-2">
-                <Logo />
+           
                 <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
             </div>
           </SidebarFooter>

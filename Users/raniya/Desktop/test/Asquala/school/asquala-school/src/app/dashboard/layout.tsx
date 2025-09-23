@@ -31,13 +31,14 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 
+const schoolName = process.env.SCHOOL_NAME || "School Name";
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   const pathname = usePathname();
-  const schoolName = process.env.SCHOOL_NAME || "School Name";
 
   const menuItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
