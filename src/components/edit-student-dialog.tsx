@@ -1,0 +1,198 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { User } from "@/lib/types";
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
+
+interface EditStudentDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    student: User;
+    onStudentUpdated: () => void;
+}
+
+export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdated }: EditStudentDialogProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
+  
+  // Form state
+  const [name, setName] = useState(student.name);
+  const [email, setEmail] = useState(student.email || '');
+  const [grade, setGrade] = useState(student.grade);
+  const [section, setSection] = useState(student.section);
+  const [guardianPhoneNumber, setGuardianPhoneNumber] = useState(student.guardian_phone_number || '');
+
+  useEffect(() => {
+    if (student) {
+      setName(student.name);
+      setEmail(student.email || '');
+      setGrade(student.grade);
+      setSection(student.section);
+      setGuardianPhoneNumber(student.guardian_phone_number || '');
+    }
+  }, [student]);
+
+  const handleUpdateStudent = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    const updatedStudentPayload = {
+      name,
+      email,
+      grade,
+      section,
+      guardian_phone_number: guardianPhoneNumber,
+    };
+
+    const token = localStorage.getItem('authToken');
+
+    try {
+        const response = await fetch(`/api/users/${student.id}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(updatedStudentPayload),
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(result.error || 'Failed to update student');
+        }
+
+        toast({
+            title: "Student Updated Successfully!",
+            description: `The details for ${name} have been updated.`,
+        });
+
+        onStudentUpdated();
+        onOpenChange(false);
+    } catch (error: any) {
+        console.error('Error updating student:', error.message);
+        setError(error.message);
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+        <DialogHeader>
+            <DialogTitle>Edit Student Details</DialogTitle>
+            <DialogDescription>
+             Update the information for {student.name}.
+            </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleUpdateStudent}>
+            <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="name" className="text-right">
+                Full Name
+                </Label>
+                <Input
+                id="name"
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="col-span-3"
+                required
+                />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="email" className="text-right">
+                Email
+                </Label>
+                <Input
+                id="email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="col-span-3"
+                />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="guardian-phone" className="text-right">
+                Guardian Phone
+                </Label>
+                <Input
+                id="guardian-phone"
+                name="guardian-phone"
+                value={guardianPhoneNumber}
+                onChange={(e) => setGuardianPhoneNumber(e.target.value)}
+                className="col-span-3"
+                />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="grade" className="text-right">
+                Grade
+                </Label>
+                <Select name="grade-select" value={grade} onValueChange={setGrade} required>
+                <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select a grade" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Grade 6">Grade 6</SelectItem>
+                    <SelectItem value="Grade 7">Grade 7</SelectItem>
+                    <SelectItem value="Grade 8">Grade 8</SelectItem>
+                    <SelectItem value="Grade 9">Grade 9</SelectItem>
+                    <SelectItem value="Grade 10">Grade 10</SelectItem>
+                    <SelectItem value="Grade 11">Grade 11</SelectItem>
+                    <SelectItem value="Grade 12">Grade 12</SelectItem>
+                </SelectContent>
+                </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="section" className="text-right">
+                Section
+                </Label>
+                <Input
+                id="section"
+                name="section"
+                value={section}
+                onChange={(e) => setSection(e.target.value)}
+                className="col-span-3"
+                required
+                />
+            </div>
+            {error && <p className="text-sm text-destructive text-center col-span-4">{error}</p>}
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                <Button type="submit" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading ? 'Saving...' : 'Save Changes'}
+                </Button>
+            </DialogFooter>
+        </form>
+        </DialogContent>
+    </Dialog>
+  )
+}
+
+    

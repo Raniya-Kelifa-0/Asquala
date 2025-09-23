@@ -25,12 +25,32 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Users, Search } from "lucide-react";
+import { PlusCircle, Users, Search, MoreHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
 import type { User } from '@/lib/types';
 import { ProtectedText } from '@/components/protected-text';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+import { EditStudentDialog } from '@/components/edit-student-dialog';
 
 
 const UserTableSkeleton = () => (
@@ -62,15 +82,15 @@ export default function AdminStudentsPage() {
   const [groupedStudents, setGroupedStudents] = useState<GroupedStudents>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isNewStudentDialogOpen, setIsNewStudentDialogOpen] = useState(false);
+  const [isEditStudentDialogOpen, setIsEditStudentDialogOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const signal = controller.signal;
-
-    const fetchAndGroupStudents = async () => {
+  const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
+        setIsLoading(true);
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error('Authentication token not found.');
 
@@ -148,9 +168,10 @@ export default function AdminStudentsPage() {
         setIsLoading(false);
       }
     };
-  
-    fetchAndGroupStudents();
-  
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAndGroupStudents(controller.signal);
     return () => {
       controller.abort();
     };
@@ -186,22 +207,53 @@ export default function AdminStudentsPage() {
     return filtered;
   }, [searchTerm, groupedStudents]);
 
-  const handleStudentAdded = (newStudent: User) => {
-    // This is a simple implementation. For a more robust solution, you might refetch or merge more carefully.
-    const grade = newStudent.grade || 'Ungraded';
-    const section = newStudent.section || 'Unassigned';
-
-    setGroupedStudents(prev => {
-        const newGrouped = { ...prev };
-        if (!newGrouped[grade]) newGrouped[grade] = {};
-        if (!newGrouped[grade][section]) newGrouped[grade][section] = { students: [], averageScore: 0 };
-        
-        newGrouped[grade][section].students.push(newStudent);
-        // Recalculate average would be ideal here
-        
-        return newGrouped;
-    });
+  const handleStudentAdded = () => {
+    fetchAndGroupStudents(); // Refetch all data
   };
+  
+  const handleStudentUpdated = () => {
+    fetchAndGroupStudents(); // Refetch all data
+  };
+  
+  const handleEditClick = (student: User) => {
+    setSelectedStudent(student);
+    setIsEditStudentDialogOpen(true);
+  };
+
+  const handleDeleteStudent = async (studentId: string) => {
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) throw new Error('Authentication token not found.');
+
+      const response = await fetch(`/api/users/${studentId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to delete student');
+      }
+      
+      toast({
+        title: "Student Deleted",
+        description: "The student has been successfully removed from the system.",
+      });
+
+      fetchAndGroupStudents();
+
+    } catch (err: any) {
+      console.error("Delete error:", err);
+      toast({
+        title: "Error",
+        description: `Could not delete student: ${err.message}`,
+        variant: "destructive",
+      });
+    }
+  };
+
 
   return (
     <div className="space-y-8">
@@ -221,7 +273,7 @@ export default function AdminStudentsPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
               </div>
-              <Button onClick={() => setIsDialogOpen(true)}>
+              <Button onClick={() => setIsNewStudentDialogOpen(true)}>
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Add New Student
               </Button>
@@ -229,10 +281,19 @@ export default function AdminStudentsPage() {
         </div>
 
         <NewStudentDialog
-            open={isDialogOpen}
-            onOpenChange={setIsDialogOpen}
+            open={isNewStudentDialogOpen}
+            onOpenChange={setIsNewStudentDialogOpen}
             onStudentAdded={handleStudentAdded}
         />
+        
+        {selectedStudent && (
+             <EditStudentDialog
+                open={isEditStudentDialogOpen}
+                onOpenChange={setIsEditStudentDialogOpen}
+                student={selectedStudent}
+                onStudentUpdated={handleStudentUpdated}
+            />
+        )}
 
         {isLoading ? (
           <UserTableSkeleton />
@@ -272,6 +333,7 @@ export default function AdminStudentsPage() {
                                             <TableHead>Email</TableHead>
                                             <TableHead>Guardian Phone</TableHead>
                                             <TableHead className='text-right'>Average Score</TableHead>
+                                            <TableHead className="text-right">Actions</TableHead>
                                         </TableRow>
                                         </TableHeader>
                                         <TableBody>
@@ -283,6 +345,47 @@ export default function AdminStudentsPage() {
                                                 <ProtectedText text={student.guardian_phone_number} />
                                             </TableCell>
                                             <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
+                                             <TableCell className="text-right">
+                                                <AlertDialog>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                                <span className="sr-only">Open menu</span>
+                                                                <MoreHorizontal className="h-4 w-4" />
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                            <DropdownMenuItem onClick={() => handleEditClick(student)}>
+                                                                Edit
+                                                            </DropdownMenuItem>
+                                                            <AlertDialogTrigger asChild>
+                                                                <DropdownMenuItem className="text-destructive">
+                                                                    Delete
+                                                                </DropdownMenuItem>
+                                                            </AlertDialogTrigger>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete the student account
+                                                                and remove their data from our servers.
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction
+                                                                className="bg-destructive hover:bg-destructive/90"
+                                                                onClick={() => handleDeleteStudent(student.id)}
+                                                            >
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </TableCell>
                                             </TableRow>
                                         ))}
                                         </TableBody>
@@ -310,3 +413,5 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
+
+    
