@@ -188,7 +188,7 @@ export default function AdminStudentsPage() {
                 acc[grade] = {};
             }
             if (!acc[grade][section]) {
-                acc[grade][section] = { students: [], averageScore: 0, homeroomTeacher: student.homeroomTeacher };
+                acc[grade][section] = { students: [], averageScore: 0 };
             }
             acc[grade][section].students.push(student);
             return acc;
@@ -201,8 +201,9 @@ export default function AdminStudentsPage() {
                 const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
-                // Assuming first student's teacher is representative for the section
-                sectionData.homeroomTeacher = sectionData.students[0]?.homeroomTeacher || 'Unassigned';
+                // Find the first student with a teacher to represent the section
+                const teacherName = sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher;
+                sectionData.homeroomTeacher = teacherName || 'Unassigned';
             }
         }
         
@@ -554,5 +555,3 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
-
-    
