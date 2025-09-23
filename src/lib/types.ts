@@ -1,4 +1,5 @@
 
+
 export type Lesson = {
   id: string;
   title: string;
@@ -22,8 +23,8 @@ export type ClassDetails = Course & {
 export type User = {
   id: string;
   name: string;
-  email: string;
-  avatarUrl: string;
+  email: string | null;
+  avatarUrl: string | null;
   role: 'student' | 'teacher' | 'admin';
   // Student-specific fields
   studentId?: string;

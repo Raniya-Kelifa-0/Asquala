@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -16,75 +17,69 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { PlusCircle, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { NewStudentDialog } from '@/components/new-student-dialog';
+import { Badge } from '@/components/ui/badge';
+import type { User } from '@/lib/types';
 
-// Define a unified User type
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'student' | 'teacher';
-  grade?: number; // Optional, as it may not apply to teachers
-  section?: string;
-}
 
 const UserTableSkeleton = () => (
     <div className="space-y-4">
-        <Skeleton className="h-8 w-1/4" />
-        <div className="border rounded-lg">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead><Skeleton className="h-5 w-20" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-16" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-16" /></TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {[...Array(5)].map((_, i) => (
-                        <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-48" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-12" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-12" /></TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </div>
+        {[...Array(2)].map((_, i) => (
+            <div key={i} className="border rounded-lg p-4">
+                <Skeleton className="h-8 w-1/3 mb-4" />
+                <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+            </div>
+        ))}
     </div>
 );
 
+// Define a new type for the grouped structure
+type GroupedStudents = {
+  [grade: string]: {
+    [section: string]: {
+      students: User[];
+      averageScore: number;
+    };
+  };
+};
+
+
 export default function AdminStudentsPage() {
-  const [students, setStudents] = useState<User[]>([]);
+  const [groupedStudents, setGroupedStudents] = useState<GroupedStudents>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
 
-    const fetchStudents = async () => {
+    const fetchAndGroupStudents = async () => {
       try {
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error('Authentication token not found.');
-    
-        console.log('Fetching users with token:', token.substring(0, 20) + '...');
-    
-        const response = await fetch(`/api/users`, {
+
+        const response = await fetch('/api/users', {
           headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            'ngrok-skip-browser-warning': 'true',
           },
           signal,
         });
-    
-        console.log('Response status:', response.status);
-        
+
         if (response.status === 403) {
-          // More specific error message
           throw new Error('Access denied. Your account may not have administrator privileges to view all users.');
         }
         
@@ -92,16 +87,54 @@ export default function AdminStudentsPage() {
           const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
           throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
-    
+
         const data = await response.json();
         const usersData = Array.isArray(data) ? data : data.users;
         
         if (!Array.isArray(usersData)) {
           throw new Error("Unexpected data format from API");
         }
-    
-        const studentUsers = usersData.filter(user => user.role === 'student');
-        setStudents(studentUsers);
+
+        const studentUsers = usersData.filter((user: User) => user.role === 'student');
+
+        // Grouping logic
+        const grouped = studentUsers.reduce((acc: GroupedStudents, student: User) => {
+            const grade = student.grade || 'Ungraded';
+            const section = student.section || 'Unassigned';
+
+            if (!acc[grade]) {
+                acc[grade] = {};
+            }
+            if (!acc[grade][section]) {
+                acc[grade][section] = { students: [], averageScore: 0 };
+            }
+            acc[grade][section].students.push(student);
+            return acc;
+        }, {});
+
+        // Calculate average scores
+        for (const grade in grouped) {
+            for (const section in grouped[grade]) {
+                const sectionData = grouped[grade][section];
+                const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
+                const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
+                sectionData.averageScore = parseFloat(avg.toFixed(2));
+            }
+        }
+        
+        // Sort grades numerically
+        const sortedGrades = Object.keys(grouped).sort((a, b) => {
+            const gradeA = parseInt(a.replace(/\D/g, ''));
+            const gradeB = parseInt(b.replace(/\D/g, ''));
+            return (isNaN(gradeA) ? 999 : gradeA) - (isNaN(gradeB) ? 999 : gradeB);
+        });
+
+        const sortedGroupedStudents: GroupedStudents = {};
+        for (const grade of sortedGrades) {
+            sortedGroupedStudents[grade] = grouped[grade];
+        }
+
+        setGroupedStudents(sortedGroupedStudents);
         
       } catch (err: any) {
         if (err.name !== 'AbortError') {
@@ -113,56 +146,114 @@ export default function AdminStudentsPage() {
       }
     };
   
-    fetchStudents();
+    fetchAndGroupStudents();
   
     return () => {
-      controller.abort(); // Cancel fetch if component unmounts
+      controller.abort();
     };
   }, []);
-  
+
+  const handleStudentAdded = (newStudent: User) => {
+    // This is a simple implementation. For a more robust solution, you might refetch or merge more carefully.
+    const grade = newStudent.grade || 'Ungraded';
+    const section = newStudent.section || 'Unassigned';
+
+    setGroupedStudents(prev => {
+        const newGrouped = { ...prev };
+        if (!newGrouped[grade]) newGrouped[grade] = {};
+        if (!newGrouped[grade][section]) newGrouped[grade][section] = { students: [], averageScore: 0 };
+        
+        newGrouped[grade][section].students.push(newStudent);
+        // Recalculate average would be ideal here
+        
+        return newGrouped;
+    });
+  };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Students</CardTitle>
-        <CardDescription>A list of all students.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-8">
+        <div className="flex items-center justify-between">
+            <div>
+                <h1 className="text-3xl font-bold font-headline">Students</h1>
+                <p className="text-muted-foreground">Manage student enrollment and view class performance.</p>
+            </div>
+            <Button onClick={() => setIsDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add New Student
+            </Button>
+        </div>
+
+        <NewStudentDialog
+            open={isDialogOpen}
+            onOpenChange={setIsDialogOpen}
+            onStudentAdded={handleStudentAdded}
+        />
+
         {isLoading ? (
           <UserTableSkeleton />
         ) : error ? (
-          <div className="text-center text-destructive">
+          <div className="text-center text-destructive bg-card rounded-lg p-8">
             <p>Error: {error}</p>
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Section</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((student) => (
-                <TableRow key={student.id}>
-                  <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>{student.email}</TableCell>
-                  <TableCell>{student.grade || 'N/A'}</TableCell>
-                  <TableCell>{student.section || 'N/A'}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <Accordion type="multiple" className="space-y-4" defaultValue={Object.keys(groupedStudents)}>
+            {Object.entries(groupedStudents).map(([grade, sections]) => (
+                <Card key={grade}>
+                    <CardHeader>
+                        <CardTitle>{grade}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                       <Accordion type="multiple" className="space-y-2">
+                         {Object.entries(sections).map(([section, data]) => (
+                            <AccordionItem key={section} value={section} className="border rounded-lg px-4">
+                               <AccordionTrigger>
+                                   <div className='flex items-center justify-between w-full pr-4'>
+                                        <div className="text-left">
+                                            <h4 className="font-semibold">Section: {section}</h4>
+                                            <p className="text-sm text-muted-foreground">{data.students.length} students</p>
+                                        </div>
+                                        <div className='text-right'>
+                                            <p className="text-sm text-muted-foreground">Semester Average</p>
+                                            <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
+                                        </div>
+                                   </div>
+                                </AccordionTrigger>
+                               <AccordionContent>
+                                    <Table>
+                                        <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Name</TableHead>
+                                            <TableHead>Email</TableHead>
+                                            <TableHead className='text-right'>Average Score</TableHead>
+                                        </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                        {data.students.map((student) => (
+                                            <TableRow key={student.id}>
+                                            <TableCell className="font-medium">{student.name}</TableCell>
+                                            <TableCell>{student.email || 'N/A'}</TableCell>
+                                            <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
+                                            </TableRow>
+                                        ))}
+                                        </TableBody>
+                                    </Table>
+                               </AccordionContent>
+                            </AccordionItem>
+                         ))}
+                       </Accordion>
+                    </CardContent>
+                </Card>
+            ))}
+          </Accordion>
         )}
-        {students.length === 0 && !isLoading && !error && (
-            <div className="text-center py-16 text-muted-foreground">
-                <p>No students found.</p>
+        {Object.keys(groupedStudents).length === 0 && !isLoading && !error && (
+            <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
+                <Users className="mx-auto h-12 w-12 text-gray-400" />
+                <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No students found</h3>
+                <p className="mt-1 text-sm text-gray-500">Get started by adding a new student.</p>
             </div>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }
