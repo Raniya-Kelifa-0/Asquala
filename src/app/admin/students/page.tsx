@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Users, Search, MoreHorizontal } from "lucide-react";
+import { PlusCircle, Users, Search, MoreHorizontal, FileUp, Download } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -49,8 +49,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
 import { EditStudentDialog } from '@/components/edit-student-dialog';
+import { Label } from '@/components/ui/label';
 
 
 const UserTableSkeleton = () => (
@@ -130,6 +140,7 @@ export default function AdminStudentsPage() {
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
@@ -297,6 +308,59 @@ export default function AdminStudentsPage() {
     }
   };
 
+   const handleDownloadTemplate = () => {
+    const csvHeader = "name,grade,section,homeroomTeacher,guardianPhoneNumber\n";
+    const csvExample = "John Doe,Grade 6,A,Dr. Evelyn Reed,0912345678\n";
+    const csvContent = csvHeader + csvExample;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute("download", "student_import_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleImportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fileInput = (event.target as HTMLFormElement).elements.namedItem('student-file') as HTMLInputElement;
+    if (!fileInput.files?.length) {
+        toast({ title: "No file selected", description: "Please select a CSV file to import.", variant: "destructive" });
+        return;
+    }
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = localStorage.getItem('authToken');
+    try {
+        const response = await fetch('/api/register-bulk', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+            body: formData,
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || 'Failed to import students');
+        }
+        toast({
+            title: "Import Successful",
+            description: `${result.successful} students imported. ${result.failed} failed.`,
+        });
+        setIsImportDialogOpen(false);
+        fetchAndGroupStudents(); // Refresh the student list
+    } catch (err: any) {
+        toast({
+            title: "Import Failed",
+            description: err.message,
+            variant: "destructive",
+        });
+    }
+  };
+
 
   return (
     <div className="space-y-8">
@@ -316,6 +380,42 @@ export default function AdminStudentsPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
               </div>
+               <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        <FileUp className="mr-2 h-4 w-4" />
+                        Import Students
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Import Students via CSV</DialogTitle>
+                        <DialogDescription>
+                            Upload a CSV file to enroll multiple students at once.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleImportSubmit}>
+                        <div className="grid gap-4 py-4">
+                            <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
+                                <p className="text-sm text-muted-foreground">
+                                    Ensure your file has columns for: <strong>name</strong>, <strong>grade</strong>, <strong>section</strong>, <strong>homeroomTeacher</strong>, and <strong>guardianPhoneNumber</strong>.
+                                </p>
+                                <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
+                                    <Download className="mr-2 h-4 w-4"/>
+                                    Download Template
+                                </Button>
+                            </div>
+                            <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
+                                <Label htmlFor="student-file">Student CSV File</Label>
+                                <Input id="student-file" name="student-file" type="file" accept=".csv" required />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit">Upload and Enroll</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+              </Dialog>
               <Button onClick={() => setIsNewStudentDialogOpen(true)}>
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Add New Student
