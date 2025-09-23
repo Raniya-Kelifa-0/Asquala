@@ -74,7 +74,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   
   const setIsHomeroomTeacher = (checked: boolean) => {
     if (checked) {
-      handleChange('homeroomGrade', teacher.homeroomGrade || ''); 
+      handleChange('homeroomGrade', formData.homeroomGrade || ''); 
     } else {
       setFormData(prev => ({...prev, homeroomGrade: undefined, homeroomSection: undefined}));
     }
