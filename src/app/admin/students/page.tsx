@@ -60,7 +60,6 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { EditStudentDialog } from '@/components/edit-student-dialog';
 import { Label } from '@/components/ui/label';
-import { EditHomeroomTeacherDialog } from '@/components/edit-homeroom-teacher-dialog';
 
 
 const UserTableSkeleton = () => (
@@ -149,8 +148,6 @@ export default function AdminStudentsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const [isEditTeacherDialogOpen, setIsEditTeacherDialogOpen] = useState(false);
-  const [selectedSectionForTeacherEdit, setSelectedSectionForTeacherEdit] = useState<{grade: string; section: string; students: User[]} | null>(null);
 
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
@@ -378,12 +375,6 @@ export default function AdminStudentsPage() {
     }
   };
 
-  const handleEditHomeroomTeacher = (grade: string, section: string, students: User[]) => {
-    setSelectedSectionForTeacherEdit({ grade, section, students });
-    setIsEditTeacherDialogOpen(true);
-  };
-
-
   return (
     <div className="space-y-8">
         <div className="flex items-center justify-between">
@@ -460,17 +451,6 @@ export default function AdminStudentsPage() {
             />
         )}
         
-        {selectedSectionForTeacherEdit && (
-            <EditHomeroomTeacherDialog
-                open={isEditTeacherDialogOpen}
-                onOpenChange={setIsEditTeacherDialogOpen}
-                sectionData={selectedSectionForTeacherEdit}
-                teachers={teachers}
-                onTeacherUpdated={handleStudentUpdated} // re-fetch all students
-            />
-        )}
-
-
         {isLoading ? (
           <UserTableSkeleton />
         ) : error ? (
@@ -489,23 +469,18 @@ export default function AdminStudentsPage() {
                        <Accordion type="multiple" className="space-y-2">
                          {Object.entries(sections).map(([section, data]) => (
                             <AccordionItem key={section} value={section} className="border rounded-lg px-4">
-                               <div className="flex items-center justify-between w-full pr-4 py-4">
-                                  <AccordionTrigger className="w-full">
-                                      <div className='flex items-center justify-between w-full'>
-                                          <div className="text-left space-y-1">
-                                              <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
-                                              <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
-                                          </div>
-                                          <div className='text-right'>
-                                              <p className="text-sm text-muted-foreground">Semester Average</p>
-                                              <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
-                                          </div>
+                               <AccordionTrigger>
+                                  <div className='flex items-center justify-between w-full'>
+                                      <div className="text-left space-y-1">
+                                          <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
+                                          <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
                                       </div>
-                                  </AccordionTrigger>
-                                  <Button variant="ghost" size="icon" onClick={() => handleEditHomeroomTeacher(grade, section, data.students)} className="ml-4 flex-shrink-0">
-                                      <Edit className="h-4 w-4" />
-                                  </Button>
-                               </div>
+                                      <div className='text-right'>
+                                          <p className="text-sm text-muted-foreground">Semester Average</p>
+                                          <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
+                                      </div>
+                                  </div>
+                               </AccordionTrigger>
                                <AccordionContent>
                                     <Table>
                                         <TableHeader>
