@@ -71,12 +71,7 @@ export default function AdminLayout({
         <Sidebar>
         <SidebarHeader>
           <div className="flex flex-col items-center px-2 py-4">
-            <Logo
-              className={cn(
-                "transition-all duration-300",
-                sidebar?.state === "collapsed" ? "w-10 h-10" : "w-16 h-16"
-              )}
-            />
+            <Logo />
             <p className="font-semibold text-lg text-center text-muted-foreground group-data-[collapsible=icon]:hidden mt-1">
               Admin Panel
             </p>

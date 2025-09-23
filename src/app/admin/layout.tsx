@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 
 import Logo from "@/components/logo"
+import { cn } from "@/lib/utils";
 import { UserNav } from "@/components/user-nav"
 import { Input } from "@/components/ui/input"
 import {
@@ -71,7 +72,7 @@ export default function AdminLayout({
     <Logo
       className={cn(
         "transition-all duration-300",
-        sidebar?.state === "collapsed" ? "w-10 h-10" : "w-16 h-16"
+        Sidebar?.state === "collapsed" ? "w-10 h-10" : "w-16 h-16"
       )}
     />
     <p className="font-semibold text-lg text-center text-muted-foreground group-data-[collapsible=icon]:hidden mt-1">
