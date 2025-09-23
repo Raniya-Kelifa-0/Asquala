@@ -115,7 +115,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   }, [allCourses]);
 
   const subjectOptions = useMemo(() => {
-    const selectedClasses = formData.classestaught || [];
+    const selectedClasses = Array.isArray(formData.classestaught) ? formData.classestaught : [];
     if (selectedClasses.length === 0) return [];
     const selectedGrades = selectedClasses.map(c => String(c).replace('Grade ', ''));
     const subjectsInSelectedClasses = allCourses
@@ -134,7 +134,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   }, [formData.homeroomGrade, allUsers]);
 
   useEffect(() => {
-      const currentSubjects = formData.subjects || [];
+      const currentSubjects = Array.isArray(formData.subjects) ? formData.subjects : [];
       const validSubjects = subjectOptions.map(o => o.value);
       const filteredSubjects = currentSubjects.filter(s => validSubjects.includes(s));
       if (filteredSubjects.length !== currentSubjects.length) {
@@ -209,11 +209,11 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="classesTaught" className="text-right">Classes</Label>
-              <MultiSelect options={classOptions} selected={formData.classestaught || []} onChange={(value) => handleChange('classestaught', value)} className="col-span-3" placeholder="Select classes..." />
+              <MultiSelect options={classOptions} selected={Array.isArray(formData.classestaught) ? formData.classestaught : []} onChange={(value) => handleChange('classestaught', value)} className="col-span-3" placeholder="Select classes..." />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subjects" className="text-right">Subjects</Label>
-              <MultiSelect options={subjectOptions} selected={formData.subjects || []} onChange={(value) => handleChange('subjects', value)} className="col-span-3" placeholder={formData.classestaught?.length === 0 ? "Select classes first" : "Select subjects..."}/>
+              <MultiSelect options={subjectOptions} selected={Array.isArray(formData.subjects) ? formData.subjects : []} onChange={(value) => handleChange('subjects', value)} className="col-span-3" placeholder={formData.classestaught?.length === 0 ? "Select classes first" : "Select subjects..."}/>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="homeroomTeacher" className="text-right">Homeroom?</Label>
