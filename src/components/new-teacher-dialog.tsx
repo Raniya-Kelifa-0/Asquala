@@ -106,11 +106,10 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
 
   const homeroomSectionOptions = useMemo(() => {
     if (!homeroomGrade) return [];
-    const gradeNumber = homeroomGrade.replace('Grade ', '');
     const sections = allUsers
         .filter(u => u.role === 'student' && u.grade === homeroomGrade && u.section)
         .map(u => u.section!);
-    return [...new Set(sections)];
+    return [...new Set(sections)].sort();
   }, [homeroomGrade, allUsers]);
 
   useEffect(() => {
@@ -274,16 +273,15 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
                   <Label htmlFor="homeroomSection" className="text-right">
                     Homeroom Section
                   </Label>
-                  <Select name="homeroomSection" onValueChange={setHomeroomSection} required disabled={!homeroomGrade}>
-                    <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Select homeroom section" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {homeroomSectionOptions.map(section => (
-                            <SelectItem key={section} value={section}>{section}</SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
+                  <Input
+                    id="homeroomSection"
+                    name="homeroomSection"
+                    className="col-span-3"
+                    placeholder="e.g., A, B, or Natural Science"
+                    onChange={(e) => setHomeroomSection(e.target.value)}
+                    required
+                    disabled={!homeroomGrade}
+                  />
                 </div>
               </>
             )}

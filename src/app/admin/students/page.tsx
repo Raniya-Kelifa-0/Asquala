@@ -213,8 +213,14 @@ export default function AdminStudentsPage() {
 
         const sortedGroupedStudents: GroupedStudents = {};
         for (const grade of sortedGrades) {
-            sortedGroupedStudents[grade] = grouped[grade];
+            const sections = grouped[grade];
+            const sortedSections: { [section: string]: any } = {};
+            Object.keys(sections).sort().forEach(sectionKey => {
+                sortedSections[sectionKey] = sections[sectionKey];
+            });
+            sortedGroupedStudents[grade] = sortedSections;
         }
+
 
         setGroupedStudents(sortedGroupedStudents);
         
@@ -529,5 +535,3 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
-
-    
