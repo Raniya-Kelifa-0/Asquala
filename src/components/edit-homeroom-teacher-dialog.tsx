@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -36,24 +36,39 @@ interface EditHomeroomTeacherDialogProps {
 }
 
 export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, teachers, onTeacherUpdated }: EditHomeroomTeacherDialogProps) {
-  const [selectedTeacher, setSelectedTeacher] = useState<string | undefined>(
-    sectionData.students[0]?.homeroomTeacher
+  const [selectedTeacherName, setSelectedTeacherName] = useState<string | undefined>(
+    sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher
   );
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  useEffect(() => {
+    // This effect ensures that if the dialog is reopened for a different section,
+    // the selected teacher is correctly updated.
+    if (sectionData) {
+      setSelectedTeacherName(sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher);
+    }
+  }, [sectionData]);
+
+
   const handleUpdate = async () => {
-    if (!selectedTeacher) {
+    if (!selectedTeacherName) {
         toast({ title: "No teacher selected", description: "Please select a teacher.", variant: "destructive" });
         return;
     }
     
     setIsLoading(true);
     const token = localStorage.getItem('authToken');
+    if (!token) {
+        toast({ title: "Authentication Error", description: "Please log in again.", variant: "destructive"});
+        setIsLoading(false);
+        return;
+    }
+
     const updatePromises = sectionData.students.map(student => {
+        // We only update the homeroom teacher field
         const updatedStudentPayload = {
-            ...student,
-            homeroomTeacher: selectedTeacher,
+            homeroomTeacher: selectedTeacherName,
         };
         return fetch(`/api/users/${student.id}`, {
             method: 'PUT',
@@ -61,7 +76,8 @@ export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, tea
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`,
             },
-            body: JSON.stringify(updatedStudentPayload),
+            // We must send the full student object as per backend requirements
+            body: JSON.stringify({ ...student, ...updatedStudentPayload }),
         });
     });
 
@@ -106,7 +122,7 @@ export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, tea
             <Label htmlFor="teacher-select" className="text-right">
               Teacher
             </Label>
-            <Select value={selectedTeacher} onValueChange={setSelectedTeacher} required>
+            <Select value={selectedTeacherName} onValueChange={setSelectedTeacherName} required>
               <SelectTrigger className="col-span-3">
                 <SelectValue placeholder="Select a teacher" />
               </SelectTrigger>
@@ -129,5 +145,3 @@ export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, tea
     </Dialog>
   );
 }
-
-    

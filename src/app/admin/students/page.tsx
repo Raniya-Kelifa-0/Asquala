@@ -47,7 +47,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Dialog,
@@ -149,7 +148,8 @@ export default function AdminStudentsPage() {
 
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
-        setIsLoading(true);
+        // Do not set loading to true on refetch
+        if (!signal) setIsLoading(true);
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error('Authentication token not found.');
 
@@ -159,6 +159,7 @@ export default function AdminStudentsPage() {
             'ngrok-skip-browser-warning': 'true',
           },
           signal,
+          cache: 'no-store', // Ensure fresh data
         });
 
         if (response.status === 403) {
