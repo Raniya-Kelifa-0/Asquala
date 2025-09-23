@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -243,7 +244,7 @@ export default function AdminTeachersPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                        {teacher.classesTaught?.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                        {teacher.classestaught?.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">

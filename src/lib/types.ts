@@ -39,7 +39,7 @@ export type User = {
   // Teacher-specific fields
   teacherId?: string;
   subjects?: string[];
-  classesTaught?: string[];
+  classestaught?: string[];
   phoneNumber?: string;
 };
 
