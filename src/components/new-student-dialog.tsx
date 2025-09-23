@@ -21,6 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { User } from "@/lib/types";
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
 
 interface NewStudentDialogProps {
     open: boolean;
@@ -30,15 +32,19 @@ interface NewStudentDialogProps {
 
 export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStudentDialogProps) {
   const [teachers, setTeachers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchTeachers = async () => {
       const token = localStorage.getItem('authToken');
       if (!token) return;
       try {
-        const response = await fetch('https://0d1438aef070.ngrok-free.app/users', {
+        const response = await fetch('/api/users', {
           headers: {
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${token}`,
+            'ngrok-skip-browser-warning': 'true',
           }
         });
         const data = await response.json();
@@ -55,17 +61,22 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
 
   const handleAddStudent = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsLoading(true);
+    setError(null);
     const form = event.currentTarget;
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
     const section = (form.elements.namedItem("section") as HTMLInputElement).value;
     const homeroomTeacher = (form.elements.namedItem("homeroom-teacher-select") as HTMLInputElement).value;
+    const guardianPhoneNumber = (form.elements.namedItem("guardian-phone") as HTMLInputElement).value;
+
 
     const newStudentPayload = {
       name,
       grade,
       section,
       homeroomTeacher,
+      guardianPhoneNumber
     };
 
     const token = localStorage.getItem('authToken');
@@ -80,20 +91,25 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
             body: JSON.stringify(newStudentPayload),
         });
 
+        const result = await response.json();
+        
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to add student');
+            throw new Error(result.error || 'Failed to add student');
         }
 
-        const result = await response.json();
+        toast({
+            title: "Student Registered Successfully!",
+            description: `Username: ${result.username} | Password: ${result.password}. An SMS has been sent to the guardian. Please save these credentials securely.`,
+            duration: 9000,
+        });
 
-        // Create a student object to pass to the parent component
         const newStudent: any = {
-            id: `temp-id-${Date.now()}`,
+            id: result.id || `temp-id-${Date.now()}`,
             name,
             grade,
             section,
             homeroomTeacher,
+            guardian_phone_number: guardianPhoneNumber,
             role: "student",
             ...result
         };
@@ -103,7 +119,9 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
         onOpenChange(false);
     } catch (error: any) {
         console.error('Error adding student:', error.message);
-        // Optionally, show an error message to the user in the dialog
+        setError(error.message);
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -113,7 +131,7 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
         <DialogHeader>
             <DialogTitle>Add a New Student</DialogTitle>
             <DialogDescription>
-            Fill in the details below to enroll a new student.
+            Fill in the details below to enroll a new student. Their credentials will be sent via SMS.
             </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAddStudent}>
@@ -126,6 +144,18 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
                 id="name"
                 name="name"
                 placeholder="e.g., John Smith"
+                className="col-span-3"
+                required
+                />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="guardian-phone" className="text-right">
+                Guardian Phone
+                </Label>
+                <Input
+                id="guardian-phone"
+                name="guardian-phone"
+                placeholder="e.g., 0912345678"
                 className="col-span-3"
                 required
                 />
@@ -176,9 +206,13 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
                 </SelectContent>
                 </Select>
             </div>
+            {error && <p className="text-sm text-destructive text-center col-span-4">{error}</p>}
             </div>
             <DialogFooter>
-            <Button type="submit">Enroll Student</Button>
+                <Button type="submit" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading ? 'Enrolling...' : 'Enroll Student'}
+                </Button>
             </DialogFooter>
         </form>
         </DialogContent>
