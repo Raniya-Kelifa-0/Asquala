@@ -39,15 +39,14 @@ interface Course {
     grade: number | string;
 }
 
-const getInitialFormData = (teacher: User): User => ({
-  ...teacher,
+const getInitialFormData = (teacher: User): Partial<User> => ({
   name: teacher.name || '',
   email: teacher.email || '',
   phoneNumber: teacher.phoneNumber || '',
   subjects: teacher.subjects || [],
   classestaught: teacher.classestaught || [],
-  homeroomGrade: teacher.homeroomGrade || '',
-  homeroomSection: teacher.homeroomSection || '',
+  homeroomGrade: teacher.homeroomGrade || undefined,
+  homeroomSection: teacher.homeroomSection || undefined,
 });
 
 
@@ -60,10 +59,10 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   const [allUsers, setAllUsers] = useState<User[]>([]);
   
   // Form state
-  const [formData, setFormData] = useState<User>(getInitialFormData(teacher));
+  const [formData, setFormData] = useState<Partial<User>>({});
 
   useEffect(() => {
-    if (open) {
+    if (open && teacher) {
       setFormData(getInitialFormData(teacher)); // Reset form data to the current teacher when dialog opens
     }
   }, [teacher, open]);
@@ -71,7 +70,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   const handleChange = (field: keyof User, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
-
+  
   const isHomeroomTeacher = !!formData.homeroomGrade;
   
   const setIsHomeroomTeacher = (checked: boolean) => {
@@ -155,10 +154,12 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     setError(null);
 
     const updatedTeacherPayload = {
-      ...teacher,
-      ...formData,
+      ...teacher, // Start with all original data
+      ...formData, // Overwrite with changed fields
       homeroomGrade: isHomeroomTeacher ? formData.homeroomGrade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroomSection : null,
+      subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
+      classesTaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
     };
 
     const token = localStorage.getItem('authToken');
