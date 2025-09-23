@@ -39,6 +39,18 @@ interface Course {
     grade: number | string;
 }
 
+const getInitialFormData = (teacher: User): User => ({
+  ...teacher,
+  name: teacher.name || '',
+  email: teacher.email || '',
+  phoneNumber: teacher.phoneNumber || '',
+  subjects: teacher.subjects || [],
+  classestaught: teacher.classestaught || [],
+  homeroomGrade: teacher.homeroomGrade || '',
+  homeroomSection: teacher.homeroomSection || '',
+});
+
+
 export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdated }: EditTeacherDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -48,11 +60,11 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   const [allUsers, setAllUsers] = useState<User[]>([]);
   
   // Form state
-  const [formData, setFormData] = useState(teacher);
+  const [formData, setFormData] = useState<User>(getInitialFormData(teacher));
 
   useEffect(() => {
     if (open) {
-      setFormData(teacher); // Reset form data to the current teacher when dialog opens
+      setFormData(getInitialFormData(teacher)); // Reset form data to the current teacher when dialog opens
     }
   }, [teacher, open]);
 
@@ -64,10 +76,8 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   
   const setIsHomeroomTeacher = (checked: boolean) => {
     if (checked) {
-      // If becoming a homeroom teacher, don't set grade/section yet
       handleChange('homeroomGrade', formData.homeroomGrade || '');
     } else {
-      // If no longer a homeroom teacher, clear the fields
       setFormData(prev => ({...prev, homeroomGrade: undefined, homeroomSection: undefined}));
     }
   };
@@ -123,7 +133,6 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     return [...new Set(sections)].sort();
   }, [formData.homeroomGrade, allUsers]);
 
-  // When selected classes change, filter out subjects that are no longer relevant
   useEffect(() => {
       const currentSubjects = formData.subjects || [];
       const validSubjects = subjectOptions.map(o => o.value);
@@ -133,7 +142,6 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
       }
   }, [formData.classestaught, subjectOptions]);
   
-  // When homeroom grade changes, reset section
   useEffect(() => {
       if (formData.homeroomGrade && !homeroomSectionOptions.includes(formData.homeroomSection || '')) {
          handleChange('homeroomSection', undefined);
@@ -147,6 +155,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     setError(null);
 
     const updatedTeacherPayload = {
+      ...teacher,
       ...formData,
       homeroomGrade: isHomeroomTeacher ? formData.homeroomGrade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroomSection : null,
@@ -188,11 +197,11 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="name" className="text-right">Full Name</Label>
-              <Input id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" required />
+              <Input id="name" value={formData.name || ''} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="phoneNumber" className="text-right">Phone</Label>
-              <Input id="phoneNumber" value={formData.phoneNumber} onChange={(e) => handleChange('phoneNumber', e.target.value)} className="col-span-3" required />
+              <Input id="phoneNumber" value={formData.phoneNumber || ''} onChange={(e) => handleChange('phoneNumber', e.target.value)} className="col-span-3" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="email" className="text-right">Email</Label>
@@ -214,14 +223,14 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
               <>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="homeroomGrade" className="text-right">Grade</Label>
-                  <Select name="homeroomGrade" value={formData.homeroomGrade} onValueChange={(value) => handleChange('homeroomGrade', value)}>
+                  <Select name="homeroomGrade" value={formData.homeroomGrade || ''} onValueChange={(value) => handleChange('homeroomGrade', value)}>
                     <SelectTrigger className="col-span-3"><SelectValue placeholder="Select grade" /></SelectTrigger>
                     <SelectContent>{classOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="homeroomSection" className="text-right">Section</Label>
-                  <Select name="homeroomSection" value={formData.homeroomSection} onValueChange={(value) => handleChange('homeroomSection', value)} disabled={!formData.homeroomGrade}>
+                  <Select name="homeroomSection" value={formData.homeroomSection || ''} onValueChange={(value) => handleChange('homeroomSection', value)} disabled={!formData.homeroomGrade}>
                     <SelectTrigger className="col-span-3"><SelectValue placeholder="Select section" /></SelectTrigger>
                     <SelectContent>{homeroomSectionOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
