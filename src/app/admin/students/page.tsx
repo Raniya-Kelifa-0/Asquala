@@ -253,10 +253,16 @@ export default function AdminStudentsPage() {
     for (const grade in groupedStudents) {
       for (const section in groupedStudents[grade]) {
         const sectionData = groupedStudents[grade][section];
-        const filteredStudents = sectionData.students.filter(student =>
-          student.name?.toLowerCase().includes(lowercasedFilter) ||
-          student.guardian_phone_number?.includes(searchTerm)
-        );
+        const studentMatches = (student: User) => {
+            const nameMatch = student.name?.toLowerCase().includes(lowercasedFilter);
+            const phoneNumbers = student.guardian_phone_number;
+            const phoneMatch = Array.isArray(phoneNumbers) 
+                ? phoneNumbers.some(p => p?.includes(searchTerm))
+                : typeof phoneNumbers === 'string' && phoneNumbers.includes(searchTerm);
+            return nameMatch || phoneMatch;
+        };
+
+        const filteredStudents = sectionData.students.filter(studentMatches);
 
         if (filteredStudents.length > 0) {
           if (!filtered[grade]) filtered[grade] = {};
@@ -497,7 +503,11 @@ export default function AdminStudentsPage() {
                                         <div className="text-xs text-muted-foreground">{student.averageScore || 'N/A'}%</div>
                                       </TableCell>
                                       <TableCell className="hidden sm:table-cell">
-                                        <ProtectedText text={student.guardian_phone_number} />
+                                        <ProtectedText text={
+                                            Array.isArray(student.guardian_phone_number) 
+                                            ? student.guardian_phone_number.join(', ') 
+                                            : student.guardian_phone_number
+                                        } />
                                       </TableCell>
                                       <TableCell className="text-right">
                                         <StudentActions

@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import type { User } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
 
 interface EditStudentDialogProps {
     open: boolean;
@@ -41,7 +41,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
   const [email, setEmail] = useState(student.email || '');
   const [grade, setGrade] = useState(student.grade);
   const [section, setSection] = useState(student.section);
-  const [guardianPhoneNumber, setGuardianPhoneNumber] = useState(student.guardian_phone_number || '');
+  const [guardianPhoneNumbers, setGuardianPhoneNumbers] = useState<string[]>([]);
 
   useEffect(() => {
     if (student) {
@@ -49,9 +49,37 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
       setEmail(student.email || '');
       setGrade(student.grade);
       setSection(student.section);
-      setGuardianPhoneNumber(student.guardian_phone_number || '');
+      // Ensure guardian_phone_number is treated as an array
+      const phones = student.guardian_phone_number;
+      if (Array.isArray(phones)) {
+        setGuardianPhoneNumbers(phones);
+      } else if (typeof phones === 'string' && phones) {
+        setGuardianPhoneNumbers([phones]);
+      } else {
+        setGuardianPhoneNumbers(['']);
+      }
     }
   }, [student]);
+
+  const handlePhoneNumberChange = (index: number, value: string) => {
+    const newNumbers = [...guardianPhoneNumbers];
+    newNumbers[index] = value;
+    setGuardianPhoneNumbers(newNumbers);
+  };
+
+  const addPhoneNumber = () => {
+    setGuardianPhoneNumbers([...guardianPhoneNumbers, '']);
+  };
+
+  const removePhoneNumber = (index: number) => {
+    if (guardianPhoneNumbers.length > 1) {
+      setGuardianPhoneNumbers(guardianPhoneNumbers.filter((_, i) => i !== index));
+    } else {
+      // If it's the last one, just clear it instead of removing the input field
+      setGuardianPhoneNumbers(['']);
+    }
+  };
+
 
   const handleUpdateStudent = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,7 +92,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
       email,
       grade,
       section,
-      guardian_phone_number: guardianPhoneNumber,
+      guardian_phone_number: guardianPhoneNumbers.filter(phone => phone.trim() !== ''), // Send only non-empty phone numbers
     };
 
     const token = localStorage.getItem('authToken');
@@ -137,17 +165,27 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
                 className="col-span-3"
                 />
             </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="guardian-phone" className="text-right">
-                Guardian Phone
+            <div className="grid grid-cols-4 items-start gap-4">
+                <Label className="text-right pt-2">
+                Guardian Phones
                 </Label>
-                <Input
-                id="guardian-phone"
-                name="guardian-phone"
-                value={guardianPhoneNumber}
-                onChange={(e) => setGuardianPhoneNumber(e.target.value)}
-                className="col-span-3"
-                />
+                <div className="col-span-3 space-y-2">
+                  {guardianPhoneNumbers.map((phone, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <Input
+                        value={phone}
+                        onChange={(e) => handlePhoneNumberChange(index, e.target.value)}
+                        placeholder="e.g., 0912345678"
+                      />
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removePhoneNumber(index)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button type="button" variant="outline" size="sm" onClick={addPhoneNumber}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add Phone
+                  </Button>
+                </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="grade" className="text-right">

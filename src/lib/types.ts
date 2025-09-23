@@ -35,11 +35,11 @@ export type User = {
   feeStatus?: string;
   parentContact?: string;
   homeroomTeacher?: string | boolean;
-  guardian_phone_number?: string;
+  guardian_phone_number?: string | string[];
   // Teacher-specific fields
   teacherId?: string;
-  subjects?: string[];
-  classestaught?: string[];
+  subjects?: string[] | string;
+  classestaught?: string[] | string;
   phoneNumber?: string;
   homeroomGrade?: string;
   homeroomSection?: string;
