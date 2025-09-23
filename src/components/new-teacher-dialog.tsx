@@ -18,6 +18,14 @@ import type { User } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 import { Checkbox } from "./ui/checkbox";
 import { MultiSelect } from "./ui/multi-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 
 interface NewTeacherDialogProps {
   open: boolean;
@@ -31,6 +39,7 @@ interface Course {
     description: string;
     category: string;
     grade: number | string;
+    section?: string; // Assuming section might be part of course data
 }
 
 export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeacherDialogProps) {
@@ -39,27 +48,38 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
   const [error, setError] = useState<string | null>(null);
 
   const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
+  const [isHomeroomTeacher, setIsHomeroomTeacher] = useState(false);
+  const [homeroomGrade, setHomeroomGrade] = useState<string | undefined>();
+  const [homeroomSection, setHomeroomSection] = useState<string | undefined>();
   
   useEffect(() => {
-    const fetchCourses = async () => {
+    const fetchData = async () => {
       if (open) {
         try {
           const token = localStorage.getItem('authToken');
-          const response = await fetch('/api/courses', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (!response.ok) throw new Error('Failed to fetch courses');
-          const data = await response.json();
-          const coursesData = Array.isArray(data) ? data : data.courses;
-          setAllCourses(coursesData);
+          const [coursesRes, usersRes] = await Promise.all([
+             fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` }}),
+             fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` }})
+          ]);
+          
+          if (!coursesRes.ok) throw new Error('Failed to fetch courses');
+          if (!usersRes.ok) throw new Error('Failed to fetch users');
+
+          const coursesData = await coursesRes.json();
+          const usersData = await usersRes.json();
+
+          setAllCourses(Array.isArray(coursesData) ? coursesData : coursesData.courses);
+          setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
+
         } catch (err) {
-          console.error("Failed to fetch courses for teacher dialog:", err);
+          console.error("Failed to fetch data for teacher dialog:", err);
         }
       }
     };
-    fetchCourses();
+    fetchData();
   }, [open]);
 
   const classOptions = useMemo(() => {
@@ -78,18 +98,35 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
     const selectedGrades = selectedClasses.map(c => String(c).replace('Grade ', ''));
     const subjectsInSelectedClasses = allCourses
       .filter(c => selectedGrades.includes(String(c.grade)))
-      .map(c => c.title); // Use title as the subject name
+      .map(c => c.title);
     
     const uniqueSubjects = [...new Set(subjectsInSelectedClasses)];
     return uniqueSubjects.map(s => ({ value: s, label: s }));
   }, [selectedClasses, allCourses]);
 
-  // Reset subjects if the available options change and selected subjects are no longer valid
-  useEffect(() => {
-    const validSubjectValues = subjectOptions.map(s => s.value);
-    setSelectedSubjects(prev => prev.filter(s => validSubjectValues.includes(s)));
-  }, [subjectOptions]);
+  const homeroomSectionOptions = useMemo(() => {
+    if (!homeroomGrade) return [];
+    const gradeNumber = homeroomGrade.replace('Grade ', '');
+    const sections = allUsers
+        .filter(u => u.role === 'student' && u.grade === homeroomGrade && u.section)
+        .map(u => u.section!);
+    return [...new Set(sections)];
+  }, [homeroomGrade, allUsers]);
 
+  useEffect(() => {
+    setSelectedSubjects(prev => prev.filter(s => subjectOptions.map(o => o.value).includes(s)));
+  }, [subjectOptions]);
+  
+  useEffect(() => {
+    if (!isHomeroomTeacher) {
+      setHomeroomGrade(undefined);
+      setHomeroomSection(undefined);
+    }
+  }, [isHomeroomTeacher]);
+  
+  useEffect(() => {
+    setHomeroomSection(undefined);
+  }, [homeroomGrade]);
 
   const handleAddTeacher = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -100,7 +137,6 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const phoneNumber = (form.elements.namedItem("phoneNumber") as HTMLInputElement).value;
-    const homeroomTeacher = (form.elements.namedItem("homeroomTeacher") as HTMLInputElement).checked;
 
     const subjects = selectedSubjects;
     const classesTaught = selectedClasses;
@@ -117,7 +153,15 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ name, email, phoneNumber, homeroomTeacher, subjects, classesTaught }),
+        body: JSON.stringify({ 
+            name, 
+            email, 
+            phoneNumber, 
+            subjects, 
+            classesTaught,
+            homeroomGrade: isHomeroomTeacher ? homeroomGrade : null,
+            homeroomSection: isHomeroomTeacher ? homeroomSection : null
+        }),
       });
 
       const data = await response.json();
@@ -136,6 +180,7 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
       form.reset();
       setSelectedSubjects([]);
       setSelectedClasses([]);
+      setIsHomeroomTeacher(false);
       onOpenChange(false);
     } catch (err: any) {
       setError(err.message);
@@ -201,8 +246,47 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
               <Label htmlFor="homeroomTeacher" className="text-right">
                 Homeroom?
               </Label>
-              <Checkbox id="homeroomTeacher" name="homeroomTeacher" />
+              <Checkbox 
+                id="homeroomTeacher" 
+                name="homeroomTeacher" 
+                checked={isHomeroomTeacher}
+                onCheckedChange={(checked) => setIsHomeroomTeacher(Boolean(checked))}
+              />
             </div>
+            {isHomeroomTeacher && (
+              <>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="homeroomGrade" className="text-right">
+                    Homeroom Grade
+                  </Label>
+                  <Select name="homeroomGrade" onValueChange={setHomeroomGrade} required>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select homeroom grade" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {classOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="homeroomSection" className="text-right">
+                    Homeroom Section
+                  </Label>
+                  <Select name="homeroomSection" onValueChange={setHomeroomSection} required disabled={!homeroomGrade}>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select homeroom section" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {homeroomSectionOptions.map(section => (
+                            <SelectItem key={section} value={section}>{section}</SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            )}
             {error && <p className="col-span-4 text-xs text-destructive text-center">{error}</p>}
           </div>
           <DialogFooter>

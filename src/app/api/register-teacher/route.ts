@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from 'next/server';
 import { users } from '@/lib/data'; // Assuming users data is available for mocking
 

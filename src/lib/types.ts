@@ -41,6 +41,8 @@ export type User = {
   subjects?: string[];
   classestaught?: string[];
   phoneNumber?: string;
+  homeroomGrade?: string;
+  homeroomSection?: string;
 };
 
 export type UserProgress = {
