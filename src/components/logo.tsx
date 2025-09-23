@@ -24,8 +24,8 @@ export default function Logo() {
       <Image
         src="/asq.png"
         alt="Asquala Logo"
-        width={30}
-        height={30}
+        width={40}
+        height={40}
         className="object-contain"
         data-ai-hint="logo"
       />

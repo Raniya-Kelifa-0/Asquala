@@ -65,11 +65,13 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-             <div className="px-2 py-2">
-             <Logo />
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
+          <div className="flex items-center justify-center gap-2 p-2">
+                <Logo />
+                <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
             </div>
+          
           </SidebarHeader>
+          <Separator className="my-2" />
           <SidebarContent>
             <SidebarMenu>
               {menuItems.map((item) => (
@@ -106,9 +108,8 @@ export default function AdminLayout({
                 </SidebarMenuItem>
             </SidebarMenu>
             <Separator className="my-2" />
-             <div className="flex items-center justify-center gap-2 p-2">
-                <Logo />
-                <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{process.env.SCHOOL_NAME}</span>
+            <div className="px-2 py-2">
+              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
             </div>
           </SidebarFooter>
         </Sidebar>
