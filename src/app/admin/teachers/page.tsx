@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -20,13 +20,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from '@/components/ui/button';
-import { PlusCircle, FileUp, Download, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, FileUp, Download, MoreHorizontal, Search } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { NewTeacherDialog } from '@/components/new-teacher-dialog';
+import { EditTeacherDialog } from '@/components/edit-teacher-dialog';
 import type { User } from '@/lib/types';
 
 
@@ -66,7 +67,10 @@ export default function AdminTeachersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isNewTeacherDialogOpen, setIsNewTeacherDialogOpen] = useState(false);
+  const [isEditTeacherDialogOpen, setIsEditTeacherDialogOpen] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState<User | null>(null);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
 
   const fetchTeachers = async (signal?: AbortSignal) => {
@@ -112,6 +116,21 @@ export default function AdminTeachersPage() {
   }, []);
   
   const handleTeacherAdded = () => fetchTeachers();
+  const handleTeacherUpdated = () => fetchTeachers();
+
+  const handleEditClick = (teacher: User) => {
+    setSelectedTeacher(teacher);
+    setIsEditTeacherDialogOpen(true);
+  };
+
+  const filteredTeachers = useMemo(() => {
+    if (!searchTerm) return teachers;
+    const lowercasedFilter = searchTerm.toLowerCase();
+    return teachers.filter(teacher =>
+      teacher.name?.toLowerCase().includes(lowercasedFilter) ||
+      teacher.phoneNumber?.includes(searchTerm)
+    );
+  }, [searchTerm, teachers]);
 
   const handleDownloadTemplate = () => {
     const csvHeader = "name,email,phoneNumber,subjects,classesTaught\n";
@@ -165,17 +184,27 @@ export default function AdminTeachersPage() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between">
+      <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <CardTitle>Teachers</CardTitle>
             <CardDescription>A list of all teachers in the system.</CardDescription>
         </div>
-        <div className="flex items-center gap-2 mt-4 md:mt-0">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+             <div className="relative flex-grow">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search by name or phone..."
+                    className="w-full appearance-none bg-background pl-8 shadow-none"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+              </div>
             <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                 <DialogTrigger asChild>
                     <Button variant="outline">
                         <FileUp className="mr-2 h-4 w-4" />
-                        Import Teachers
+                        Import
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -209,7 +238,7 @@ export default function AdminTeachersPage() {
             </Dialog>
             <Button onClick={() => setIsNewTeacherDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Teacher
+                Add New
             </Button>
         </div>
       </CardHeader>
@@ -226,17 +255,20 @@ export default function AdminTeachersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead>Contact</TableHead>
                 <TableHead>Subjects</TableHead>
                 <TableHead>Classes Taught</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {teachers.map((teacher) => (
+              {filteredTeachers.map((teacher) => (
                 <TableRow key={teacher.id}>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
-                  <TableCell>{teacher.email}</TableCell>
+                  <TableCell>
+                    <div className="text-sm">{teacher.email}</div>
+                    <div className="text-xs text-muted-foreground">{teacher.phoneNumber}</div>
+                  </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                         {teacher.subjects?.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
@@ -257,7 +289,7 @@ export default function AdminTeachersPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -267,9 +299,9 @@ export default function AdminTeachersPage() {
             </TableBody>
           </Table>
         )}
-        {teachers.length === 0 && !isLoading && !error && (
+        {filteredTeachers.length === 0 && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground">
-                <p>No teachers found. Get started by adding a new teacher.</p>
+                <p>{searchTerm ? 'No teachers match your search.' : 'No teachers found. Get started by adding a new teacher.'}</p>
             </div>
         )}
       </CardContent>
@@ -279,6 +311,17 @@ export default function AdminTeachersPage() {
         onOpenChange={setIsNewTeacherDialogOpen}
         onTeacherAdded={handleTeacherAdded}
       />
+      
+      {selectedTeacher && (
+        <EditTeacherDialog
+            open={isEditTeacherDialogOpen}
+            onOpenChange={setIsEditTeacherDialogOpen}
+            teacher={selectedTeacher}
+            onTeacherUpdated={handleTeacherUpdated}
+        />
+      )}
     </Card>
   );
 }
+
+    
