@@ -37,8 +37,7 @@ import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-
-const schoolName = process.env.SCHOOL_NAME;
+import { schoolName } from "@/lib/data"
 
 export default function AdminLayout({
   children,

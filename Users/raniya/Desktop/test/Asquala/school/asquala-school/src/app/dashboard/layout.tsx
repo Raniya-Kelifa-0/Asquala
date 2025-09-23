@@ -30,8 +30,7 @@ import {
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-
-const schoolName = process.env.SCHOOL_NAME || "School Name";
+import { schoolName } from "@/lib/data"
 
 export default function DashboardLayout({
   children,

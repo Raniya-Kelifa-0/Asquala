@@ -1,6 +1,8 @@
 
 import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
 
+export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
+
 export const user: User = {
   id: 'user-1',
   name: 'Mohammed',
@@ -318,3 +320,4 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+

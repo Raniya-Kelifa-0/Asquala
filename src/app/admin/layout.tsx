@@ -66,6 +66,7 @@ export default function AdminLayout({
         <Sidebar>
           <SidebarHeader>
              <div className="px-2 py-2">
+             <Logo />
               <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
             </div>
           </SidebarHeader>
