@@ -1,5 +1,5 @@
 
-'use client';
+"use client";
 
 import {
   Dialog,
@@ -75,10 +75,10 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
     if (selectedClasses.length === 0) {
       return [];
     }
-    const selectedGrades = selectedClasses.map(c => c.replace('Grade ', ''));
+    const selectedGrades = selectedClasses.map(c => String(c).replace('Grade ', ''));
     const subjectsInSelectedClasses = allCourses
       .filter(c => selectedGrades.includes(String(c.grade)))
-      .map(c => c.category);
+      .map(c => c.title); // Use title as the subject name
     
     const uniqueSubjects = [...new Set(subjectsInSelectedClasses)];
     return uniqueSubjects.map(s => ({ value: s, label: s }));
