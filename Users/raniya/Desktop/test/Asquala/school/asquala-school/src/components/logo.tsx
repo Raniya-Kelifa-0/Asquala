@@ -14,7 +14,7 @@ export default function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "flex items-center gap-3",
+        "flex items-center gap-2",
         isCollapsed ? "justify-center" : ""
       )}
     >
