@@ -59,6 +59,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
     setError(null);
 
     const updatedStudentPayload = {
+      ...student, // Preserve all original data
       name,
       email,
       grade,
@@ -70,7 +71,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
 
     try {
         const response = await fetch(`/api/users/${student.id}`, {
-            method: 'PATCH',
+            method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`,
@@ -194,5 +195,3 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
     </Dialog>
   )
 }
-
-    
