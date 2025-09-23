@@ -34,6 +34,7 @@ import {
 import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 
 export default function AdminLayout({
   children,
@@ -64,15 +65,11 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-            <div className="flex items-center gap-2">
-              <Logo />
-              <span className="font-bold text-lg group-data-[collapsible=icon]:hidden">{schoolName}</span>
+             <div className="px-2 py-2">
+              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
             </div>
           </SidebarHeader>
           <SidebarContent>
-            <div className="px-4 py-2">
-              <p className="text-sm font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
-            </div>
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
@@ -107,6 +104,11 @@ export default function AdminLayout({
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
+            <Separator className="my-2" />
+             <div className="flex items-center justify-center gap-2 p-2">
+                <Logo />
+                <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            </div>
           </SidebarFooter>
         </Sidebar>
 
