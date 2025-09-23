@@ -306,6 +306,7 @@ export default function AdminTeachersPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Contact</TableHead>
+                <TableHead>Homeroom</TableHead>
                 <TableHead>Subjects</TableHead>
                 <TableHead>Classes Taught</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -320,6 +321,13 @@ export default function AdminTeachersPage() {
                     <div className="text-xs text-muted-foreground">
                        <ProtectedText text={teacher.phone_number} />
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    {teacher.homeroom_grade && teacher.homeroom_section ? (
+                        <span>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</span>
+                    ) : (
+                        <span className="text-muted-foreground">Not Assigned</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
@@ -341,7 +349,7 @@ export default function AdminTeachersPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(teacher)}>Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -396,5 +404,7 @@ export default function AdminTeachersPage() {
     </>
   );
 }
+
+    
 
     
