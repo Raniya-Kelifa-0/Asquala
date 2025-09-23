@@ -1,4 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { users } from '@/lib/data'; // Assuming users data is available for mocking
+
+async function sendSms(phoneNumber: string, message: string) {
+  const token = process.env.SMS_TOKEN;
+  if (!token) {
+    console.error('SMS_TOKEN is not defined in environment variables.');
+    return { success: false, error: 'SMS service is not configured.' };
+  }
+
+  // Normalize phone number
+  let normalizedPhone = phoneNumber.trim().replace(/\s+/g, '');
+  if (normalizedPhone.startsWith('0')) {
+    normalizedPhone = `+251${normalizedPhone.substring(1)}`;
+  } else if (!normalizedPhone.startsWith('+251')) {
+    normalizedPhone = `+251${normalizedPhone}`;
+  }
+
+  const url = `https://api.geezsms.com/api/v1/sms/send?token=${token}&phone=${encodeURIComponent(normalizedPhone)}&msg=${encodeURIComponent(message)}`;
+
+  try {
+    const response = await fetch(url, { method: 'GET' });
+    const result = await response.json();
+
+    if (response.ok && (result.success || result.code === '0')) {
+      console.log('SMS sent successfully to:', normalizedPhone);
+      return { success: true };
+    } else {
+      console.error('Failed to send SMS:', result);
+      return { success: false, error: result.message || 'Unknown SMS API error' };
+    }
+  } catch (error) {
+    console.error('Error sending SMS:', error);
+    return { success: false, error: 'Failed to connect to SMS service.' };
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,6 +44,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     
+    // Set password to phone number
+    const { phoneNumber, name } = body;
+    if (!phoneNumber) {
+      return NextResponse.json({ error: 'Phone number is required to set it as a password.' }, { status: 400 });
+    }
+    body.password = phoneNumber;
+
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     if (!backendApiUrl) {
       console.error('Backend API URL is not defined in environment variables.');
@@ -29,6 +71,12 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       return NextResponse.json({ error: data.error || 'Failed to register teacher' }, { status: response.status });
+    }
+
+    // Send SMS with credentials
+    if (data.username && data.password) {
+      const message = `Welcome to Asquala! Your teacher portal login details are: Username: ${data.username} Password: ${data.password}`;
+      await sendSms(phoneNumber, message);
     }
 
     return NextResponse.json(data);
