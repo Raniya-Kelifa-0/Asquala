@@ -1,7 +1,8 @@
+
 import { NextResponse } from 'next/server';
 import { users } from '@/lib/data';
 
-const teachers = users.filter(user => user.role === 'Teacher');
+const teachers = users.filter(user => user.role === 'teacher');
 
 const naturalScienceCategories = ['Mathematics', 'Science', 'Computer Science', 'Physics', 'Chemistry', 'Biology'];
 const socialScienceCategories = ['Social Studies', 'Geography', 'History', 'Economics', 'Citizenship & Ethics'];
@@ -41,7 +42,11 @@ export async function GET(request: Request) {
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`Backend fetch failed: ${response.status} ${errorText}`);
-      return NextResponse.json({ error: `Failed to fetch from backend: ${errorText}` }, { status: response.status });
+      let errorJson = { error: `Failed to fetch from backend: ${errorText}` };
+       try {
+        errorJson = JSON.parse(errorText);
+      } catch (e) {}
+      return NextResponse.json(errorJson, { status: response.status });
     }
 
     const data = await response.json();

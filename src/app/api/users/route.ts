@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 
 export async function GET(req: Request) {
@@ -25,7 +26,11 @@ export async function GET(req: Request) {
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`Backend fetch failed for users: ${response.status} ${errorText}`);
-      return NextResponse.json({ error: `Failed to fetch from backend: ${errorText}` }, { status: response.status });
+      let errorJson = { error: `Failed to fetch from backend: ${errorText}` };
+      try {
+        errorJson = JSON.parse(errorText);
+      } catch (e) {}
+      return NextResponse.json(errorJson, { status: response.status });
     }
 
     const data = await response.json();
