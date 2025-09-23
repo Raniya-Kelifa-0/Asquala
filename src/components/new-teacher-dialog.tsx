@@ -16,7 +16,6 @@ import { useState, useEffect, useMemo } from "react";
 import type { User } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 import { Checkbox } from "./ui/checkbox";
-import { courses, users } from "@/lib/data";
 import { MultiSelect } from "./ui/multi-select";
 
 interface NewTeacherDialogProps {
@@ -25,25 +24,71 @@ interface NewTeacherDialogProps {
   onTeacherAdded: (teacher: User) => void;
 }
 
+interface Course {
+    id: string;
+    title: string;
+    description: string;
+    category: string;
+    grade: number | string;
+}
+
 export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeacherDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
+  
+  useEffect(() => {
+    const fetchCourses = async () => {
+      if (open) {
+        try {
+          const token = localStorage.getItem('authToken');
+          const response = await fetch('/api/courses', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (!response.ok) throw new Error('Failed to fetch courses');
+          const data = await response.json();
+          const coursesData = Array.isArray(data) ? data : data.courses;
+          setAllCourses(coursesData);
+        } catch (err) {
+          console.error("Failed to fetch courses for teacher dialog:", err);
+        }
+      }
+    };
+    fetchCourses();
+  }, [open]);
+
+  const classOptions = useMemo(() => {
+    const uniqueClasses = [...new Set(allCourses.map(c => `Grade ${c.grade}`))];
+    return uniqueClasses.map(c => ({ value: c, label: c })).sort((a,b) => {
+        const gradeA = parseInt(a.label.replace('Grade ', ''));
+        const gradeB = parseInt(b.label.replace('Grade ', ''));
+        return gradeA - gradeB;
+    });
+  }, [allCourses]);
 
   const subjectOptions = useMemo(() => {
-    const uniqueSubjects = [...new Set(courses.map(c => c.category))];
+    if (selectedClasses.length === 0) {
+      return [];
+    }
+    const selectedGrades = selectedClasses.map(c => c.replace('Grade ', ''));
+    const subjectsInSelectedClasses = allCourses
+      .filter(c => selectedGrades.includes(String(c.grade)))
+      .map(c => c.category);
+    
+    const uniqueSubjects = [...new Set(subjectsInSelectedClasses)];
     return uniqueSubjects.map(s => ({ value: s, label: s }));
-  }, []);
-  
-  const classOptions = useMemo(() => {
-    // This could be derived from schoolStructure or another source in a real app
-    const potentialClasses = users.filter(u => u.role === 'student' && u.grade && u.section).map(s => `${s.grade} ${s.section}`);
-    const uniqueClasses = [...new Set(potentialClasses)];
-    return uniqueClasses.map(c => ({ value: c, label: c }));
-  }, []);
+  }, [selectedClasses, allCourses]);
+
+  // Reset subjects if the available options change and selected subjects are no longer valid
+  useEffect(() => {
+    const validSubjectValues = subjectOptions.map(s => s.value);
+    setSelectedSubjects(prev => prev.filter(s => validSubjectValues.includes(s)));
+  }, [subjectOptions]);
+
 
   const handleAddTeacher = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -86,7 +131,7 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
         duration: 9000,
       });
 
-      onTeacherAdded(data.teacher || data); // Adjust based on API response
+      onTeacherAdded(data.teacher || data);
       form.reset();
       setSelectedSubjects([]);
       setSelectedClasses([]);
@@ -128,18 +173,6 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
               <Input id="email" name="email" type="email" className="col-span-3" />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="subjects" className="text-right">
-                Subjects
-              </Label>
-              <MultiSelect
-                options={subjectOptions}
-                selected={selectedSubjects}
-                onChange={setSelectedSubjects}
-                className="col-span-3"
-                placeholder="Select subjects..."
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="classesTaught" className="text-right">
                 Classes Taught
               </Label>
@@ -149,6 +182,18 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
                 onChange={setSelectedClasses}
                 className="col-span-3"
                 placeholder="Select classes..."
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="subjects" className="text-right">
+                Subjects
+              </Label>
+              <MultiSelect
+                options={subjectOptions}
+                selected={selectedSubjects}
+                onChange={setSelectedSubjects}
+                className="col-span-3"
+                placeholder={selectedClasses.length === 0 ? "Select classes first" : "Select subjects..."}
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
