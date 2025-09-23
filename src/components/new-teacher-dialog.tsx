@@ -137,8 +137,8 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
     const email = (form.elements.namedItem("email") as HTMLInputElement).value;
     const phoneNumber = (form.elements.namedItem("phoneNumber") as HTMLInputElement).value;
 
-    const subjects = selectedSubjects;
-    const classesTaught = selectedClasses;
+    const subjects = selectedSubjects || [];
+    const classesTaught = selectedClasses || [];
 
     try {
       const token = localStorage.getItem('authToken');
