@@ -273,15 +273,16 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
                   <Label htmlFor="homeroomSection" className="text-right">
                     Homeroom Section
                   </Label>
-                  <Input
-                    id="homeroomSection"
-                    name="homeroomSection"
-                    className="col-span-3"
-                    placeholder="e.g., A, B, or Natural Science"
-                    onChange={(e) => setHomeroomSection(e.target.value)}
-                    required
-                    disabled={!homeroomGrade}
-                  />
+                  <Select name="homeroomSection" onValueChange={setHomeroomSection} required disabled={!homeroomGrade}>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select homeroom section" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {homeroomSectionOptions.map(section => (
+                            <SelectItem key={section} value={section}>{section}</SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </>
             )}
