@@ -39,15 +39,21 @@ interface Course {
     grade: number | string;
 }
 
-const getInitialFormData = (teacher: User): Partial<User> => ({
-  name: teacher.name || '',
-  email: teacher.email || '',
-  phoneNumber: teacher.phoneNumber || '',
-  subjects: Array.isArray(teacher.subjects) ? teacher.subjects : [],
-  classestaught: Array.isArray(teacher.classestaught) ? teacher.classestaught : [],
-  homeroomGrade: teacher.homeroomGrade || undefined,
-  homeroomSection: teacher.homeroomSection || undefined,
-});
+const getInitialFormData = (teacher: User): Partial<User> => {
+    // Ensure subjects and classestaught are always arrays
+    const subjects = teacher.subjects ? (Array.isArray(teacher.subjects) ? teacher.subjects : [String(teacher.subjects)]) : [];
+    const classestaught = teacher.classestaught ? (Array.isArray(teacher.classestaught) ? teacher.classestaught : [String(teacher.classestaught)]) : [];
+
+    return {
+        name: teacher.name || '',
+        email: teacher.email || '',
+        phoneNumber: teacher.phoneNumber || '',
+        subjects,
+        classestaught,
+        homeroomGrade: teacher.homeroomGrade || undefined,
+        homeroomSection: teacher.homeroomSection || undefined,
+    };
+};
 
 
 export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdated }: EditTeacherDialogProps) {
@@ -217,7 +223,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="homeroomTeacher" className="text-right">Homeroom?</Label>
-              <Checkbox id="homeroomTeacher" checked={isHomeroomTeacher} onCheckedChange={setIsHomeroomTeacher} />
+              <Checkbox id="homeroomTeacher" checked={isHomeroomTeacher} onCheckedChange={(checked) => setIsHomeroomTeacher(Boolean(checked))} />
             </div>
             {isHomeroomTeacher && (
               <>
