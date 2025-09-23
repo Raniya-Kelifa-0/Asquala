@@ -43,6 +43,8 @@ export type User = {
   phone_number?: string;
   homeroomGrade?: string;
   homeroomSection?: string;
+  homeroom_grade?: string;
+  homeroom_section?: string;
 };
 
 export type UserProgress = {

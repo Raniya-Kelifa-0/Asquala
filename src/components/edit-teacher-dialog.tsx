@@ -40,7 +40,6 @@ interface Course {
 }
 
 const getInitialFormData = (teacher: User): Partial<User> => {
-    // Ensure subjects and classestaught are always arrays
     const subjects = teacher.subjects ? (Array.isArray(teacher.subjects) ? teacher.subjects : [String(teacher.subjects)]) : [];
     const classestaught = teacher.classestaught ? (Array.isArray(teacher.classestaught) ? teacher.classestaught : [String(teacher.classestaught)]) : [];
 
@@ -50,8 +49,8 @@ const getInitialFormData = (teacher: User): Partial<User> => {
         phone_number: teacher.phone_number || '',
         subjects,
         classestaught,
-        homeroomGrade: teacher.homeroomGrade || undefined,
-        homeroomSection: teacher.homeroomSection || undefined,
+        homeroom_grade: teacher.homeroom_grade || undefined,
+        homeroom_section: teacher.homeroom_section || undefined,
     };
 };
 
@@ -76,16 +75,17 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     setFormData(prev => ({ ...prev, [field]: value }));
   };
   
-  const isHomeroomTeacher = !!formData.homeroomGrade;
-  
+  const isHomeroomTeacher = !!formData.homeroom_grade;
+
   const setIsHomeroomTeacher = (checked: boolean) => {
     if (checked) {
-      handleChange('homeroomGrade', formData.homeroomGrade || ''); 
+      // If becoming a homeroom teacher, initialize grade, but don't clear section if it's already there
+      handleChange('homeroom_grade', formData.homeroom_grade || '');
     } else {
-      setFormData(prev => ({...prev, homeroomGrade: undefined, homeroomSection: undefined}));
+      // If un-checking, clear both fields
+      setFormData(prev => ({...prev, homeroom_grade: undefined, homeroom_section: undefined}));
     }
   };
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -130,12 +130,12 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   }, [formData.classestaught, allCourses]);
 
   const homeroomSectionOptions = useMemo(() => {
-    if (!formData.homeroomGrade) return [];
+    if (!formData.homeroom_grade) return [];
     const sections = allUsers
-        .filter(u => u.role === 'student' && u.grade === formData.homeroomGrade && u.section)
+        .filter(u => u.role === 'student' && u.grade === formData.homeroom_grade && u.section)
         .map(u => u.section!);
     return [...new Set(sections)].sort();
-  }, [formData.homeroomGrade, allUsers]);
+  }, [formData.homeroom_grade, allUsers]);
 
   useEffect(() => {
       const currentSubjects = Array.isArray(formData.subjects) ? formData.subjects : [];
@@ -147,10 +147,10 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   }, [formData.classestaught, subjectOptions]);
   
   useEffect(() => {
-      if (formData.homeroomGrade && !homeroomSectionOptions.includes(formData.homeroomSection || '')) {
-         handleChange('homeroomSection', undefined);
+      if (formData.homeroom_grade && !homeroomSectionOptions.includes(formData.homeroom_section || '')) {
+         handleChange('homeroom_section', undefined);
       }
-  }, [formData.homeroomGrade, homeroomSectionOptions]);
+  }, [formData.homeroom_grade, homeroomSectionOptions]);
 
 
   const handleUpdateTeacher = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -161,11 +161,16 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     const updatedTeacherPayload = {
       ...teacher, 
       ...formData, 
-      homeroomGrade: isHomeroomTeacher ? formData.homeroomGrade : null,
-      homeroomSection: isHomeroomTeacher ? formData.homeroomSection : null,
+      homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade : null,
+      homeroomSection: isHomeroomTeacher ? formData.homeroom_section : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
-      classestaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
+      classesTaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
     };
+    
+    // remove frontend-specific properties before sending
+    delete updatedTeacherPayload.homeroom_grade;
+    delete updatedTeacherPayload.homeroom_section;
+
 
     const token = localStorage.getItem('authToken');
     try {
@@ -229,14 +234,14 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
               <>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="homeroomGrade" className="text-right">Grade</Label>
-                  <Select name="homeroomGrade" value={formData.homeroomGrade || ''} onValueChange={(value) => handleChange('homeroomGrade', value)}>
+                  <Select name="homeroomGrade" value={formData.homeroom_grade || ''} onValueChange={(value) => handleChange('homeroom_grade', value)}>
                     <SelectTrigger className="col-span-3"><SelectValue placeholder="Select grade" /></SelectTrigger>
                     <SelectContent>{classOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="homeroomSection" className="text-right">Section</Label>
-                  <Select name="homeroomSection" value={formData.homeroomSection || ''} onValueChange={(value) => handleChange('homeroomSection', value)} disabled={!formData.homeroomGrade}>
+                  <Select name="homeroomSection" value={formData.homeroom_section || ''} onValueChange={(value) => handleChange('homeroom_section', value)} disabled={!formData.homeroom_grade}>
                     <SelectTrigger className="col-span-3"><SelectValue placeholder="Select section" /></SelectTrigger>
                     <SelectContent>{homeroomSectionOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
@@ -257,5 +262,3 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     </Dialog>
   );
 }
-
-    
