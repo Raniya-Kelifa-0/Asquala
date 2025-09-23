@@ -30,14 +30,11 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarTrigger,
-  useSidebar,
 } from "@/components/ui/sidebar"
 import { usePathname, useRouter } from "next/navigation"
-import { cn } from "@/lib/utils";
-
+import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { schoolName } from "@/lib/data"
 
 export default function AdminLayout({
   children,
@@ -46,7 +43,6 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const sidebar = useSidebar();
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
@@ -68,17 +64,13 @@ export default function AdminLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-        <SidebarHeader>
-          <div className="flex flex-col items-center px-2 py-4">
-            <Logo />
-            <p className="font-semibold text-lg text-center text-muted-foreground group-data-[collapsible=icon]:hidden mt-1">
-              Admin Panel
-            </p>
-          </div>
-        </SidebarHeader>
-          <Separator className="my-2" />
+          <SidebarHeader>
+             <div className="flex items-center gap-2 px-2 py-2">
+               <Logo />
+               <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin Panel</p>
+             </div>
+          </SidebarHeader>
           <SidebarContent>
-        
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
@@ -115,7 +107,6 @@ export default function AdminLayout({
             </SidebarMenu>
             <Separator className="my-2" />
              <div className="flex items-center justify-center gap-2 p-2">
-           
                 <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
             </div>
           </SidebarFooter>

@@ -26,9 +26,9 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
+import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { schoolName } from "@/lib/data"
 
 export default function TeacherLayout({
   children,
@@ -51,9 +51,9 @@ export default function TeacherLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-             <div className="flex flex-col items-center gap-2 px-2 py-4">
+             <div className="flex items-center gap-2 px-2 py-2">
               <Logo />
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden pt-2">Teacher Panel</p>
+              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Teacher Panel</p>
             </div>
           </SidebarHeader>
           <SidebarContent>
