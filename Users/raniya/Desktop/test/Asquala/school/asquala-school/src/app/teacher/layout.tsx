@@ -1,0 +1,115 @@
+
+"use client"
+import Link from "next/link"
+import {
+  BookOpen,
+  ClipboardCheck,
+  LayoutGrid,
+  MessageSquare,
+  Search,
+  Sparkles,
+  Calendar,
+} from "lucide-react"
+
+import Logo from "@/components/logo"
+import { UserNav } from "@/components/user-nav"
+import { Input } from "@/components/ui/input"
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarTrigger,
+  SidebarFooter,
+} from "@/components/ui/sidebar"
+import { usePathname } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+
+export default function TeacherLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const pathname = usePathname();
+  const schoolName = process.env.SCHOOL_NAME || "School Name";
+
+  const menuItems = [
+    { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
+    { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
+    { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
+    { href: "/teacher/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
+    { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
+    { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
+  ];
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full">
+        <Sidebar>
+          <SidebarHeader>
+             <div className="flex items-center gap-2 px-2 py-2">
+              <Logo />
+              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Teacher Panel</p>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href || (item.href !== "/teacher" && pathname.startsWith(item.href))}
+                    tooltip={item.tooltip}
+                  >
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+           <SidebarFooter>
+             <Separator className="my-2" />
+             <div className="flex items-center justify-center gap-2 p-2">
+                <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+
+        <div className="flex flex-1 flex-col">
+          <header className="flex h-14 items-center gap-4 border-b bg-muted px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+            <SidebarTrigger />
+             <div className="w-full flex-1">
+              <form>
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search students or classes..."
+                    className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/3"
+                  />
+                </div>
+              </form>
+            </div>
+             <Button variant="ghost" size="icon" asChild>
+                <Link href="/teacher/calendar">
+                    <Calendar className="h-5 w-5" />
+                    <span className="sr-only">School Calendar</span>
+                </Link>
+            </Button>
+            <UserNav />
+          </header>
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  )
+}
