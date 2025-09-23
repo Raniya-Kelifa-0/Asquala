@@ -67,17 +67,20 @@ export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, tea
 
     const updatePromises = sectionData.students.map(student => {
         // We only update the homeroom teacher field
+        const { guardianPhoneNumber, ...restOfStudent } = student;
         const updatedStudentPayload = {
+            ...restOfStudent,
             homeroomTeacher: selectedTeacherName,
+            guardian_phone_number: student.guardian_phone_number,
         };
+
         return fetch(`/api/users/${student.id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`,
             },
-            // We must send the full student object as per backend requirements
-            body: JSON.stringify({ ...student, ...updatedStudentPayload }),
+            body: JSON.stringify(updatedStudentPayload),
         });
     });
 
@@ -86,7 +89,9 @@ export function EditHomeroomTeacherDialog({ open, onOpenChange, sectionData, tea
         const failedUpdates = responses.filter(res => !res.ok);
 
         if (failedUpdates.length > 0) {
-            throw new Error(`${failedUpdates.length} out of ${sectionData.students.length} updates failed.`);
+            const errorResponses = await Promise.all(failedUpdates.map(res => res.json().catch(() => ({error: 'Unknown error'}))));
+            const errorMessages = errorResponses.map(e => e.error).join(', ');
+            throw new Error(`${failedUpdates.length} updates failed. Errors: ${errorMessages}`);
         }
 
         toast({
