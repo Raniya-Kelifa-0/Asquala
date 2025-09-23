@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast';
 import { NewTeacherDialog } from '@/components/new-teacher-dialog';
 import { EditTeacherDialog } from '@/components/edit-teacher-dialog';
 import type { User } from '@/lib/types';
+import { ProtectedText } from '@/components/protected-text';
 
 
 const UserTableSkeleton = () => (
@@ -267,7 +268,9 @@ export default function AdminTeachersPage() {
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>
                     <div className="text-sm">{teacher.email}</div>
-                    <div className="text-xs text-muted-foreground">{teacher.phoneNumber}</div>
+                    <div className="text-xs text-muted-foreground">
+                       <ProtectedText text={teacher.phoneNumber} />
+                    </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">

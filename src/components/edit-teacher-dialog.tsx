@@ -58,12 +58,11 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   
-  // Form state
   const [formData, setFormData] = useState<Partial<User>>({});
 
   useEffect(() => {
     if (open && teacher) {
-      setFormData(getInitialFormData(teacher)); // Reset form data to the current teacher when dialog opens
+      setFormData(getInitialFormData(teacher));
     }
   }, [teacher, open]);
 
@@ -75,11 +74,8 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   
   const setIsHomeroomTeacher = (checked: boolean) => {
     if (checked) {
-      // When checking the box, we don't know the grade/section yet, so we just enable the fields.
-      // We can pre-fill with existing data if available, but the main thing is to show the inputs.
       handleChange('homeroomGrade', teacher.homeroomGrade || ''); 
     } else {
-      // When unchecking, clear the homeroom fields.
       setFormData(prev => ({...prev, homeroomGrade: undefined, homeroomSection: undefined}));
     }
   };
@@ -157,8 +153,8 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     setError(null);
 
     const updatedTeacherPayload = {
-      ...teacher, // Start with all original data
-      ...formData, // Overwrite with changed fields
+      ...teacher, 
+      ...formData, 
       homeroomGrade: isHomeroomTeacher ? formData.homeroomGrade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroomSection : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
