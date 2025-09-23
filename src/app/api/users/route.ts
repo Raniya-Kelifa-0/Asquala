@@ -1,18 +1,38 @@
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db';
-import { authenticate } from '@/lib/auth';
 
 export async function GET(req: Request) {
-  const user = await authenticate(req);
-  if (!user) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  }
-
   try {
-    const { rows } = await pool.query('SELECT * FROM users');
-    return NextResponse.json(rows);
+    const authorization = req.headers.get('Authorization');
+
+    if (!authorization) {
+      return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
+    }
+
+    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    if (!backendApiUrl) {
+      console.error('Backend API URL is not defined in environment variables.');
+      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
+    }
+
+    const response = await fetch(`${backendApiUrl}/users`, {
+      headers: {
+        'ngrok-skip-browser-warning': 'true',
+        'Authorization': authorization,
+      },
+      cache: 'no-store'
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Backend fetch failed for users: ${response.status} ${errorText}`);
+      return NextResponse.json({ error: `Failed to fetch from backend: ${errorText}` }, { status: response.status });
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+    
   } catch (err) {
-    console.error(err);
-    return NextResponse.json({ error: 'DB error' }, { status: 500 });
+    console.error('Error in users API route:', err);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
