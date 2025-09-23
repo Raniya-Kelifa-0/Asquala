@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
     
     // Set password to phone number
-    const { phoneNumber, name } = body;
+    const { phoneNumber } = body;
     if (!phoneNumber) {
       return NextResponse.json({ error: 'Phone number is required to set it as a password.' }, { status: 400 });
     }

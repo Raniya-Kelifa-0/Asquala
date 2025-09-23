@@ -30,6 +30,16 @@ import { NewTeacherDialog } from '@/components/new-teacher-dialog';
 import { EditTeacherDialog } from '@/components/edit-teacher-dialog';
 import type { User } from '@/lib/types';
 import { ProtectedText } from '@/components/protected-text';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 
 const UserTableSkeleton = () => (
@@ -70,6 +80,7 @@ export default function AdminTeachersPage() {
   const [isNewTeacherDialogOpen, setIsNewTeacherDialogOpen] = useState(false);
   const [isEditTeacherDialogOpen, setIsEditTeacherDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<User | null>(null);
+  const [teacherToDelete, setTeacherToDelete] = useState<User | null>(null);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
@@ -122,6 +133,43 @@ export default function AdminTeachersPage() {
   const handleEditClick = (teacher: User) => {
     setSelectedTeacher(teacher);
     setIsEditTeacherDialogOpen(true);
+  };
+
+  const handleDeleteClick = (teacher: User) => {
+    setTeacherToDelete(teacher);
+  };
+
+  const confirmDelete = async () => {
+    if (!teacherToDelete) return;
+
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) throw new Error('Authentication token not found.');
+      
+      const response = await fetch(`/api/users/${teacherToDelete.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to delete teacher');
+      }
+
+      toast({
+        title: "Teacher Deleted",
+        description: `Successfully removed ${teacherToDelete.name} from the system.`,
+      });
+      fetchTeachers();
+    } catch (err: any) {
+       toast({
+        title: "Error",
+        description: `Could not delete teacher: ${err.message}`,
+        variant: "destructive",
+      });
+    } finally {
+      setTeacherToDelete(null);
+    }
   };
 
   const filteredTeachers = useMemo(() => {
@@ -184,6 +232,7 @@ export default function AdminTeachersPage() {
   };
 
   return (
+    <>
     <Card>
       <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -293,7 +342,7 @@ export default function AdminTeachersPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(teacher)}>Delete</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -324,7 +373,26 @@ export default function AdminTeachersPage() {
         />
       )}
     </Card>
+    
+      <AlertDialog open={!!teacherToDelete} onOpenChange={(open) => !open && setTeacherToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the teacher account for <strong>{teacherToDelete?.name}</strong> and remove their data from the servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setTeacherToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={confirmDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
-
-    

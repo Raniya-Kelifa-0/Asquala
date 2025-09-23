@@ -77,7 +77,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return NextResponse.json(errorJson, { status: response.status });
     }
 
-    if (response.status === 204) {
+    if (response.status === 204 || response.headers.get('content-length') === '0') {
         return new NextResponse(null, { status: 204 });
     }
     
@@ -88,5 +88,3 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
-
-    
