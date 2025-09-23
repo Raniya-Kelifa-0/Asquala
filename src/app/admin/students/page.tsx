@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusCircle, Users, Search, MoreHorizontal, FileUp, Download } from "lucide-react";
+import { PlusCircle, Users, Search, MoreHorizontal, FileUp, Download, Edit } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewStudentDialog } from '@/components/new-student-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -61,6 +61,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { EditStudentDialog } from '@/components/edit-student-dialog';
 import { Label } from '@/components/ui/label';
+import { EditHomeroomTeacherDialog } from '@/components/edit-homeroom-teacher-dialog';
 
 
 const UserTableSkeleton = () => (
@@ -83,6 +84,7 @@ type GroupedStudents = {
     [section: string]: {
       students: User[];
       averageScore: number;
+      homeroomTeacher?: string;
     };
   };
 };
@@ -133,6 +135,7 @@ const StudentActions = ({ student, onEdit, onDelete }: { student: User, onEdit: 
 
 export default function AdminStudentsPage() {
   const [groupedStudents, setGroupedStudents] = useState<GroupedStudents>({});
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isNewStudentDialogOpen, setIsNewStudentDialogOpen] = useState(false);
@@ -141,6 +144,8 @@ export default function AdminStudentsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [isEditTeacherDialogOpen, setIsEditTeacherDialogOpen] = useState(false);
+  const [selectedSectionForTeacherEdit, setSelectedSectionForTeacherEdit] = useState<{grade: string; section: string; students: User[]} | null>(null);
 
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
       try {
@@ -171,7 +176,7 @@ export default function AdminStudentsPage() {
         if (!Array.isArray(usersData)) {
           throw new Error("Unexpected data format from API");
         }
-
+        setAllUsers(usersData);
         const studentUsers = usersData.filter((user: User) => user.role === 'student');
 
         // Grouping logic
@@ -183,19 +188,21 @@ export default function AdminStudentsPage() {
                 acc[grade] = {};
             }
             if (!acc[grade][section]) {
-                acc[grade][section] = { students: [], averageScore: 0 };
+                acc[grade][section] = { students: [], averageScore: 0, homeroomTeacher: student.homeroomTeacher };
             }
             acc[grade][section].students.push(student);
             return acc;
         }, {});
 
-        // Calculate average scores
+        // Calculate average scores and ensure consistent homeroom teacher
         for (const grade in grouped) {
             for (const section in grouped[grade]) {
                 const sectionData = grouped[grade][section];
                 const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
+                // Assuming first student's teacher is representative for the section
+                sectionData.homeroomTeacher = sectionData.students[0]?.homeroomTeacher || 'Unassigned';
             }
         }
         
@@ -231,6 +238,8 @@ export default function AdminStudentsPage() {
     };
   }, []);
 
+  const teachers = useMemo(() => allUsers.filter(u => u.role === 'teacher'), [allUsers]);
+
   const filteredGroupedStudents = useMemo(() => {
     if (!searchTerm) {
       return groupedStudents;
@@ -252,7 +261,7 @@ export default function AdminStudentsPage() {
             filtered[grade] = {};
           }
           if (!filtered[grade][section]) {
-            filtered[grade][section] = { students: [], averageScore: sectionData.averageScore };
+            filtered[grade][section] = { ...sectionData, students: [] };
           }
           filtered[grade][section].students = filteredStudents;
         }
@@ -361,6 +370,11 @@ export default function AdminStudentsPage() {
     }
   };
 
+  const handleEditHomeroomTeacher = (grade: string, section: string, students: User[]) => {
+    setSelectedSectionForTeacherEdit({ grade, section, students });
+    setIsEditTeacherDialogOpen(true);
+  };
+
 
   return (
     <div className="space-y-8">
@@ -437,6 +451,17 @@ export default function AdminStudentsPage() {
                 onStudentUpdated={handleStudentUpdated}
             />
         )}
+        
+        {selectedSectionForTeacherEdit && (
+            <EditHomeroomTeacherDialog
+                open={isEditTeacherDialogOpen}
+                onOpenChange={setIsEditTeacherDialogOpen}
+                sectionData={selectedSectionForTeacherEdit}
+                teachers={teachers}
+                onTeacherUpdated={handleStudentUpdated} // re-fetch all students
+            />
+        )}
+
 
         {isLoading ? (
           <UserTableSkeleton />
@@ -458,13 +483,18 @@ export default function AdminStudentsPage() {
                             <AccordionItem key={section} value={section} className="border rounded-lg px-4">
                                <AccordionTrigger>
                                    <div className='flex items-center justify-between w-full pr-4'>
-                                        <div className="text-left">
-                                            <h4 className="font-semibold">Section: {section}</h4>
-                                            <p className="text-sm text-muted-foreground">{data.students.length} students</p>
+                                        <div className="text-left space-y-1">
+                                            <h4 className="font-semibold">Section: {section} ({data.students.length} students)</h4>
+                                            <p className="text-sm text-muted-foreground">Homeroom Teacher: {data.homeroomTeacher}</p>
                                         </div>
-                                        <div className='text-right'>
-                                            <p className="text-sm text-muted-foreground">Semester Average</p>
-                                            <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
+                                        <div className='flex items-center gap-4'>
+                                            <div className='text-right'>
+                                                <p className="text-sm text-muted-foreground">Semester Average</p>
+                                                <Badge variant="secondary" className="text-base">{data.averageScore}%</Badge>
+                                            </div>
+                                            <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleEditHomeroomTeacher(grade, section, data.students); }}>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
                                         </div>
                                    </div>
                                 </AccordionTrigger>
@@ -524,3 +554,5 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
+
+    
