@@ -40,7 +40,7 @@ export type User = {
   teacherId?: string;
   subjects?: string[] | string;
   classestaught?: string[] | string;
-  phoneNumber?: string;
+  phone_number?: string;
   homeroomGrade?: string;
   homeroomSection?: string;
 };
@@ -139,5 +139,7 @@ export type Holiday = {
 };
 
 export type CalendarEvent = Holiday & { type: 'holiday' };
+
+    
 
     

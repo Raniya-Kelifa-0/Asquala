@@ -47,7 +47,7 @@ const getInitialFormData = (teacher: User): Partial<User> => {
     return {
         name: teacher.name || '',
         email: teacher.email || '',
-        phoneNumber: teacher.phoneNumber || '',
+        phone_number: teacher.phone_number || '',
         subjects,
         classestaught,
         homeroomGrade: teacher.homeroomGrade || undefined,
@@ -207,7 +207,7 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="phoneNumber" className="text-right">Phone</Label>
-              <Input id="phoneNumber" value={formData.phoneNumber || ''} onChange={(e) => handleChange('phoneNumber', e.target.value)} className="col-span-3" required />
+              <Input id="phoneNumber" value={formData.phone_number || ''} onChange={(e) => handleChange('phone_number', e.target.value)} className="col-span-3" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="email" className="text-right">Email</Label>
@@ -257,3 +257,5 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     </Dialog>
   );
 }
+
+    

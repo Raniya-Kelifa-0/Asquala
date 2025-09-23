@@ -177,7 +177,7 @@ export default function AdminTeachersPage() {
     const lowercasedFilter = searchTerm.toLowerCase();
     return teachers.filter(teacher =>
       teacher.name?.toLowerCase().includes(lowercasedFilter) ||
-      teacher.phoneNumber?.includes(searchTerm)
+      teacher.phone_number?.includes(searchTerm)
     );
   }, [searchTerm, teachers]);
 
@@ -318,7 +318,7 @@ export default function AdminTeachersPage() {
                   <TableCell>
                     <div className="text-sm">{teacher.email}</div>
                     <div className="text-xs text-muted-foreground">
-                       <ProtectedText text={teacher.phoneNumber} />
+                       <ProtectedText text={teacher.phone_number} />
                     </div>
                   </TableCell>
                   <TableCell>
@@ -396,3 +396,5 @@ export default function AdminTeachersPage() {
     </>
   );
 }
+
+    
