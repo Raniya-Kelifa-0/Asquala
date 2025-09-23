@@ -5,24 +5,29 @@ import { Readable } from 'stream';
 
 // Function to normalize Ethiopian phone numbers
 function normalizePhoneNumber(phone: string): string {
-    let normalizedPhone = phone.trim();
+    let normalizedPhone = phone.trim().replace(/\s+/g, ''); // Remove whitespace
 
-    // Remove leading '+' if present
+    // If it already starts with '+251', it's correct
+    if (normalizedPhone.startsWith('+251')) {
+        return normalizedPhone;
+    }
+
+    // Remove leading '+' if it exists for other cases
     if (normalizedPhone.startsWith('+')) {
         normalizedPhone = normalizedPhone.substring(1);
     }
 
-    // If it starts with '251', it's likely correct
+    // Handle numbers that start with '251' but are missing the '+'
     if (normalizedPhone.startsWith('251')) {
         return `+${normalizedPhone}`;
     }
 
-    // If it starts with '09' or '07', replace '0' with '+251'
+    // Handle numbers starting with '09' or '07'
     if (normalizedPhone.startsWith('09') || normalizedPhone.startsWith('07')) {
         return `+251${normalizedPhone.substring(1)}`;
     }
 
-    // Fallback for numbers that might be missing the leading '0' (e.g. 912345678)
+    // Handle numbers missing the leading '0' (e.g., 912345678)
     if (normalizedPhone.length === 9 && (normalizedPhone.startsWith('9') || normalizedPhone.startsWith('7'))) {
         return `+251${normalizedPhone}`;
     }
