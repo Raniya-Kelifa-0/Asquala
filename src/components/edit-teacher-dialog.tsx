@@ -119,6 +119,30 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     return [...new Set(sections)].sort();
   }, [homeroomGrade, allUsers]);
 
+  // When selected classes change, filter out subjects that are no longer relevant
+  useEffect(() => {
+    setSelectedSubjects(prev => prev.filter(s => subjectOptions.map(o => o.value).includes(s)));
+  }, [selectedClasses, subjectOptions]);
+  
+  // When homeroom teacher status changes, reset grade/section
+  useEffect(() => {
+    if (!isHomeroomTeacher) {
+      setHomeroomGrade(undefined);
+      setHomeroomSection(undefined);
+    }
+  }, [isHomeroomTeacher]);
+  
+  // When homeroom grade changes, reset section
+  useEffect(() => {
+    // Do not reset if the teacher is already assigned to a valid section in that grade
+    if (homeroomGrade === teacher.homeroomGrade && homeroomSectionOptions.includes(teacher.homeroomSection || '')) {
+      setHomeroomSection(teacher.homeroomSection);
+    } else {
+      setHomeroomSection(undefined);
+    }
+  }, [homeroomGrade, homeroomSectionOptions, teacher.homeroomGrade, teacher.homeroomSection]);
+
+
   const handleUpdateTeacher = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
@@ -224,5 +248,3 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
     </Dialog>
   );
 }
-
-    
