@@ -1,15 +1,12 @@
 
-import mysql from 'mysql2/promise';
+import { Pool } from 'pg';
 
-// Create a connection pool
-const pool = mysql.createPool({
+const pool = new Pool({
+  user: 'postgres',
   host: 'localhost',
-  user: 'your_username',
-  password: 'your_password',
-  database: 'school_management',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+  database: 'asquala',
+  password: 'My123!',
+  port: 5432,
 });
 
 export default pool;

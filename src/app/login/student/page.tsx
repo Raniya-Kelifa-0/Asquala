@@ -1,18 +1,54 @@
-import Link from "next/link"
+'use client';
 
-import { Button } from "@/components/ui/button"
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Logo from "@/components/logo"
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import Logo from '@/components/logo';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function StudentLoginPage() {
+  const [username, setUsername] = useState('alice@example.com');
+  const [password, setPassword] = useState('password');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to login');
+      }
+
+      const { token } = await response.json();
+      localStorage.setItem('authToken', token);
+      router.push('/dashboard');
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="mx-auto w-full max-w-sm shadow-lg">
@@ -26,34 +62,43 @@ export default function StudentLoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
+          <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Email</Label>
               <Input
-                id="email"
-                type="email"
+                id="username"
+                type="text"
                 placeholder="m@example.com"
                 required
-                defaultValue="learner@example.com"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
-            <div className="grid gap-2">
-              <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="#"
-                  className="ml-auto inline-block text-sm underline"
-                >
-                  Forgot your password?
-                </Link>
-              </div>
-              <Input id="password" type="password" required defaultValue="password" />
+            <div className="grid gap-2 relative">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-0 top-7"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </Button>
             </div>
-            <Button type="submit" className="w-full" asChild>
-              <Link href="/dashboard">Sign In</Link>
+            {error && <p className="text-destructive text-sm text-center">{error}</p>}
+            <Button type="submit" className="w-full">
+              Sign In
             </Button>
-          </div>
-           <div className="mt-4 text-center text-sm">
+          </form>
+          <div className="mt-4 text-center text-sm">
             <Link href="/" className="underline">
               Go back to role selection
             </Link>
@@ -61,5 +106,5 @@ export default function StudentLoginPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

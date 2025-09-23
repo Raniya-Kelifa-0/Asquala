@@ -13,6 +13,7 @@ import {
 import { user, announcements } from "@/lib/data"
 import Link from "next/link"
 import { Shield, LayoutDashboard, Bell, User } from "lucide-react"
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export function UserNav() {
   const initials = user.name.split(' ').map(n => n[0]).join('');
@@ -71,7 +72,7 @@ export function UserNav() {
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem asChild>
-                <Link href="/teacher">
+                <Link href="/teacher-dashboard">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Teacher Portal
                 </Link>
@@ -89,6 +90,8 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ThemeSwitcher />
     </div>
   )
 }

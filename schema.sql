@@ -56,7 +56,7 @@ CREATE TABLE quizzes (
   id VARCHAR(255) PRIMARY KEY,
   title VARCHAR(255),
   courseTitle VARCHAR(255),
-  dueDate DATETIME,
+  dueDate TIMESTAMP,
   questions INT,
   quarter VARCHAR(255),
   type VARCHAR(255)
@@ -68,8 +68,8 @@ CREATE TABLE exams (
   grade VARCHAR(255),
   section VARCHAR(255),
   subject VARCHAR(255),
-  startDate DATETIME,
-  endDate DATETIME,
+  startDate TIMESTAMP,
+  endDate TIMESTAMP,
   status VARCHAR(255)
 );
 
@@ -77,7 +77,7 @@ CREATE TABLE announcements (
   id VARCHAR(255) PRIMARY KEY,
   title VARCHAR(255),
   content TEXT,
-  date DATETIME
+  date TIMESTAMP
 );
 
 CREATE TABLE messages (
@@ -85,7 +85,7 @@ CREATE TABLE messages (
   senderId VARCHAR(255),
   recipientId VARCHAR(255),
   text TEXT,
-  timestamp DATETIME,
+  timestamp TIMESTAMP,
   FOREIGN KEY (senderId) REFERENCES users(id),
   FOREIGN KEY (recipientId) REFERENCES users(id)
 );

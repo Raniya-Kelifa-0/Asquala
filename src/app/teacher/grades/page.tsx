@@ -32,7 +32,7 @@ import type { GradebookEntry } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 
 const teacherCourses = courses.slice(0, 4); 
-const studentUsers = users.filter(u => u.role === 'Student');
+const studentUsers = users.filter(u => u.role === 'student');
 
 export default function GradebookPage() {
   const [selectedCourse, setSelectedCourse] = useState(teacherCourses[0].id);

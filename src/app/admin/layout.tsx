@@ -14,6 +14,7 @@ import {
   Banknote,
   Search,
   Calendar,
+  LogOut
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -30,7 +31,7 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 
@@ -40,10 +41,16 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    router.push('/login');
+  };
 
   const menuItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
-    { href: "/admin/users", label: "Students", icon: GraduationCap, tooltip: "Students" },
+    { href: "/admin/students", label: "Students", icon: GraduationCap, tooltip: "Students" },
     { href: "/admin/teachers", label: "Teachers", icon: Users, tooltip: "Teachers" },
     { href: "/admin/courses", label: "Classes & Subjects", icon: BookOpen, tooltip: "Classes & Subjects" },
     { href: "/admin/exams", label: "Exams & Assessments", icon: ClipboardCheck, tooltip: "Exams & Assessments" },
@@ -91,6 +98,12 @@ export default function AdminLayout({
                             <Settings />
                             <span>Settings</span>
                         </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                    <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                        <LogOut />
+                        <span>Logout</span>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>

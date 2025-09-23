@@ -21,7 +21,7 @@ export default function TeacherMessagingPage() {
   const currentTeacherId = 'user-2'; 
   const teacher = users.find(u => u.id === currentTeacherId);
 
-  const studentList = users.filter(u => u.role === 'Student' && teacher?.classesTaught?.some(c => `${u.grade}${u.section}`.includes(c.replace(/\s/g, ''))));
+  const studentList = users.filter(u => u.role === 'student' && teacher?.classesTaught?.some(c => `${u.grade}${u.section}`.includes(c.replace(/\s/g, ''))));
 
   const handleSelectConversation = (user: User) => {
     setSelectedConversation(user);

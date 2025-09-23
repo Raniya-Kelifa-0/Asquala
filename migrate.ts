@@ -1,67 +1,136 @@
 
-import pool from './db';
-import { users, courses, userProgress, grades, quizzes, exams, announcements, messages } from './data';
+import pool from './src/lib/db';
+import { users, courses, userProgress, grades, quizzes, exams, announcements, messages } from './src/lib/data';
 
 async function migrate() {
+  const client = await pool.connect();
   try {
-    const connection = await pool.getConnection();
+    await client.query('BEGIN');
 
-    // Insert users
+    console.log('Inserting users...');
     for (const user of users) {
-      await connection.query('INSERT INTO users SET ?', user);
+      await client.query(
+        `INSERT INTO users (id, name, email, avatarUrl, role, studentId, grade, section, attendancePercentage, averageScore, feeStatus, homeroomTeacher, teacherId, subjects, classesTaught)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          user.id,
+          user.name,
+          user.email,
+          user.avatarUrl,
+          user.role,
+          user.studentId,
+          user.grade,
+          user.section,
+          user.attendancePercentage,
+          user.averageScore,
+          user.feeStatus,
+          user.homeroomTeacher,
+          user.teacherId,
+          user.subjects,
+          user.classesTaught
+        ]
+      );
     }
 
-    // Insert courses and lessons
+    console.log('Inserting courses and lessons...');
     for (const course of courses) {
       const { lessons, ...courseData } = course;
-      await connection.query('INSERT INTO courses SET ?', courseData);
+      await client.query(
+        `INSERT INTO courses (id, title, description, category, image)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (id) DO NOTHING`,
+        [courseData.id, courseData.title, courseData.description, courseData.category, courseData.image]
+      );
       for (const lesson of lessons) {
-        await connection.query('INSERT INTO lessons SET ?', { ...lesson, courseId: course.id });
+        await client.query(
+          `INSERT INTO lessons (id, title, content, courseId)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (id) DO NOTHING`,
+          [lesson.id, lesson.title, lesson.content, course.id]
+        );
       }
     }
 
-    // Insert user progress
+    console.log('Inserting user progress...');
     const { enrolledCourseIds, completedLessonIds } = userProgress;
     for (const courseId of enrolledCourseIds) {
-      await connection.query('INSERT INTO user_progress SET ?', {
-        userId: 'user-1',
-        courseId,
-        completedLessonIds: JSON.stringify(completedLessonIds[courseId] || [])
-      });
+      await client.query(
+        `INSERT INTO user_progress (userId, courseId, completedLessonIds)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (userId, courseId) DO NOTHING`,
+        [
+          'user-1',
+          courseId,
+          completedLessonIds[courseId] || []
+        ]
+      );
     }
 
-    // Insert grades
+    console.log('Inserting grades...');
     for (const grade of grades) {
-      await connection.query('INSERT INTO grades SET ?', { userId: 'user-1', ...grade });
+        await client.query(
+            `INSERT INTO grades (userId, courseId, grade, quarter)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (userId, courseId, quarter) DO NOTHING`,
+            ['user-1', grade.courseId, grade.grade, grade.quarter]
+        );
     }
 
-    // Insert quizzes
+    console.log('Inserting quizzes...');
     for (const quiz of quizzes) {
-      await connection.query('INSERT INTO quizzes SET ?', quiz);
+      await client.query(
+        `INSERT INTO quizzes (id, title, courseTitle, dueDate, questions, quarter, type)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (id) DO NOTHING`,
+        [quiz.id, quiz.title, quiz.courseTitle, quiz.dueDate, quiz.questions, quiz.quarter, quiz.type]
+      );
     }
 
-    // Insert exams
+    console.log('Inserting exams...');
     for (const exam of exams) {
-      await connection.query('INSERT INTO exams SET ?', exam);
+      await client.query(
+        `INSERT INTO exams (id, name, grade, section, subject, startDate, endDate, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (id) DO NOTHING`,
+        [exam.id, exam.name, exam.grade, exam.section, exam.subject, exam.startDate, exam.endDate, exam.status]
+      );
     }
 
-    // Insert announcements
+    console.log('Inserting announcements...');
     for (const announcement of announcements) {
-      await connection.query('INSERT INTO announcements SET ?', announcement);
+      await client.query(
+        `INSERT INTO announcements (id, title, content, date)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (id) DO NOTHING`,
+        [announcement.id, announcement.title, announcement.content, announcement.date]
+      );
     }
 
-    // Insert messages
+    console.log('Inserting messages...');
     for (const message of messages) {
-      await connection.query('INSERT INTO messages SET ?', message);
+      await client.query(
+        `INSERT INTO messages (id, senderId, recipientId, text, "timestamp")
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (id) DO NOTHING`,
+        [message.id, message.senderId, message.recipientId, message.text, message.timestamp]
+      );
     }
 
-    connection.release();
+    await client.query('COMMIT');
     console.log('Migration completed successfully!');
-    process.exit(0);
+
   } catch (error) {
+    await client.query('ROLLBACK');
     console.error('Migration failed:', error);
     process.exit(1);
+  } finally {
+    client.release();
+    pool.end();
   }
 }
 
-migrate();
+migrate().catch(error => {
+    console.error('Unhandled error during migration:', error);
+    process.exit(1);
+});

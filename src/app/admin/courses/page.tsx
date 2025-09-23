@@ -1,6 +1,6 @@
+'use client';
 
-"use client";
-import { useState } from "react";
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -8,274 +8,265 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { MoreVertical, PlusCircle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { schoolStructure as initialSchoolStructure } from "@/lib/data";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { SchoolGrade, Subject } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+
+
+// Define the type for a course based on the API
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  grade: number | string;
+  teacher?: string;
+  stream: 'Natural' | 'Social' | 'Common';
+}
+
+const CourseTableSkeleton = () => (
+    <div className="space-y-4 mt-6">
+        <div className="border rounded-lg p-6">
+            <div className="flex items-center justify-between mb-6">
+                <Skeleton className="h-8 w-1/3" />
+                <Skeleton className="h-10 w-32" />
+            </div>
+            <div className="space-y-2 mb-6">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+            </div>
+            <div className="border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead><Skeleton className="h-5 w-20" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-32" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-16" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-16" /></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(3)].map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    </div>
+);
+
+
+const CourseTable = ({ courses }: { courses: Course[] }) => (
+  <>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Title</TableHead>
+          <TableHead>Description</TableHead>
+          <TableHead>Category</TableHead>
+          <TableHead>Teacher</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {courses.map((course) => (
+          <TableRow key={course.id}>
+            <TableCell className="font-medium">{course.title}</TableCell>
+            <TableCell>{course.description}</TableCell>
+            <TableCell>
+              <Badge variant="outline">{course.category}</Badge>
+            </TableCell>
+            <TableCell>{course.teacher || 'Not Assigned'}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+    {courses.length === 0 && (
+      <div className="text-center py-16 text-muted-foreground">
+        <p>No courses found for this stream.</p>
+      </div>
+    )}
+  </>
+);
 
 export default function AdminCoursesPage() {
-  const [grades, setGrades] = useState<SchoolGrade[]>(initialSchoolStructure);
-  const [activeTab, setActiveTab] = useState(grades[0]?.id || "");
-  const [subjectName, setSubjectName] = useState("");
-  const [subjectCode, setSubjectCode] = useState("");
-  const [selectedGradeForNewSubject, setSelectedGradeForNewSubject] = useState("");
+  const [groupedCourses, setGroupedCourses] = useState<Record<string, Course[]>>({});
+  const [activeTab, setActiveTab] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleAddGrade = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const gradeName = (form.elements.namedItem("grade-name") as HTMLInputElement).value;
-    const newGrade: SchoolGrade = {
-      id: `grade-${gradeName.toLowerCase().replace(/\s/g, '-')}`,
-      name: gradeName,
-      sections: [],
-    };
-    setGrades([...grades, newGrade]);
-    setActiveTab(newGrade.id);
-    form.reset();
-  };
+  useEffect(() => {
+    const fetchAndGroupCourses = async () => {
+      try {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          throw new Error('Authentication token not found. Please login again.');
+        }
 
-  const handleAddSubject = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setGrades(grades.map(grade => {
-      if (grade.id === selectedGradeForNewSubject && grade.sections.length > 0) {
-        // For simplicity, add the new subject to the first section of the selected grade
-        const newSubject: Subject = {
-          id: subjectCode,
-          name: subjectName,
-          teacher: "Not Assigned",
-        };
-        const updatedSections = [...grade.sections];
-        updatedSections[0] = {
-          ...updatedSections[0],
-          subjects: [...updatedSections[0].subjects, newSubject],
-        };
-        return { ...grade, sections: updatedSections };
+        const response = await fetch('/api/courses', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          let errorData;
+          try {
+            errorData = await response.json();
+          } catch (e) {
+            errorData = { error: await response.text() };
+          }
+          throw new Error(errorData.error || `Failed to fetch courses. Status: ${response.status}`);
+        }
+        const data = await response.json();
+        
+        const coursesData = Array.isArray(data) ? data : data.courses;
+
+        if (!Array.isArray(coursesData)) {
+            throw new Error("Unexpected data format from API. Expected an array of courses.");
+        }
+
+        // Group courses by grade
+        const grouped = coursesData.reduce((acc: Record<string, Course[]>, course: Course) => {
+            const gradeKey = `Grade ${course.grade}`;
+            if (!acc[gradeKey]) {
+                acc[gradeKey] = [];
+            }
+            acc[gradeKey].push(course);
+            return acc;
+        }, {});
+
+        // Sort grades numerically for consistent tab order
+        const sortedGradeKeys = Object.keys(grouped).sort((a, b) => {
+            const gradeA = parseInt(a.replace('Grade ', ''));
+            const gradeB = parseInt(b.replace('Grade ', ''));
+            return gradeA - gradeB;
+        });
+
+        const sortedGroupedCourses: Record<string, Course[]> = {};
+        for (const key of sortedGradeKeys) {
+            sortedGroupedCourses[key] = grouped[key];
+        }
+
+        setGroupedCourses(sortedGroupedCourses);
+
+        if (sortedGradeKeys.length > 0) {
+            setActiveTab(sortedGradeKeys[0]);
+        }
+
+      } catch (err: any) {
+        console.error("An error occurred while fetching courses:", err);
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
       }
-      return grade;
-    }));
-    setSubjectName("");
-    setSubjectCode("");
-  };
+    };
 
-  const handleSubjectNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const name = e.target.value;
-    setSubjectName(name);
-    const code = name.slice(0, 4).toUpperCase();
-    setSubjectCode(code);
-  };
+    fetchAndGroupCourses();
+  }, []);
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold font-headline">
-            Classes & Subjects
+            Courses
           </h1>
           <p className="text-muted-foreground">
-            Manage grades, sections, subjects, and teacher assignments.
+            View and manage all courses in the system, organized by grade.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Grade
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add a New Grade</DialogTitle>
-                <DialogDescription>
-                  Create a new grade level for the school.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleAddGrade}>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="grade-name" className="text-right">
-                      Grade Name
-                    </Label>
-                    <Input
-                      id="grade-name"
-                      name="grade-name"
-                      placeholder="e.g., Grade 12"
-                      className="col-span-3"
-                      required
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button type="submit">Create Grade</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Subject
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add a New Subject</DialogTitle>
-                <DialogDescription>
-                  Add a new subject and assign it to a grade.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleAddSubject}>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="grade" className="text-right">
-                      Grade
-                    </Label>
-                    <Select onValueChange={setSelectedGradeForNewSubject} required>
-                       <SelectTrigger className="col-span-3">
-                         <SelectValue placeholder="Select a grade" />
-                       </SelectTrigger>
-                       <SelectContent>
-                         {grades.map((grade) => (
-                          <SelectItem key={grade.id} value={grade.id}>
-                            {grade.name}
-                          </SelectItem>
-                         ))}
-                       </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="subject-name" className="text-right">
-                      Subject Name
-                    </Label>
-                    <Input
-                      id="subject-name"
-                      name="subject-name"
-                      placeholder="e.g., History"
-                      className="col-span-3"
-                      value={subjectName}
-                      onChange={handleSubjectNameChange}
-                      required
-                    />
-                  </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="subject-code" className="text-right">
-                      Code
-                    </Label>
-                    <Input
-                      id="subject-code"
-                      name="subject-code"
-                      placeholder="e.g., HIST"
-                      className="col-span-3"
-                      value={subjectCode}
-                      onChange={(e) => setSubjectCode(e.target.value)}
-                      required
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button type="submit">Add Subject</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-        </div>
+        <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add New Course
+        </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
-          {grades.map((grade) => (
-            <TabsTrigger key={grade.id} value={grade.id}>
-              {grade.name}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      {isLoading && <CourseTableSkeleton />}
+      {error && (
+        <div className="text-center py-16 text-destructive bg-card rounded-lg">
+          <p className="text-lg">Error: {error}</p>
+          <p className="text-sm text-muted-foreground mt-2">Please check the browser console for more details.</p>
+        </div>
+      )}
+      {!isLoading && !error && (
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            {Object.keys(groupedCourses).map((grade) => (
+              <TabsTrigger key={grade} value={grade}>
+                {grade}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-        {grades.map((grade) => (
-          <TabsContent key={grade.id} value={grade.id}>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
-              {grade.sections.map((section) => (
-                <Card key={section.id}>
-                  <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                      <CardTitle>Section {section.name}</CardTitle>
-                      <CardDescription>
-                        Homeroom Teacher: {section.homeroomTeacher}
-                      </CardDescription>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>Edit Section</DropdownMenuItem>
-                        <DropdownMenuItem>Assign Teacher</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">
-                          Delete Section
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+          {Object.entries(groupedCourses).map(([grade, coursesInGrade]) => {
+            const gradeNumber = parseInt(grade.replace('Grade ', ''));
+
+            if (gradeNumber === 11 || gradeNumber === 12) {
+              const naturalCourses = coursesInGrade.filter(c => c.stream === 'Natural');
+              const socialCourses = coursesInGrade.filter(c => c.stream === 'Social');
+              const commonCourses = coursesInGrade.filter(c => c.stream === 'Common');
+
+              return (
+                <TabsContent key={grade} value={grade}>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Natural Science Courses for {grade}</CardTitle>
+                      <CardDescription>A list of all available Natural Science courses for {grade}.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <CourseTable courses={[...naturalCourses, ...commonCourses]} />
+                    </CardContent>
+                  </Card>
+                  <Card className="mt-6">
+                    <CardHeader>
+                      <CardTitle>Social Science Courses for {grade}</CardTitle>
+                      <CardDescription>A list of all available Social Science courses for {grade}.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <CourseTable courses={[...socialCourses, ...commonCourses]} />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              );
+            }
+
+            return (
+              <TabsContent key={grade} value={grade}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Courses for {grade}</CardTitle>
+                    <CardDescription>A list of all available courses for {grade}.</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <h4 className="font-semibold mb-2 text-sm">Subjects</h4>
-                    <div className="space-y-2">
-                      {section.subjects.map((subject) => (
-                        <div
-                          key={subject.id}
-                          className="flex justify-between items-center p-2 rounded-md bg-muted/50"
-                        >
-                          <div>
-                            <p className="font-medium">{subject.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              Teacher: {subject.teacher}
-                            </p>
-                          </div>
-                          <Badge variant="secondary">{subject.id}</Badge>
-                        </div>
-                      ))}
-                    </div>
+                    <CourseTable courses={coursesInGrade} />
                   </CardContent>
                 </Card>
-              ))}
-            </div>
-             {grade.sections.length === 0 && (
-                <div className="text-center py-16 text-muted-foreground bg-card rounded-lg mt-4">
-                  <p>No sections found for this grade.</p>
-                  <Button variant="link">Add a Section</Button>
-                </div>
-              )}
-          </TabsContent>
-        ))}
-      </Tabs>
+              </TabsContent>
+            );
+          })}
+        </Tabs>
+      )}
+      {Object.keys(groupedCourses).length === 0 && !isLoading && !error && (
+        <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
+            <p>No courses found.</p>
+        </div>
+      )}
     </div>
   );
 }

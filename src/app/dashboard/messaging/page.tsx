@@ -28,7 +28,7 @@ export default function StudentMessagingPage() {
     }
   });
 
-  const teacherList = users.filter(user => user.role === 'Teacher' && conversationPartnerIds.has(user.id));
+  const teacherList = users.filter(user => user.role === 'teacher' && conversationPartnerIds.has(user.id));
   
   const handleSelectConversation = (user: User) => {
     setSelectedConversation(user);

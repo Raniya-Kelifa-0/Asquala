@@ -24,12 +24,14 @@ export type User = {
   name: string;
   email: string;
   avatarUrl: string;
-  role: 'Student' | 'Teacher' | 'Admin';
+  role: 'student' | 'teacher' | 'admin';
   // Student-specific fields
   studentId?: string;
   grade?: string;
   section?: string;
+  attendancePercentage?: number;
   averageScore?: number;
+  feeStatus?: string;
   parentContact?: string;
   homeroomTeacher?: string;
   // Teacher-specific fields

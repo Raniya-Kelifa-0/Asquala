@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 
 import { useState, useMemo, useCallback } from 'react';
 import { format, startOfMonth, endOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
@@ -18,6 +17,7 @@ import { holidays as initialHolidays } from '@/lib/calendar-data';
 // --- MOCK ETHIOPIAN CALENDAR UTILITIES ---
 const ET_MONTHS = ["መስከረም", "ጥቅምት", "ኅዳር", "ታህሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"];
 const ET_WEEKDAYS = ["ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "አርብ", "ቅዳሜ", "እሁድ"];
+const GREG_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const toEthiopian = (gregorianDate: Date) => {
     // Simplified conversion placeholder
@@ -68,12 +68,17 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
         const firstDayIndex = view === 'ethiopian' ? ET_WEEKDAYS.indexOf(startWeekday) : (startDate.getDay() === 0 ? 6 : startDate.getDay() - 1);
         const calendarDays = [];
 
+        // Add empty cells for days before the first day of the month
         for (let i = 0; i < firstDayIndex; i++) {
-            calendarDays.push(<div key={`empty-${i}`} className="h-10 w-10"></div>);
+            calendarDays.push(<div key={`empty-${i}`} className="h-10 w-10 flex items-center justify-center"></div>);
         }
 
+        // Add cells for each day of the month
         for (let i = 1; i <= daysInMonth; i++) {
-            const dayDate = addDays(startDate, i - 1);
+            const dayDate = view === 'ethiopian' 
+                ? toGregorian(toEthiopian(currentDate).year, toEthiopian(currentDate).month, i)
+                : addDays(startDate, i - 1);
+                
             const dayEvents = events.filter(e => isSameDay(e.date, dayDate));
             const isTodayHighlight = isSameDay(dayDate, today);
             const isEventDay = dayEvents.length > 0;
@@ -82,23 +87,34 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
                 <div
                     key={i}
                     onClick={() => onDayClick?.(dayDate)}
-                    className={`relative p-2 text-center rounded-full aspect-square w-10 flex items-center justify-center cursor-pointer transition-colors ${onDayClick ? 'hover:bg-accent' : 'cursor-default'} ${isTodayHighlight ? 'bg-primary text-primary-foreground' : ''} ${isEventDay && !isTodayHighlight ? 'bg-blue-100 dark:bg-blue-800' : ''}`}
+                    className={`relative h-10 w-10 flex items-center justify-center rounded-full cursor-pointer transition-colors ${
+                        onDayClick ? 'hover:bg-accent' : 'cursor-default'
+                    } ${
+                        isTodayHighlight 
+                            ? 'bg-primary text-primary-foreground font-bold' 
+                            : isEventDay 
+                                ? 'bg-blue-100 dark:bg-blue-800' 
+                                : ''
+                    }`}
                 >
-                    <span className="text-sm font-medium">{i}</span>
+                    <span className="text-sm">{i}</span>
                     {isEventDay && (
                         <div className="absolute bottom-1 right-1 h-1.5 w-1.5 bg-red-500 rounded-full"></div>
                     )}
                 </div>
             );
         }
+        
         return calendarDays;
     }, [view, currentDate, events, onDayClick]);
 
     return (
         <div className="flex flex-col items-center w-full">
             <div className="grid grid-cols-7 gap-1 text-sm text-center text-muted-foreground w-full mb-2">
-                {(view === 'ethiopian' ? ET_WEEKDAYS : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map(day => (
-                    <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold">{day}</div>
+                {(view === 'ethiopian' ? ET_WEEKDAYS : GREG_WEEKDAYS).map(day => (
+                    <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold">
+                        {view === 'ethiopian' ? day : day.substring(0, 1)}
+                    </div>
                 ))}
             </div>
             <div className="grid grid-cols-7 gap-1 text-center w-full">
@@ -257,12 +273,13 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center space-x-2">
-                    <Label htmlFor="calendar-mode">{view === 'gregorian' ? 'Gregorian' : 'Ethiopian'}</Label>
+                    <Label htmlFor="calendar-mode" className="text-sm">Ethiopian</Label>
                     <Switch
                       id="calendar-mode"
                       checked={view === 'gregorian'}
                       onCheckedChange={(checked) => setView(checked ? 'gregorian' : 'ethiopian')}
                     />
+                    <Label htmlFor="calendar-mode" className="text-sm">Gregorian</Label>
                   </div>
                   {isAdmin && (
                     <Button variant="outline" size="sm" onClick={() => setUploadDialogOpen(true)}>
@@ -370,5 +387,3 @@ export function CalendarView({ initialEvents, isAdmin }: CalendarViewProps) {
       </div>
     );
 }
-
-    

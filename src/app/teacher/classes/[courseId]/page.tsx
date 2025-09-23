@@ -39,7 +39,7 @@ export default function TeacherClassDetailsPage({
 
   // Mock: filter students who are in this teacher's class.
   // This logic would be more robust in a real application.
-  const enrolledStudents = users.filter(u => u.role === 'Student').slice(0, 5);
+  const enrolledStudents = users.filter(u => u.role === 'student').slice(0, 5);
 
   return (
     <div className="space-y-6">
