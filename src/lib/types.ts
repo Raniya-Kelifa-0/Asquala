@@ -34,12 +34,13 @@ export type User = {
   averageScore?: number;
   feeStatus?: string;
   parentContact?: string;
-  homeroomTeacher?: string;
+  homeroomTeacher?: string | boolean;
   guardian_phone_number?: string;
   // Teacher-specific fields
   teacherId?: string;
   subjects?: string[];
   classesTaught?: string[];
+  phoneNumber?: string;
 };
 
 export type UserProgress = {

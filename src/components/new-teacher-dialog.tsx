@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import type { User } from "@/lib/types";
+import { Loader2 } from "lucide-react";
+import { Checkbox } from "./ui/checkbox";
 
 interface NewTeacherDialogProps {
   open: boolean;
@@ -33,25 +35,25 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
 
     const form = event.currentTarget;
     const name = (form.elements.namedItem("name") as HTMLInputElement).value;
-    const grade = (form.elements.namedItem("grade") as HTMLInputElement).value;
-    const section = (form.elements.namedItem("section") as HTMLInputElement).value;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const phoneNumber = (form.elements.namedItem("phoneNumber") as HTMLInputElement).value;
     const homeroomTeacher = (form.elements.namedItem("homeroomTeacher") as HTMLInputElement).checked;
-    const subjects = (form.elements.namedItem("subjects") as HTMLInputElement).value.split(",").map(s => s.trim());
-    const classesTaught = (form.elements.namedItem("classesTaught") as HTMLInputElement).value.split(",").map(s => s.trim());
+    const subjects = (form.elements.namedItem("subjects") as HTMLInputElement).value.split(",").map(s => s.trim()).filter(Boolean);
+    const classesTaught = (form.elements.namedItem("classesTaught") as HTMLInputElement).value.split(",").map(s => s.trim()).filter(Boolean);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('authToken');
       if (!token) {
-        throw new Error('No token found');
+        throw new Error('Authentication token not found. Please log in again.');
       }
 
-      const response = await fetch('/api/registerTeacher', {
+      const response = await fetch('/api/register-teacher', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ name, grade, section, homeroomTeacher, subjects, classesTaught }),
+        body: JSON.stringify({ name, email, phoneNumber, homeroomTeacher, subjects, classesTaught }),
       });
 
       const data = await response.json();
@@ -61,8 +63,9 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
       }
 
       toast({
-        title: "Teacher Registered!",
-        description: `Username: ${data.username}, Password: ${data.password}`,
+        title: "Teacher Registered Successfully!",
+        description: `Username: ${data.username} | Password: ${data.password}. Please save these credentials securely.`,
+        duration: 9000,
       });
 
       onTeacherAdded(data.teacher);
@@ -70,11 +73,6 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
       onOpenChange(false);
     } catch (err: any) {
       setError(err.message);
-      toast({
-        title: "Error",
-        description: err.message,
-        variant: "destructive",
-      });
     } finally {
       setIsLoading(false);
     }
@@ -86,7 +84,7 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
         <DialogHeader>
           <DialogTitle>Add a New Teacher</DialogTitle>
           <DialogDescription>
-            Fill in the details below to add a new teacher to the system.
+            Fill in the details to add a new teacher. Their credentials will be generated automatically.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAddTeacher}>
@@ -95,74 +93,44 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
               <Label htmlFor="name" className="text-right">
                 Full Name
               </Label>
-              <Input
-                id="name"
-                name="name"
-                placeholder="e.g., Jane Doe"
-                className="col-span-3"
-                required
-              />
-            </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="grade" className="text-right">
-                Grade
-              </Label>
-              <Input
-                id="grade"
-                name="grade"
-                placeholder="e.g., 10"
-                className="col-span-3"
-              />
-            </div>
-             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="section" className="text-right">
-                Section
-              </Label>
-              <Input
-                id="section"
-                name="section"
-                placeholder="e.g., A"
-                className="col-span-3"
-              />
+              <Input id="name" name="name" className="col-span-3" required />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="homeroomTeacher" className="text-right">
-                Homeroom Teacher
+              <Label htmlFor="email" className="text-right">
+                Email
               </Label>
-              <Input
-                id="homeroomTeacher"
-                name="homeroomTeacher"
-                type="checkbox"
-                className="col-span-3"
-              />
+              <Input id="email" name="email" type="email" className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="phoneNumber" className="text-right">
+                Phone Number
+              </Label>
+              <Input id="phoneNumber" name="phoneNumber" className="col-span-3" />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subjects" className="text-right">
                 Subjects
               </Label>
-              <Input
-                id="subjects"
-                name="subjects"
-                placeholder="e.g., Math, Science"
-                className="col-span-3"
-              />
+              <Input id="subjects" name="subjects" placeholder="e.g., Math, Science" className="col-span-3" />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="classesTaught" className="text-right">
                 Classes Taught
               </Label>
-              <Input
-                id="classesTaught"
-                name="classesTaught"
-                placeholder="e.g., 10A, 11B"
-                className="col-span-3"
-              />
+              <Input id="classesTaught" name="classesTaught" placeholder="e.g., Grade 9A, Grade 10B" className="col-span-3" />
             </div>
-            {error && <p className="col-span-4 text-xs text-red-500 text-center">{error}</p>}
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="homeroomTeacher" className="text-right">
+                Homeroom Teacher?
+              </Label>
+              <Checkbox id="homeroomTeacher" name="homeroomTeacher" />
+            </div>
+            {error && <p className="col-span-4 text-xs text-destructive text-center">{error}</p>}
           </div>
           <DialogFooter>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Adding Teacher...' : 'Add Teacher'}
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? 'Adding...' : 'Add Teacher'}
             </Button>
           </DialogFooter>
         </form>

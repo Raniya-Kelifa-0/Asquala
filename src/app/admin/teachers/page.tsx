@@ -18,32 +18,40 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from '@/components/ui/button';
+import { PlusCircle, FileUp, Download, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { NewTeacherDialog } from '@/components/new-teacher-dialog';
+import type { User } from '@/lib/types';
 
-// Define a unified User type
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'student' | 'teacher';
-  grade?: number; // Optional, as it may not apply to teachers
-}
 
 const UserTableSkeleton = () => (
     <div className="space-y-4">
-        <Skeleton className="h-8 w-1/4" />
+        <div className="flex justify-between items-center">
+            <Skeleton className="h-8 w-1/4" />
+            <Skeleton className="h-10 w-48" />
+        </div>
         <div className="border rounded-lg">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead><Skeleton className="h-5 w-20" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-32" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-48" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-full" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {[...Array(5)].map((_, i) => (
                         <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-48" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
@@ -56,56 +64,153 @@ export default function AdminTeachersPage() {
   const [teachers, setTeachers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isNewTeacherDialogOpen, setIsNewTeacherDialogOpen] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchTeachers = async () => {
-      try {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-          throw new Error('Authentication token not found. Please login again.');
-        }
+  const fetchTeachers = async (signal?: AbortSignal) => {
+    try {
+      if (!signal) setIsLoading(true);
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        throw new Error('Authentication token not found. Please login again.');
+      }
 
-        const response = await fetch('/api/users', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
+      const response = await fetch('/api/users', {
+        headers: { 'Authorization': `Bearer ${token}` },
+        signal,
+      });
 
-        if (!response.ok) {
-          let errorData;
-          try {
-            errorData = await response.json();
-          } catch (e) {
-            errorData = { error: await response.text() };
-          }
-          throw new Error(errorData.error || `Failed to fetch users. Status: ${response.status}`);
-        }
-        const data = await response.json();
-        
-        const usersData = Array.isArray(data) ? data : data.users;
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(errorData.error || `Failed to fetch users. Status: ${response.status}`);
+      }
+      const data = await response.json();
+      const usersData = Array.isArray(data) ? data : data.users;
 
-        if (!Array.isArray(usersData)) {
-            throw new Error("Unexpected data format from API. Expected an array of users.");
-        }
+      if (!Array.isArray(usersData)) {
+          throw new Error("Unexpected data format from API.");
+      }
 
-        const teacherUsers = usersData.filter(user => user.role === 'teacher');
-        setTeachers(teacherUsers);
-      } catch (err: any) {
+      const teacherUsers = usersData.filter(user => user.role === 'teacher');
+      setTeachers(teacherUsers);
+    } catch (err: any) {
+      if (err.name !== 'AbortError') {
         console.error("An error occurred while fetching teachers:", err);
         setError(err.message);
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-    fetchTeachers();
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTeachers(controller.signal);
+    return () => controller.abort();
   }, []);
+  
+  const handleTeacherAdded = () => fetchTeachers();
+
+  const handleDownloadTemplate = () => {
+    const csvHeader = "name,email,phoneNumber,subjects,classesTaught\n";
+    const csvExample = "Jane Doe,j.doe@example.com,0911223344,\"Physics,Chemistry\",\"Grade 9A,Grade 10B\"\n";
+    const csvContent = csvHeader + csvExample;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute("download", "teacher_import_template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleImportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fileInput = (event.target as HTMLFormElement).elements.namedItem('teacher-file') as HTMLInputElement;
+    if (!fileInput.files?.length) {
+        toast({ title: "No file selected", description: "Please select a CSV file to import.", variant: "destructive" });
+        return;
+    }
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = localStorage.getItem('authToken');
+    try {
+        const response = await fetch('/api/register-teacher-bulk', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData,
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Failed to import teachers');
+        
+        toast({
+            title: "Import Successful",
+            description: `${result.successful} teachers imported. ${result.failed} failed.`,
+        });
+        setIsImportDialogOpen(false);
+        fetchTeachers();
+    } catch (err: any) {
+        toast({
+            title: "Import Failed",
+            description: err.message,
+            variant: "destructive",
+        });
+    }
+  };
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Teachers</CardTitle>
-        <CardDescription>A list of all teachers.</CardDescription>
+      <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <CardTitle>Teachers</CardTitle>
+            <CardDescription>A list of all teachers in the system.</CardDescription>
+        </div>
+        <div className="flex items-center gap-2 mt-4 md:mt-0">
+            <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        <FileUp className="mr-2 h-4 w-4" />
+                        Import Teachers
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Import Teachers via CSV</DialogTitle>
+                        <DialogDescription>
+                            Upload a CSV file to add multiple teachers at once.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={handleImportSubmit}>
+                        <div className="grid gap-4 py-4">
+                            <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
+                                <p className="text-sm text-muted-foreground">
+                                    Ensure your file has columns for: <strong>name</strong>, <strong>email</strong>, <strong>phoneNumber</strong>, <strong>subjects</strong> (comma-separated), and <strong>classesTaught</strong> (comma-separated).
+                                </p>
+                                <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
+                                    <Download className="mr-2 h-4 w-4"/>
+                                    Download Template
+                                </Button>
+                            </div>
+                            <div className="grid w-full max-w-sm items-center gap-1.5 pt-4">
+                                <Label htmlFor="teacher-file">Teacher CSV File</Label>
+                                <Input id="teacher-file" name="teacher-file" type="file" accept=".csv" required />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit">Upload and Add Teachers</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+            <Button onClick={() => setIsNewTeacherDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add New Teacher
+            </Button>
+        </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -121,6 +226,9 @@ export default function AdminTeachersPage() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
+                <TableHead>Subjects</TableHead>
+                <TableHead>Classes Taught</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -128,6 +236,31 @@ export default function AdminTeachersPage() {
                 <TableRow key={teacher.id}>
                   <TableCell className="font-medium">{teacher.name}</TableCell>
                   <TableCell>{teacher.email}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                        {teacher.subjects?.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                        {teacher.classesTaught?.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -135,10 +268,16 @@ export default function AdminTeachersPage() {
         )}
         {teachers.length === 0 && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground">
-                <p>No teachers found.</p>
+                <p>No teachers found. Get started by adding a new teacher.</p>
             </div>
         )}
       </CardContent>
+
+      <NewTeacherDialog 
+        open={isNewTeacherDialogOpen}
+        onOpenChange={setIsNewTeacherDialogOpen}
+        onTeacherAdded={handleTeacherAdded}
+      />
     </Card>
   );
 }

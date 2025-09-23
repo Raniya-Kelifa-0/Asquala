@@ -1,4 +1,3 @@
-'use client';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
@@ -9,12 +8,19 @@ export async function POST(req: NextRequest) {
     if (!authorization) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    
+    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    if (!backendApiUrl) {
+      console.error('Backend API URL is not defined in environment variables.');
+      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
+    }
 
-    const response = await fetch('https://asquala-backend.onrender.com/registerTeacher', {
+    const response = await fetch(`${backendApiUrl}/registerTeacher`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': authorization,
+        'ngrok-skip-browser-warning': 'true',
       },
       body: JSON.stringify(body),
     });
