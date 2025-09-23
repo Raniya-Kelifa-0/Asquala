@@ -271,12 +271,12 @@ export default function AdminTeachersPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                        {teacher.subjects?.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
+                        {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
-                        {teacher.classestaught?.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                        {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
