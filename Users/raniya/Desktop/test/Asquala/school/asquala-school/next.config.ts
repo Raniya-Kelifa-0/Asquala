@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   },
   env: {
     SCHOOL_NAME: process.env.SCHOOL_NAME,
+    GRADE_6_EXAM: process.env.GRADE_6_EXAM,
+    GRADE_8_EXAM: process.env.GRADE_8_EXAM,
+    GRADE_12_EXAM: process.env.GRADE_12_EXAM,
   },
 };
 
