@@ -50,8 +50,13 @@ const Countdown = ({ date }: { date: Date }) => {
 
   useEffect(() => {
     const calculateDays = () => {
+      // Ensure date is a valid Date object before calculations
+      if (isNaN(date.getTime())) {
+        setDays(0);
+        return;
+      }
       const today = startOfDay(new Date());
-      const examDate = startOfDay(new Date(date));
+      const examDate = startOfDay(date);
 
       const daysRemaining = differenceInDays(examDate, today);
       setDays(daysRemaining >= 0 ? daysRemaining : 0);
@@ -107,19 +112,19 @@ const nationalExams = [
     id: 'nat-exam-6',
     name: 'Grade 6 National Exam',
     grade: 'Grade 6',
-    startDate: new Date(process.env.GRADE_6_EXAM || new Date()),
+    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_6_EXAM || new Date()),
   },
   {
     id: 'nat-exam-8',
     name: 'Grade 8 Regional Exam',
     grade: 'Grade 8',
-    startDate: new Date(process.env.GRADE_8_EXAM || new Date()),
+    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_8_EXAM || new Date()),
   },
   {
     id: 'nat-exam-12',
     name: 'ESSLE (Grade 12 National Exam)',
     grade: 'Grade 12',
-    startDate: new Date(process.env.GRADE_12_EXAM || new Date()),
+    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_12_EXAM || new Date()),
   },
 ];
 
@@ -349,7 +354,7 @@ export default function ExamsPage() {
                         <CardContent>
                             <div className="flex items-center text-sm text-muted-foreground">
                                 <Clock className="mr-2 h-4 w-4" />
-                                <span>Scheduled for: {format(exam.startDate, 'PPP')}</span>
+                                <span>Scheduled for: {isNaN(exam.startDate.getTime()) ? 'Date not set' : format(exam.startDate, 'PPP')}</span>
                             </div>
                         </CardContent>
                     </Card>
