@@ -21,7 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from '@/components/ui/button';
-import { PlusCircle, FileUp, Download, MoreHorizontal, Search } from 'lucide-react';
+import { PlusCircle, FileUp, Download, MoreHorizontal, Search, User as UserIcon, Phone, Mail, Home } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -41,6 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 const UserTableSkeleton = () => (
@@ -72,6 +73,22 @@ const UserTableSkeleton = () => (
             </Table>
         </div>
     </div>
+);
+
+const TeacherActions = ({ teacher, onEdit, onDelete }: { teacher: User, onEdit: (teacher: User) => void, onDelete: (teacher: User) => void }) => (
+    <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onEdit(teacher)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(teacher)}>Delete</DropdownMenuItem>
+        </DropdownMenuContent>
+    </DropdownMenu>
 );
 
 export default function AdminTeachersPage() {
@@ -312,63 +329,104 @@ export default function AdminTeachersPage() {
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Homeroom</TableHead>
-                <TableHead>Subjects</TableHead>
-                <TableHead>Classes Taught</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Homeroom</TableHead>
+                    <TableHead>Subjects</TableHead>
+                    <TableHead>Classes Taught</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredTeachers.map((teacher) => (
+                    <TableRow key={teacher.id}>
+                      <TableCell className="font-medium">{teacher.name}</TableCell>
+                      <TableCell>
+                        <div className="text-sm">{teacher.email}</div>
+                        <div className="text-xs text-muted-foreground">
+                           <ProtectedText text={teacher.phone_number} />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {teacher.homeroom_grade && teacher.homeroom_section ? (
+                            <span>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</span>
+                        ) : (
+                            <span className="text-muted-foreground">Not Assigned</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                            {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                            {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <TeacherActions teacher={teacher} onEdit={handleEditClick} onDelete={handleDeleteClick} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="md:hidden space-y-4">
               {filteredTeachers.map((teacher) => (
-                <TableRow key={teacher.id}>
-                  <TableCell className="font-medium">{teacher.name}</TableCell>
-                  <TableCell>
-                    <div className="text-sm">{teacher.email}</div>
-                    <div className="text-xs text-muted-foreground">
-                       <ProtectedText text={teacher.phone_number} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {teacher.homeroom_grade && teacher.homeroom_section ? (
-                        <span>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</span>
-                    ) : (
-                        <span className="text-muted-foreground">Not Assigned</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                        {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                        {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(teacher)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
+                <Card key={teacher.id}>
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                           <div className="flex items-center gap-4">
+                               <Avatar>
+                                   <AvatarImage src={teacher.avatarUrl ?? ''} data-ai-hint="teacher avatar" />
+                                   <AvatarFallback>{teacher.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                               </Avatar>
+                               <div>
+                                   <CardTitle>{teacher.name}</CardTitle>
+                                   <CardDescription className="flex items-center gap-1.5 mt-1">
+                                    <Mail className="h-3 w-3" />
+                                    {teacher.email}
+                                   </CardDescription>
+                               </div>
+                           </div>
+                           <TeacherActions teacher={teacher} onEdit={handleEditClick} onDelete={handleDeleteClick} />
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Home className="h-4 w-4"/>
+                            {teacher.homeroom_grade && teacher.homeroom_section ? (
+                                <span>Homeroom for: <strong>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</strong></span>
+                            ) : (
+                                <span>Not a homeroom teacher</span>
+                            )}
+                        </div>
+                        <div>
+                           <h4 className="font-semibold text-sm mb-2">Subjects Taught:</h4>
+                           <div className="flex flex-wrap gap-1">
+                                {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
+                           </div>
+                        </div>
+                        <div>
+                           <h4 className="font-semibold text-sm mb-2">Classes:</h4>
+                           <div className="flex flex-wrap gap-1">
+                                {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                           </div>
+                        </div>
+                    </CardContent>
+                </Card>
               ))}
-            </TableBody>
-          </Table>
+            </div>
+          </>
         )}
         {filteredTeachers.length === 0 && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground">
