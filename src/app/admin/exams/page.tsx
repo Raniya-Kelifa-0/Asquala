@@ -383,7 +383,7 @@ export default function ExamsPage() {
                           <TableHead>Exam Name</TableHead>
                           <TableHead>Grade</TableHead>
                           <TableHead>Section</TableHead>
-                          <TableHead>Subject</TableHead>
+                          <TableHead>Subject(s)</TableHead>
                           <TableHead>Date</TableHead>
                           <TableHead>Status</TableHead>
                           <TableHead className="text-right">Actions</TableHead>
@@ -395,7 +395,9 @@ export default function ExamsPage() {
                           <TableCell className="font-medium">{exam.name}</TableCell>
                           <TableCell>{exam.grade}</TableCell>
                           <TableCell>{exam.section}</TableCell>
-                          <TableCell>{exam.subject}</TableCell>
+                          <TableCell>
+                            {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
+                          </TableCell>
                           <TableCell>
                               {format(exam.startDate, "PPP")}
                           </TableCell>

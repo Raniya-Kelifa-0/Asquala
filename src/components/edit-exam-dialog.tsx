@@ -27,6 +27,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { Exam, User, Course } from "@/lib/types";
+import { MultiSelect } from "./ui/multi-select";
 
 interface EditExamDialogProps {
   open: boolean;
@@ -45,7 +46,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
       name: '',
       grade: '',
       section: '',
-      subject: '',
+      subject: [] as string[],
       status: '',
   });
 
@@ -55,11 +56,15 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
 
   useEffect(() => {
     if (open) {
+        const initialSubjects = typeof exam.subject === 'string' 
+            ? exam.subject.split(',').map(s => s.trim()).filter(Boolean)
+            : (Array.isArray(exam.subject) ? exam.subject : []);
+
         setFormData({
             name: exam.name,
             grade: exam.grade,
             section: exam.section,
-            subject: exam.subject,
+            subject: initialSubjects,
             status: exam.status,
         });
         setDate(exam.startDate);
@@ -109,15 +114,15 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     if (!formData.grade) return [];
     const gradeNumber = formData.grade.replace('Grade ', '');
     const subjects = [...new Set(courses.filter(c => String(c.grade) === gradeNumber).map(c => c.title))];
-    return subjects.sort();
+    return subjects.sort().map(s => ({ value: s, label: s }));
   }, [courses, formData.grade]);
-
-  const handleChange = (field: keyof typeof formData, value: string) => {
+  
+  const handleChange = (field: keyof Omit<typeof formData, 'subject'>, value: string) => {
     setFormData(prev => {
         const newState = { ...prev, [field]: value };
         if (field === 'grade') {
             newState.section = '';
-            newState.subject = '';
+            newState.subject = [];
         }
         return newState;
     });
@@ -136,6 +141,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
 
     const examPayload = {
       ...formData,
+      subject: formData.subject.join(', '),
       startdate: format(date, 'yyyy-MM-dd'),
       enddate: format(date, 'yyyy-MM-dd'),
     };
@@ -219,18 +225,15 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subject" className="text-right">
-                Subject
+                Subject(s)
               </Label>
-              <Select name="subject-select" value={formData.subject} onValueChange={(value) => handleChange('subject', value)} required disabled={!formData.grade}>
-                <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a subject" />
-                </SelectTrigger>
-                <SelectContent>
-                  {subjectOptions.map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MultiSelect
+                options={subjectOptions}
+                selected={formData.subject}
+                onChange={(value) => setFormData(prev => ({...prev, subject: value}))}
+                className="col-span-3"
+                placeholder="Select subjects..."
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="date" className="text-right">

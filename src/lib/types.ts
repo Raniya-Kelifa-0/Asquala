@@ -13,6 +13,7 @@ export type Course = {
   category: string;
   lessons: Lesson[];
   image: string;
+  grade?: string | number;
 };
 
 export type ClassDetails = Course & {
@@ -92,7 +93,7 @@ export type Exam = {
   name: string;
   grade: string;
   section: string;
-  subject: string;
+  subject: string | string[];
   startDate: Date;
   endDate: Date;
   status: 'Scheduled' | 'Completed' | 'Cancelled';
@@ -145,3 +146,4 @@ export type CalendarEvent = Holiday & { type: 'holiday' };
     
 
     
+

@@ -27,6 +27,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
+import { MultiSelect } from "./ui/multi-select";
 
 interface NewExamDialogProps {
   open: boolean;
@@ -43,6 +44,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
   const [students, setStudents] = useState<User[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedGrade, setSelectedGrade] = useState<string>('');
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
 
   useEffect(() => {
     if (open) {
@@ -91,8 +93,13 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     if (!selectedGrade) return [];
     const gradeNumber = selectedGrade.replace('Grade ', '');
     const subjects = [...new Set(courses.filter(c => String(c.grade) === gradeNumber).map(c => c.title))];
-    return subjects.sort();
+    return subjects.sort().map(s => ({ value: s, label: s }));
   }, [courses, selectedGrade]);
+
+  const handleGradeChange = (grade: string) => {
+    setSelectedGrade(grade);
+    setSelectedSubjects([]);
+  }
 
   const handleScheduleExam = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,11 +110,17 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     const name = (form.elements.namedItem("exam-name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
     const section = (form.elements.namedItem("section-select") as HTMLInputElement).value;
-    const subject = (form.elements.namedItem("subject-select") as HTMLInputElement).value;
+    const subject = selectedSubjects.join(', ');
     const startDate = date;
 
     if (!startDate) {
         setError("Please select a date for the exam.");
+        setIsLoading(false);
+        return;
+    }
+
+    if (!subject) {
+        setError("Please select at least one subject.");
         setIsLoading(false);
         return;
     }
@@ -147,6 +160,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         form.reset();
         setDate(new Date());
         setSelectedGrade('');
+        setSelectedSubjects([]);
         onOpenChange(false);
     } catch (err: any) {
         setError(err.message);
@@ -176,7 +190,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="grade-select" className="text-right">
                 Grade
               </Label>
-              <Select name="grade-select" required onValueChange={setSelectedGrade}>
+              <Select name="grade-select" required onValueChange={handleGradeChange}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a grade" />
                 </SelectTrigger>
@@ -204,18 +218,15 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subject-select" className="text-right">
-                Subject
+                Subject(s)
               </Label>
-              <Select name="subject-select" required disabled={!selectedGrade}>
-                 <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a subject" />
-                </SelectTrigger>
-                <SelectContent>
-                  {subjectOptions.map(subject => (
-                    <SelectItem key={subject} value={subject}>{subject}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+               <MultiSelect
+                options={subjectOptions}
+                selected={selectedSubjects}
+                onChange={setSelectedSubjects}
+                className="col-span-3"
+                placeholder="Select subjects..."
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="date" className="text-right">
