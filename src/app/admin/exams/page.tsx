@@ -97,7 +97,8 @@ const ExamTableSkeleton = () => (
                 <TableHeader>
                     <TableRow>
                         <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-48" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
+                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                         <TableHead><Skeleton className="h-5 w-24" /></TableHead>
@@ -107,6 +108,7 @@ const ExamTableSkeleton = () => (
                 <TableBody>
                     {[...Array(3)].map((_, i) => (
                         <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-full" /></TableCell>
@@ -379,7 +381,8 @@ export default function ExamsPage() {
                       <TableHeader>
                       <TableRow>
                           <TableHead>Exam Name</TableHead>
-                          <TableHead>Grade & Section</TableHead>
+                          <TableHead>Grade</TableHead>
+                          <TableHead>Section</TableHead>
                           <TableHead>Subject</TableHead>
                           <TableHead>Date</TableHead>
                           <TableHead>Status</TableHead>
@@ -390,9 +393,8 @@ export default function ExamsPage() {
                       {schoolExams.map((exam) => (
                           <TableRow key={exam.id}>
                           <TableCell className="font-medium">{exam.name}</TableCell>
-                          <TableCell>
-                              {exam.grade}, Section {exam.section}
-                          </TableCell>
+                          <TableCell>{exam.grade}</TableCell>
+                          <TableCell>{exam.section}</TableCell>
                           <TableCell>{exam.subject}</TableCell>
                           <TableCell>
                               {format(exam.startDate, "PPP")}
