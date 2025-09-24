@@ -82,7 +82,7 @@ export function EditTeacherDialog({
       const data = getInitialFormData(teacher);
       setFormData(data);
       setIsHomeroomTeacher(
-        data.homeroom_grade !== undefined && data.homeroom_grade !== null && data.homeroom_grade !== ""
+        !!data.homeroom_grade
       );
     }
   }, [teacher, open]);
@@ -208,7 +208,8 @@ export function EditTeacherDialog({
 
     const updatedTeacherPayload = {
       ...formData,
-      role: teacher.role, // Explicitly include the role
+      phoneNumber: formData.phone_number, // Map to the backend's expected field
+      role: teacher.role,
       homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroom_section : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
@@ -216,7 +217,8 @@ export function EditTeacherDialog({
         ? formData.classestaught
         : [],
     };
-
+    
+    delete (updatedTeacherPayload as any).phone_number;
     delete (updatedTeacherPayload as any).homeroom_grade;
     delete (updatedTeacherPayload as any).homeroom_section;
 
