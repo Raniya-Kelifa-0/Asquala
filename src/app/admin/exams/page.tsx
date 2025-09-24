@@ -50,23 +50,30 @@ const Countdown = ({ date }: { date: Date }) => {
 
   useEffect(() => {
     const calculateDays = () => {
-      // Ensure date is a valid Date object before calculations
       if (isNaN(date.getTime())) {
         setDays(0);
         return;
       }
-      const today = startOfDay(new Date());
-      const examDate = startOfDay(date);
+      
+      // Get today's date at midnight UTC
+      const today = new Date();
+      const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
 
-      const daysRemaining = differenceInDays(examDate, today);
-      setDays(daysRemaining >= 0 ? daysRemaining : 0);
+      // Get the exam date at midnight UTC
+      const examDateUTC = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+
+      const diffTime = examDateUTC.getTime() - todayUTC.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      setDays(diffDays >= 0 ? diffDays : 0);
     };
 
     calculateDays();
-    // Re-calculate once a day to keep it up-to-date
-    const interval = setInterval(calculateDays, 1000 * 60 * 60 * 24); 
+
+    const interval = setInterval(calculateDays, 1000 * 60 * 60); // Recalculate every hour
     return () => clearInterval(interval);
   }, [date]);
+
 
   return (
     <div className="text-center bg-primary text-primary-foreground p-3 rounded-lg w-40 h-40 flex flex-col items-center justify-center shadow-lg">
@@ -75,6 +82,8 @@ const Countdown = ({ date }: { date: Date }) => {
     </div>
   );
 };
+
+
 
 const ExamTableSkeleton = () => (
     <div className="space-y-4">
@@ -110,7 +119,7 @@ const ExamTableSkeleton = () => (
 // Helper to parse date from environment variables safely
 const parseEnvDate = (dateString: string | undefined): Date => {
   if (!dateString) return new Date('invalid'); // Return an invalid date if env var is missing
-  // parseISO expects 'YYYY-MM-DD' which is what we have in .env
+  // parseISO correctly handles 'YYYY-MM-DD' and interprets it as UTC midnight
   return parseISO(dateString);
 };
 
