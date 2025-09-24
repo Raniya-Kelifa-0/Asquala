@@ -63,7 +63,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
         setFormData({
             name: exam.name,
             grade: exam.grade,
-            section: exam.section,
+            section: exam.section || 'all',
             subject: initialSubjects,
             status: exam.status,
         });
@@ -121,7 +121,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     setFormData(prev => {
         const newState = { ...prev, [field]: value };
         if (field === 'grade') {
-            newState.section = '';
+            newState.section = 'all';
             newState.subject = [];
         }
         return newState;
@@ -141,6 +141,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
 
     const examPayload = {
       ...formData,
+      section: formData.section === 'all' ? '' : formData.section,
       subject: formData.subject.join(', '),
       startdate: format(date, 'yyyy-MM-dd'),
       enddate: format(date, 'yyyy-MM-dd'),
@@ -212,11 +213,12 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
               <Label htmlFor="section" className="text-right">
                 Section
               </Label>
-               <Select name="section-select" value={formData.section} onValueChange={(value) => handleChange('section', value)} required disabled={!formData.grade}>
+               <Select name="section-select" value={formData.section} onValueChange={(value) => handleChange('section', value)} disabled={!formData.grade}>
                 <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a section" />
+                  <SelectValue placeholder="Select a section (optional)" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="all">All Sections</SelectItem>
                   {sectionOptions.map(s => (
                     <SelectItem key={s} value={s!}>{s}</SelectItem>
                   ))}

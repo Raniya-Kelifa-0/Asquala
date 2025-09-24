@@ -128,7 +128,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     const examPayload = {
       name,
       grade,
-      section,
+      section: section === 'all' ? '' : section,
       subject,
       startdate: format(startDate, 'yyyy-MM-dd'),
       enddate: format(startDate, 'yyyy-MM-dd'),
@@ -205,11 +205,12 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="section-select" className="text-right">
                 Section
               </Label>
-              <Select name="section-select" required disabled={!selectedGrade}>
+              <Select name="section-select" disabled={!selectedGrade}>
                  <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a section" />
+                  <SelectValue placeholder="Select a section (optional)" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="all">All Sections</SelectItem>
                   {sectionOptions.map(section => (
                     <SelectItem key={section} value={section!}>{section}</SelectItem>
                   ))}
