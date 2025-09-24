@@ -187,5 +187,3 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     </Dialog>
   );
 }
-
-    
