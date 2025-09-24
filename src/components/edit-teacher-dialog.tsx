@@ -25,6 +25,7 @@ import { MultiSelect } from "@/components/ui/multi-select";
 import type { User } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { Skeleton } from "./ui/skeleton";
 
 interface EditTeacherDialogProps {
   open: boolean;
@@ -70,6 +71,7 @@ export function EditTeacherDialog({
 }: EditTeacherDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isDataLoading, setIsDataLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [allCourses, setAllCourses] = useState<Course[]>([]);
@@ -78,39 +80,13 @@ export function EditTeacherDialog({
   const [isHomeroomTeacher, setIsHomeroomTeacher] = useState(false);
 
   useEffect(() => {
-    if (open && teacher) {
-      const data = getInitialFormData(teacher);
-      setFormData(data);
-      setIsHomeroomTeacher(
-        !!data.homeroom_grade
-      );
-    }
-  }, [teacher, open]);
-
-  const handleChange = (field: keyof User, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleHomeroomToggle = (checked: boolean) => {
-    setIsHomeroomTeacher(checked);
-    if (checked) {
-      if (!formData.homeroom_grade) {
-        handleChange("homeroom_grade", "");
-      }
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        homeroom_grade: undefined,
-        homeroom_section: undefined,
-      }));
-    }
-  };
-
-  useEffect(() => {
     const fetchData = async () => {
       if (open) {
+        setIsDataLoading(true);
         try {
           const token = localStorage.getItem("authToken");
+          if (!token) throw new Error("Authentication token not found.");
+          
           const [coursesRes, usersRes] = await Promise.all([
             fetch("/api/courses", {
               headers: { Authorization: `Bearer ${token}` },
@@ -130,13 +106,39 @@ export function EditTeacherDialog({
             Array.isArray(coursesData) ? coursesData : coursesData.courses
           );
           setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
-        } catch (err) {
+
+          // Now that data is fetched, initialize the form state
+          const initialData = getInitialFormData(teacher);
+          setFormData(initialData);
+          setIsHomeroomTeacher(!!initialData.homeroom_grade);
+
+        } catch (err: any) {
           console.error("Failed to fetch data for dialog:", err);
+          setError("Could not load required data. Please try again.");
+        } finally {
+          setIsDataLoading(false);
         }
       }
     };
     fetchData();
-  }, [open]);
+  }, [open, teacher]);
+
+
+  const handleChange = (field: keyof User, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+  
+  const handleHomeroomToggle = (checked: boolean) => {
+    setIsHomeroomTeacher(checked);
+    if (!checked) {
+      setFormData((prev) => ({
+        ...prev,
+        homeroom_grade: undefined,
+        homeroom_section: undefined,
+      }));
+    }
+  };
+
 
   const classOptions = useMemo(() => {
     const uniqueClasses = [...new Set(allCourses.map((c) => `Grade ${c.grade}`))];
@@ -208,8 +210,8 @@ export function EditTeacherDialog({
 
     const updatedTeacherPayload = {
       ...formData,
-      phoneNumber: formData.phone_number, // Map to the backend's expected field
       role: teacher.role,
+      phoneNumber: formData.phone_number,
       homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade : null,
       homeroomSection: isHomeroomTeacher ? formData.homeroom_section : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
@@ -250,6 +252,17 @@ export function EditTeacherDialog({
     }
   };
 
+  const DialogFormSkeleton = () => (
+    <div className="grid gap-4 py-4">
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="grid grid-cols-4 items-center gap-4">
+          <Skeleton className="h-5 w-16 text-right" />
+          <Skeleton className="h-10 col-span-3 w-full" />
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
@@ -259,162 +272,166 @@ export function EditTeacherDialog({
             Update the information for {teacher.name}.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleUpdateTeacher}>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Full Name
-              </Label>
-              <Input
-                id="name"
-                value={formData.name || ""}
-                onChange={(e) => handleChange("name", e.target.value)}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="phoneNumber" className="text-right">
-                Phone
-              </Label>
-              <Input
-                id="phoneNumber"
-                value={formData.phone_number || ""}
-                onChange={(e) => handleChange("phone_number", e.target.value)}
-                className="col-span-3"
-                required
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="email" className="text-right">
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email || ""}
-                onChange={(e) => handleChange("email", e.target.value)}
-                className="col-span-3"
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="classesTaught" className="text-right">
-                Classes
-              </Label>
-              <MultiSelect
-                options={classOptions}
-                selected={
-                  Array.isArray(formData.classestaught)
-                    ? formData.classestaught
-                    : []
-                }
-                onChange={(value) => handleChange("classestaught", value)}
-                className="col-span-3"
-                placeholder="Select classes..."
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="subjects" className="text-right">
-                Subjects
-              </Label>
-              <MultiSelect
-                options={subjectOptions}
-                selected={
-                  Array.isArray(formData.subjects) ? formData.subjects : []
-                }
-                onChange={(value) => handleChange("subjects", value)}
-                className="col-span-3"
-                placeholder={
-                  formData.classestaught?.length === 0
-                    ? "Select classes first"
-                    : "Select subjects..."
-                }
-              />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="homeroomTeacher" className="text-right">
-                Homeroom?
-              </Label>
-              <Checkbox
-                id="homeroomTeacher"
-                checked={isHomeroomTeacher}
-                onCheckedChange={(checked) =>
-                  handleHomeroomToggle(Boolean(checked))
-                }
-              />
-            </div>
-            {isHomeroomTeacher && (
-              <>
+        {isDataLoading ? <DialogFormSkeleton /> : (
+            <form onSubmit={handleUpdateTeacher}>
+            <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="homeroomGrade" className="text-right">
-                    Grade
-                  </Label>
-                  <Select
-                    name="homeroomGrade"
-                    value={formData.homeroom_grade || ""}
-                    onValueChange={(value) => handleChange("homeroom_grade", value)}
-                  >
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select grade" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {classOptions.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <Label htmlFor="name" className="text-right">
+                    Full Name
+                </Label>
+                <Input
+                    id="name"
+                    value={formData.name || ""}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                    className="col-span-3"
+                    required
+                />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="homeroomSection" className="text-right">
-                    Section
-                  </Label>
-                  <Select
-                    name="homeroomSection"
-                    value={formData.homeroom_section || ""}
-                    onValueChange={(value) =>
-                      handleChange("homeroom_section", value)
+                <Label htmlFor="phoneNumber" className="text-right">
+                    Phone
+                </Label>
+                <Input
+                    id="phoneNumber"
+                    value={formData.phone_number || ""}
+                    onChange={(e) => handleChange("phone_number", e.target.value)}
+                    className="col-span-3"
+                    required
+                />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="email" className="text-right">
+                    Email
+                </Label>
+                <Input
+                    id="email"
+                    type="email"
+                    value={formData.email || ""}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    className="col-span-3"
+                />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="classesTaught" className="text-right">
+                    Classes
+                </Label>
+                <MultiSelect
+                    options={classOptions}
+                    selected={
+                    Array.isArray(formData.classestaught)
+                        ? formData.classestaught
+                        : []
                     }
-                    disabled={!formData.homeroom_grade}
-                  >
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select section" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {homeroomSectionOptions.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {s}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={(value) => handleChange("classestaught", value)}
+                    className="col-span-3"
+                    placeholder="Select classes..."
+                />
                 </div>
-              </>
-            )}
-            {error && (
-              <p className="col-span-4 text-xs text-destructive text-center">
-                {error}
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              {isLoading ? "Saving..." : "Save Changes"}
-            </Button>
-          </DialogFooter>
-        </form>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="subjects" className="text-right">
+                    Subjects
+                </Label>
+                <MultiSelect
+                    options={subjectOptions}
+                    selected={
+                    Array.isArray(formData.subjects) ? formData.subjects : []
+                    }
+                    onChange={(value) => handleChange("subjects", value)}
+                    className="col-span-3"
+                    placeholder={
+                    formData.classestaught?.length === 0
+                        ? "Select classes first"
+                        : "Select subjects..."
+                    }
+                />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="homeroomTeacher" className="text-right">
+                    Homeroom?
+                </Label>
+                <Checkbox
+                    id="homeroomTeacher"
+                    checked={isHomeroomTeacher}
+                    onCheckedChange={(checked) =>
+                    handleHomeroomToggle(Boolean(checked))
+                    }
+                />
+                </div>
+                {isHomeroomTeacher && (
+                <>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="homeroomGrade" className="text-right">
+                        Grade
+                    </Label>
+                    <Select
+                        name="homeroomGrade"
+                        value={formData.homeroom_grade || ""}
+                        onValueChange={(value) => handleChange("homeroom_grade", value)}
+                    >
+                        <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select grade" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {classOptions.map((o) => (
+                            <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="homeroomSection" className="text-right">
+                        Section
+                    </Label>
+                    <Select
+                        name="homeroomSection"
+                        value={formData.homeroom_section || ""}
+                        onValueChange={(value) =>
+                        handleChange("homeroom_section", value)
+                        }
+                        disabled={!formData.homeroom_grade}
+                    >
+                        <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select section" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {homeroomSectionOptions.map((s) => (
+                            <SelectItem key={s} value={s}>
+                            {s}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    </div>
+                </>
+                )}
+                {error && (
+                <p className="col-span-4 text-xs text-destructive text-center">
+                    {error}
+                </p>
+                )}
+            </div>
+            <DialogFooter>
+                <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                >
+                Cancel
+                </Button>
+                <Button type="submit" disabled={isLoading}>
+                {isLoading && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                {isLoading ? "Saving..." : "Save Changes"}
+                </Button>
+            </DialogFooter>
+            </form>
+        )}
       </DialogContent>
     </Dialog>
   );
 }
+
+    
