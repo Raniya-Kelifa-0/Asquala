@@ -51,15 +51,19 @@ const Countdown = ({ date }: { date: Date }) => {
   useEffect(() => {
     const calculateDays = () => {
       const today = new Date();
+      // Set time to the start of the day to avoid timezone issues
+      today.setHours(0, 0, 0, 0);
+      
       const examDate = new Date(date);
-      // Add 1 to make the countdown inclusive
-      const daysRemaining = differenceInDays(examDate, today) + 1; 
-      setDays(daysRemaining > 0 ? daysRemaining : 0);
+      examDate.setHours(0, 0, 0, 0);
+
+      const daysRemaining = differenceInDays(examDate, today);
+      setDays(daysRemaining >= 0 ? daysRemaining : 0);
     };
 
     calculateDays();
-    // Re-calculate every hour to keep it up-to-date without constant re-renders
-    const interval = setInterval(calculateDays, 1000 * 60 * 60); 
+    // Re-calculate once a day
+    const interval = setInterval(calculateDays, 1000 * 60 * 60 * 24); 
     return () => clearInterval(interval);
   }, [date]);
 
