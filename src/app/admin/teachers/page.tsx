@@ -267,7 +267,7 @@ export default function AdminTeachersPage() {
       <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <CardTitle>Manage Teachers</CardTitle>
-            <CardDescription>Manage teacher profiles, subjects, and class assignments.</CardDescription>
+            <CardDescription className="mt-1">Manage teacher profiles, subjects, and class assignments.</CardDescription>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
              <div className="relative flex-grow">
@@ -492,5 +492,3 @@ export default function AdminTeachersPage() {
     </>
   );
 }
-
-    
