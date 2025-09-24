@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,11 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { MultiSelect } from "@/components/ui/multi-select";
 import type { User } from "@/lib/types";
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 interface EditTeacherDialogProps {
   open: boolean;
@@ -32,22 +39,22 @@ interface Course {
   grade: number | string;
 }
 
-// Normalize phone number to always be a string
-const normalizePhone = (val: any): string => {
-  if (!val) return "";
-  if (Array.isArray(val)) return val[0] || "";
-  if (typeof val === "object") return "";
-  return String(val);
-};
-
 const getInitialFormData = (teacher: User): Partial<User> => {
-  const subjects = teacher.subjects ? (Array.isArray(teacher.subjects) ? teacher.subjects : [String(teacher.subjects)]) : [];
-  const classestaught = teacher.classestaught ? (Array.isArray(teacher.classestaught) ? teacher.classestaught : [String(teacher.classestaught)]) : [];
+  const subjects = teacher.subjects
+    ? Array.isArray(teacher.subjects)
+      ? teacher.subjects
+      : [String(teacher.subjects)]
+    : [];
+  const classestaught = teacher.classestaught
+    ? Array.isArray(teacher.classestaught)
+      ? teacher.classestaught
+      : [String(teacher.classestaught)]
+    : [];
 
   return {
-    name: teacher.name || '',
-    email: teacher.email || '',
-    phone_number: normalizePhone(teacher.phone_number),
+    name: teacher.name || "",
+    email: teacher.email || "",
+    phone_number: teacher.phone_number || "",
     subjects,
     classestaught,
     homeroom_grade: teacher.homeroom_grade || undefined,
@@ -55,7 +62,12 @@ const getInitialFormData = (teacher: User): Partial<User> => {
   };
 };
 
-export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdated }: EditTeacherDialogProps) {
+export function EditTeacherDialog({
+  open,
+  onOpenChange,
+  teacher,
+  onTeacherUpdated,
+}: EditTeacherDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,48 +75,60 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [formData, setFormData] = useState<Partial<User>>({});
+  const [isHomeroomTeacher, setIsHomeroomTeacher] = useState(false);
 
   useEffect(() => {
     if (open && teacher) {
-      setFormData(getInitialFormData(teacher));
+      const data = getInitialFormData(teacher);
+      setFormData(data);
+      setIsHomeroomTeacher(!!data.homeroom_grade);
     }
   }, [teacher, open]);
 
   const handleChange = (field: keyof User, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const isHomeroomTeacher = formData.homeroom_grade != null;
-
-  const setIsHomeroomTeacher = (checked: boolean) => {
-    if (checked) {
-      // If turning on, keep existing grade or leave null to select
-      handleChange('homeroom_grade', formData.homeroom_grade ?? null);
-      handleChange('homeroom_section', formData.homeroom_section ?? null);
+  const handleHomeroomToggle = (checked: boolean) => {
+    setIsHomeroomTeacher(checked);
+    if (!checked) {
+      // If unchecking, clear the homeroom fields
+      setFormData((prev) => ({
+        ...prev,
+        homeroom_grade: undefined,
+        homeroom_section: undefined,
+      }));
     } else {
-      // Turn off: clear both
-      handleChange('homeroom_grade', null);
-      handleChange('homeroom_section', null);
+        // If checking, set a default empty value for grade to show the dropdown
+        if (!formData.homeroom_grade) {
+            handleChange("homeroom_grade", "");
+        }
     }
   };
-  
 
   useEffect(() => {
     const fetchData = async () => {
       if (open) {
         try {
-          const token = localStorage.getItem('authToken');
+          const token = localStorage.getItem("authToken");
           const [coursesRes, usersRes] = await Promise.all([
-            fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } }),
-            fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } })
+            fetch("/api/courses", {
+              headers: { Authorization: `Bearer ${token}` },
+            }),
+            fetch("/api/users", {
+              headers: { Authorization: `Bearer ${token}` },
+            }),
           ]);
-          if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-          if (!usersRes.ok) throw new Error('Failed to fetch users');
+
+          if (!coursesRes.ok) throw new Error("Failed to fetch courses");
+          if (!usersRes.ok) throw new Error("Failed to fetch users");
 
           const coursesData = await coursesRes.json();
           const usersData = await usersRes.json();
 
-          setAllCourses(Array.isArray(coursesData) ? coursesData : coursesData.courses);
+          setAllCourses(
+            Array.isArray(coursesData) ? coursesData : coursesData.courses
+          );
           setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
         } catch (err) {
           console.error("Failed to fetch data for dialog:", err);
@@ -115,163 +139,277 @@ export function EditTeacherDialog({ open, onOpenChange, teacher, onTeacherUpdate
   }, [open]);
 
   const classOptions = useMemo(() => {
-    const uniqueClasses = [...new Set(allCourses.map(c => `Grade ${c.grade}`))];
-    return uniqueClasses.map(c => ({ value: c, label: c })).sort((a, b) => parseInt(a.label.replace('Grade ', '')) - parseInt(b.label.replace('Grade ', '')));
+    const uniqueClasses = [...new Set(allCourses.map((c) => `Grade ${c.grade}`))];
+    return uniqueClasses
+      .map((c) => ({ value: c, label: c }))
+      .sort(
+        (a, b) =>
+          parseInt(a.label.replace("Grade ", "")) -
+          parseInt(b.label.replace("Grade ", ""))
+      );
   }, [allCourses]);
 
   const subjectOptions = useMemo(() => {
-    const selectedClasses = Array.isArray(formData.classestaught) ? formData.classestaught : [];
+    const selectedClasses = Array.isArray(formData.classestaught)
+      ? formData.classestaught
+      : [];
     if (selectedClasses.length === 0) return [];
-    const selectedGrades = selectedClasses.map(c => String(c).replace('Grade ', ''));
+    const selectedGrades = selectedClasses.map((c) =>
+      String(c).replace("Grade ", "")
+    );
     const subjectsInSelectedClasses = allCourses
-      .filter(c => selectedGrades.includes(String(c.grade)))
-      .map(c => c.title);
+      .filter((c) => selectedGrades.includes(String(c.grade)))
+      .map((c) => c.title);
     const uniqueSubjects = [...new Set(subjectsInSelectedClasses)];
-    return uniqueSubjects.map(s => ({ value: s, label: s }));
+    return uniqueSubjects.map((s) => ({ value: s, label: s }));
   }, [formData.classestaught, allCourses]);
 
   const homeroomSectionOptions = useMemo(() => {
     if (!formData.homeroom_grade) return [];
     const sections = allUsers
-      .filter(u => u.role === 'student' && u.grade === formData.homeroom_grade && u.section)
-      .map(u => u.section!);
+      .filter(
+        (u) =>
+          u.role === "student" &&
+          u.grade === formData.homeroom_grade &&
+          u.section
+      )
+      .map((u) => u.section!);
     return [...new Set(sections)].sort();
   }, [formData.homeroom_grade, allUsers]);
 
   useEffect(() => {
-    const currentSubjects = Array.isArray(formData.subjects) ? formData.subjects : [];
-    const validSubjects = subjectOptions.map(o => o.value);
-    const filteredSubjects = currentSubjects.filter(s => validSubjects.includes(s));
+    const currentSubjects = Array.isArray(formData.subjects)
+      ? formData.subjects
+      : [];
+    const validSubjects = subjectOptions.map((o) => o.value);
+    const filteredSubjects = currentSubjects.filter((s) =>
+      validSubjects.includes(s)
+    );
     if (filteredSubjects.length !== currentSubjects.length) {
-      handleChange('subjects', filteredSubjects);
+      handleChange("subjects", filteredSubjects);
     }
   }, [formData.classestaught, subjectOptions]);
 
   useEffect(() => {
-    if (formData.homeroom_grade && !homeroomSectionOptions.includes(formData.homeroom_section || '')) {
-      handleChange('homeroom_section', undefined);
+    if (
+      formData.homeroom_grade &&
+      !homeroomSectionOptions.includes(formData.homeroom_section || "")
+    ) {
+      handleChange("homeroom_section", undefined);
     }
   }, [formData.homeroom_grade, homeroomSectionOptions]);
 
-  const handleUpdateTeacher = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleUpdateTeacher = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
     setIsLoading(true);
     setError(null);
-  
+
+    const updatedTeacherPayload = {
+      ...formData,
+      homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade || null : null,
+      homeroomSection: isHomeroomTeacher ? formData.homeroom_section || null : null,
+      subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
+      classesTaught: Array.isArray(formData.classestaught)
+        ? formData.classestaught
+        : [],
+    };
+    
+    // Remove the fields that don't match backend naming
+    delete (updatedTeacherPayload as Partial<User>).homeroom_grade;
+    delete (updatedTeacherPayload as Partial<User>).homeroom_section;
+
+
+    const token = localStorage.getItem("authToken");
     try {
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
-  
-      // Map frontend formData to backend expected field names
-      const payload = {
-        name: formData.name || '',
-        email: formData.email || null,
-        avatarUrl: formData.avatarurl || null,
-        role: teacher.role || null,
-        studentId: teacher.studentid || null,
-        grade: teacher.grade || null,
-        section: teacher.section || null,
-        phoneNumber: formData.phone_number || null, // frontend phone_number -> backend phoneNumber
-        guardianPhoneNumber: Array.isArray(formData.guardian_phone_number)
-          ? formData.guardian_phone_number
-          : [], // ensure array
-        attendancePercentage: teacher.attendancepercentage || 0,
-        averageScore: teacher.averagescore || 0,
-        feeStatus: teacher.feestatus || 'unpaid',
-        homeroomTeacher: isHomeroomTeacher ? teacher.name : null,
-        homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade || null : null,
-        homeroomSection: isHomeroomTeacher ? formData.homeroom_section || null : null,
-        teacherId: teacher.teacherid || null,
-        subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
-        classesTaught: Array.isArray(formData.classestaught) ? formData.classestaught : [],
-      };
-  
       const response = await fetch(`/api/users/${teacher.id}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(updatedTeacherPayload),
       });
-  
+
       const result = await response.json();
-  
-      if (!response.ok) throw new Error(result.error || 'Failed to update teacher');
-  
+      if (!response.ok) throw new Error(result.error || "Failed to update teacher");
+
       toast({
         title: "Teacher Updated Successfully!",
-        description: `Details for ${payload.name} have been updated.`,
+        description: `The details for ${formData.name} have been updated.`,
       });
-  
+
       onTeacherUpdated();
       onOpenChange(false);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (error: any) {
+      setError(error.message);
     } finally {
       setIsLoading(false);
     }
   };
-  
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit Teacher Details</DialogTitle>
-          <DialogDescription>Update the information for {teacher.name}.</DialogDescription>
+          <DialogDescription>
+            Update the information for {teacher.name}.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleUpdateTeacher}>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">Full Name</Label>
-              <Input id="name" value={formData.name || ''} onChange={(e) => handleChange('name', e.target.value)} className="col-span-3" required />
+              <Label htmlFor="name" className="text-right">
+                Full Name
+              </Label>
+              <Input
+                id="name"
+                value={formData.name || ""}
+                onChange={(e) => handleChange("name", e.target.value)}
+                className="col-span-3"
+                required
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="phoneNumber" className="text-right">Phone</Label>
-              <Input id="phoneNumber" value={formData.phone_number || ''} onChange={(e) => handleChange('phone_number', e.target.value)} className="col-span-3" required />
+              <Label htmlFor="phoneNumber" className="text-right">
+                Phone
+              </Label>
+              <Input
+                id="phoneNumber"
+                value={formData.phone_number || ""}
+                onChange={(e) => handleChange("phone_number", e.target.value)}
+                className="col-span-3"
+                required
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="email" className="text-right">Email</Label>
-              <Input id="email" type="email" value={formData.email || ''} onChange={(e) => handleChange('email', e.target.value)} className="col-span-3" />
+              <Label htmlFor="email" className="text-right">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email || ""}
+                onChange={(e) => handleChange("email", e.target.value)}
+                className="col-span-3"
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="classesTaught" className="text-right">Classes</Label>
-              <MultiSelect options={classOptions} selected={Array.isArray(formData.classestaught) ? formData.classestaught : []} onChange={(value) => handleChange('classestaught', value)} className="col-span-3" placeholder="Select classes..." />
+              <Label htmlFor="classesTaught" className="text-right">
+                Classes
+              </Label>
+              <MultiSelect
+                options={classOptions}
+                selected={
+                  Array.isArray(formData.classestaught)
+                    ? formData.classestaught
+                    : []
+                }
+                onChange={(value) => handleChange("classestaught", value)}
+                className="col-span-3"
+                placeholder="Select classes..."
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="subjects" className="text-right">Subjects</Label>
-              <MultiSelect options={subjectOptions} selected={Array.isArray(formData.subjects) ? formData.subjects : []} onChange={(value) => handleChange('subjects', value)} className="col-span-3" placeholder={formData.classestaught?.length === 0 ? "Select classes first" : "Select subjects..."} />
+              <Label htmlFor="subjects" className="text-right">
+                Subjects
+              </Label>
+              <MultiSelect
+                options={subjectOptions}
+                selected={
+                  Array.isArray(formData.subjects) ? formData.subjects : []
+                }
+                onChange={(value) => handleChange("subjects", value)}
+                className="col-span-3"
+                placeholder={
+                  formData.classestaught?.length === 0
+                    ? "Select classes first"
+                    : "Select subjects..."
+                }
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="homeroomTeacher" className="text-right">Homeroom?</Label>
-              <Checkbox id="homeroomTeacher" checked={isHomeroomTeacher} onCheckedChange={(checked) => setIsHomeroomTeacher(Boolean(checked))} />
+              <Label htmlFor="homeroomTeacher" className="text-right">
+                Homeroom?
+              </Label>
+              <Checkbox
+                id="homeroomTeacher"
+                checked={isHomeroomTeacher}
+                onCheckedChange={(checked) =>
+                  handleHomeroomToggle(Boolean(checked))
+                }
+              />
             </div>
             {isHomeroomTeacher && (
               <>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="homeroomGrade" className="text-right">Grade</Label>
-                  <Select name="homeroomGrade" value={formData.homeroom_grade || ''} onValueChange={(value) => handleChange('homeroom_grade', value)}>
-                    <SelectTrigger className="col-span-3"><SelectValue placeholder="Select grade" /></SelectTrigger>
-                    <SelectContent>{classOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+                  <Label htmlFor="homeroomGrade" className="text-right">
+                    Grade
+                  </Label>
+                  <Select
+                    name="homeroomGrade"
+                    value={formData.homeroom_grade || ""}
+                    onValueChange={(value) => handleChange("homeroom_grade", value)}
+                  >
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select grade" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {classOptions.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="homeroomSection" className="text-right">Section</Label>
-                  <Select name="homeroomSection" value={formData.homeroom_section || ''} onValueChange={(value) => handleChange('homeroom_section', value)} disabled={!formData.homeroom_grade}>
-                    <SelectTrigger className="col-span-3"><SelectValue placeholder="Select section" /></SelectTrigger>
-                    <SelectContent>{homeroomSectionOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                  <Label htmlFor="homeroomSection" className="text-right">
+                    Section
+                  </Label>
+                  <Select
+                    name="homeroomSection"
+                    value={formData.homeroom_section || ""}
+                    onValueChange={(value) =>
+                      handleChange("homeroom_section", value)
+                    }
+                    disabled={!formData.homeroom_grade}
+                  >
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select section" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {homeroomSectionOptions.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
               </>
             )}
-            {error && <p className="col-span-4 text-xs text-destructive text-center">{error}</p>}
+            {error && (
+              <p className="col-span-4 text-xs text-destructive text-center">
+                {error}
+              </p>
+            )}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Saving...' : 'Save Changes'}
+              {isLoading && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              {isLoading ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </form>
