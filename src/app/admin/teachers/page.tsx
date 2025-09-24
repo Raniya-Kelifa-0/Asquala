@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -20,7 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from '@/components/ui/button';
-import { PlusCircle, FileUp, Download, MoreHorizontal, Search } from 'lucide-react';
+import { PlusCircle, FileUp, Download, MoreHorizontal, Search, Users, Phone, Mail, Home } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -40,6 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 const UserTableSkeleton = () => (
@@ -73,6 +75,22 @@ const UserTableSkeleton = () => (
     </div>
 );
 
+const TeacherActions = ({ teacher, onEdit, onDelete }: { teacher: User, onEdit: (teacher: User) => void, onDelete: (teacher: User) => void }) => (
+    <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+            </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => onEdit(teacher)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(teacher)}>Delete</DropdownMenuItem>
+        </DropdownMenuContent>
+    </DropdownMenu>
+);
+
 export default function AdminTeachersPage() {
   const [teachers, setTeachers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -84,6 +102,7 @@ export default function AdminTeachersPage() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
 
   const fetchTeachers = async (signal?: AbortSignal) => {
     try {
@@ -100,7 +119,18 @@ export default function AdminTeachersPage() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-        throw new Error(errorData.error || `Failed to fetch users. Status: ${response.status}`);
+        const errorMessage = errorData.error || `Failed to fetch users. Status: ${response.status}`;
+        
+        if (errorMessage.toLowerCase().includes('invalid token')) {
+            toast({
+                title: "Session Expired",
+                description: "Your session has expired. Please log in again.",
+                variant: "destructive",
+            });
+            localStorage.removeItem('authToken');
+            router.push('/login');
+        }
+        throw new Error(errorMessage);
       }
       const data = await response.json();
       const usersData = Array.isArray(data) ? data : data.users;
@@ -236,15 +266,15 @@ export default function AdminTeachersPage() {
     <Card>
       <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <CardTitle>Teachers</CardTitle>
-            <CardDescription>A list of all teachers in the system.</CardDescription>
+            <CardTitle>Manage Teachers</CardTitle>
+            <CardDescription>Manage teacher profiles, subjects, and class assignments.</CardDescription>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
              <div className="relative flex-grow">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    placeholder="Search by name or phone..."
+                    placeholder="Search teachers by name or phone..."
                     className="w-full appearance-none bg-background pl-8 shadow-none"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -288,7 +318,7 @@ export default function AdminTeachersPage() {
             </Dialog>
             <Button onClick={() => setIsNewTeacherDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add New
+                Add New Teacher
             </Button>
         </div>
       </CardHeader>
@@ -301,67 +331,125 @@ export default function AdminTeachersPage() {
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Homeroom</TableHead>
-                <TableHead>Subjects</TableHead>
-                <TableHead>Classes Taught</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Homeroom</TableHead>
+                    <TableHead>Subjects</TableHead>
+                    <TableHead>Classes Taught</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredTeachers.map((teacher) => (
+                    <TableRow key={teacher.id}>
+                      <TableCell className="font-medium">{teacher.name}</TableCell>
+                      <TableCell>
+                        <div className="text-sm">{teacher.email}</div>
+                        <div className="text-xs text-muted-foreground">
+                           <ProtectedText text={teacher.phone_number} />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {teacher.homeroom_grade && teacher.homeroom_section ? (
+                            <span>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</span>
+                        ) : (
+                            <span className="text-muted-foreground">Not Assigned</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                            {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                            {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <TeacherActions teacher={teacher} onEdit={handleEditClick} onDelete={handleDeleteClick} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="md:hidden space-y-4">
               {filteredTeachers.map((teacher) => (
-                <TableRow key={teacher.id}>
-                  <TableCell className="font-medium">{teacher.name}</TableCell>
-                  <TableCell>
-                    <div className="text-sm">{teacher.email}</div>
-                    <div className="text-xs text-muted-foreground">
-                       <ProtectedText text={teacher.phone_number} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {teacher.homeroom_grade && teacher.homeroom_section ? (
-                        <span>{teacher.homeroom_grade}, Section {teacher.homeroom_section}</span>
-                    ) : (
-                        <span className="text-muted-foreground">Not Assigned</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                        {Array.isArray(teacher.subjects) && teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                        {Array.isArray(teacher.classestaught) && teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onSelect={() => handleEditClick(teacher)}>Edit</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(teacher)}>Delete</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
+                <Card key={teacher.id}>
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                           <div className="flex items-center gap-4">
+                               <Avatar>
+                                   <AvatarImage src={teacher.avatarUrl ?? ''} data-ai-hint="teacher avatar" />
+                                   <AvatarFallback>{teacher.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                               </Avatar>
+                               <div>
+                                   <CardTitle>{teacher.name}</CardTitle>
+                                   <CardDescription>
+                                    {teacher.email}
+                                   </CardDescription>
+                               </div>
+                           </div>
+                           <TeacherActions teacher={teacher} onEdit={handleEditClick} onDelete={handleDeleteClick} />
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-0">
+                        <div className="text-sm text-muted-foreground border-t pt-3">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Phone className="h-4 w-4"/>
+                             <ProtectedText text={teacher.phone_number} />
+                          </div>
+                           <div className="flex items-center gap-2">
+                              <Home className="h-4 w-4"/>
+                              {teacher.homeroom_grade && teacher.homeroom_section ? (
+                                  <span>Homeroom: <strong>{teacher.homeroom_grade}, Sec {teacher.homeroom_section}</strong></span>
+                              ) : (
+                                  <span>Not a homeroom teacher</span>
+                              )}
+                          </div>
+                        </div>
+                        <div>
+                           <h4 className="font-semibold text-sm mb-2">Subjects Taught:</h4>
+                           <div className="flex flex-wrap gap-1">
+                                {Array.isArray(teacher.subjects) && teacher.subjects.length > 0 ? 
+                                    teacher.subjects.map(subject => <Badge key={subject} variant="secondary">{subject}</Badge>) :
+                                    <span className="text-xs text-muted-foreground">No subjects assigned.</span>
+                                }
+                           </div>
+                        </div>
+                        <div>
+                           <h4 className="font-semibold text-sm mb-2">Classes:</h4>
+                           <div className="flex flex-wrap gap-1">
+                                {Array.isArray(teacher.classestaught) && teacher.classestaught.length > 0 ? 
+                                    teacher.classestaught.map(c => <Badge key={c} variant="outline">{c}</Badge>) :
+                                    <span className="text-xs text-muted-foreground">No classes assigned.</span>
+                                }
+                           </div>
+                        </div>
+                    </CardContent>
+                </Card>
               ))}
-            </TableBody>
-          </Table>
+            </div>
+          </>
         )}
         {filteredTeachers.length === 0 && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground">
-                <p>{searchTerm ? 'No teachers match your search.' : 'No teachers found. Get started by adding a new teacher.'}</p>
+                <Users className="mx-auto h-12 w-12 text-gray-400" />
+                <h3 className="mt-2 text-sm font-semibold">
+                  {searchTerm ? 'No Teachers Found' : 'No teachers found'}
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {searchTerm ? 'Try adjusting your search term.' : 'Get started by adding a new teacher.'}
+                </p>
             </div>
         )}
       </CardContent>
@@ -404,3 +492,5 @@ export default function AdminTeachersPage() {
     </>
   );
 }
+
+    
