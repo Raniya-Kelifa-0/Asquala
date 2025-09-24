@@ -107,7 +107,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
   const sectionOptions = useMemo(() => {
     if (!formData.grade) return [];
     const sections = [...new Set(students.filter(s => s.grade === formData.grade).map(s => s.section).filter(Boolean))];
-    return sections.sort();
+    return ['all', ...sections.sort()];
   }, [students, formData.grade]);
 
   const subjectOptions = useMemo(() => {
@@ -142,7 +142,7 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     const examPayload = {
       ...formData,
       section: formData.section === 'all' ? '' : formData.section,
-      subject: formData.subject.join(', '),
+      subject: formData.subject,
       startdate: format(date, 'yyyy-MM-dd'),
       enddate: format(date, 'yyyy-MM-dd'),
     };
@@ -215,12 +215,11 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
               </Label>
                <Select name="section-select" value={formData.section} onValueChange={(value) => handleChange('section', value)} disabled={!formData.grade}>
                 <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a section (optional)" />
+                  <SelectValue placeholder="Select a section" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Sections</SelectItem>
                   {sectionOptions.map(s => (
-                    <SelectItem key={s} value={s!}>{s}</SelectItem>
+                    <SelectItem key={s} value={s!}>{s === 'all' ? 'All Sections' : s}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -293,5 +292,3 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     </Dialog>
   );
 }
-
-    

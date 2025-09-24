@@ -11,6 +11,11 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
     }
 
+    // Convert subject array to comma-separated string if it's an array
+    if (Array.isArray(body.subject)) {
+        body.subject = body.subject.join(', ');
+    }
+
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     if (!backendApiUrl) {
       return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });

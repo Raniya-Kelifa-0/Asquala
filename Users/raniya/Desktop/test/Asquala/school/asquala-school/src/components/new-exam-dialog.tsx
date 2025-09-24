@@ -86,7 +86,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
   const sectionOptions = useMemo(() => {
     if (!selectedGrade) return [];
     const sections = [...new Set(students.filter(s => s.grade === selectedGrade).map(s => s.section).filter(Boolean))];
-    return sections.sort();
+    return ['all', ...sections.sort()];
   }, [students, selectedGrade]);
 
   const subjectOptions = useMemo(() => {
@@ -110,7 +110,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     const name = (form.elements.namedItem("exam-name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
     const section = (form.elements.namedItem("section-select") as HTMLInputElement).value;
-    const subject = selectedSubjects.join(', ');
+    const subject = selectedSubjects;
     const startDate = date;
 
     if (!startDate) {
@@ -119,7 +119,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         return;
     }
 
-    if (!subject) {
+    if (!subject || subject.length === 0) {
         setError("Please select at least one subject.");
         setIsLoading(false);
         return;
@@ -129,7 +129,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
       name,
       grade,
       section: section === 'all' ? '' : section,
-      subject,
+      subject: subject,
       startdate: format(startDate, 'yyyy-MM-dd'),
       enddate: format(startDate, 'yyyy-MM-dd'),
       status: "Scheduled",
@@ -190,7 +190,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="grade-select" className="text-right">
                 Grade
               </Label>
-              <Select name="grade-select" required onValueChange={handleGradeChange}>
+              <Select name="grade-select" onValueChange={handleGradeChange} required>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a grade" />
                 </SelectTrigger>
@@ -207,12 +207,11 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               </Label>
               <Select name="section-select" disabled={!selectedGrade}>
                  <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a section (optional)" />
+                  <SelectValue placeholder="Select a section" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Sections</SelectItem>
                   {sectionOptions.map(section => (
-                    <SelectItem key={section} value={section!}>{section}</SelectItem>
+                    <SelectItem key={section} value={section!}>{section === 'all' ? 'All Sections' : section}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -269,5 +268,3 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     </Dialog>
   );
 }
-
-    
