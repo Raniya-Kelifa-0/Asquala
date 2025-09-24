@@ -3,6 +3,26 @@ import { NextRequest, NextResponse } from 'next/server';
 import Papa from 'papaparse';
 import { Readable } from 'stream';
 
+async function sendSms(phoneNumber: string, message: string) {
+    const token = process.env.SMS_TOKEN;
+    if (!token) {
+        console.error('SMS_TOKEN is not defined.');
+        return;
+    }
+    let normalizedPhone = phoneNumber.trim().replace(/\s+/g, '');
+    if (normalizedPhone.startsWith('0')) {
+        normalizedPhone = `+251${normalizedPhone.substring(1)}`;
+    } else if (!normalizedPhone.startsWith('+251')) {
+        normalizedPhone = `+251${normalizedPhone}`;
+    }
+    const url = `https://api.geezsms.com/api/v1/sms/send?token=${token}&phone=${encodeURIComponent(normalizedPhone)}&msg=${encodeURIComponent(message)}`;
+    try {
+        await fetch(url);
+    } catch (error) {
+        console.error(`Failed to send SMS to ${normalizedPhone}:`, error);
+    }
+}
+
 async function registerTeacher(teacherData: any, token: string) {
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     if (!backendApiUrl) {
@@ -25,6 +45,13 @@ async function registerTeacher(teacherData: any, token: string) {
         if (!response.ok) {
             return { success: false, error: result.error || 'Failed to register' };
         }
+        
+        // Send SMS with credentials on successful registration
+        if (result.username && result.password && teacherData.phoneNumber) {
+            const message = `Welcome to Asquala! Your teacher portal login details are: Username: ${result.username} Password: ${result.password}`;
+            await sendSms(teacherData.phoneNumber, message);
+        }
+
         return { success: true, data: result };
     } catch (error: any) {
         return { success: false, error: error.message };
@@ -61,12 +88,17 @@ export async function POST(req: NextRequest) {
                 parser.pause();
                 try {
                     const teacher = results.data as any;
+                    const isHomeroom = teacher.isHomeroomTeacher?.toUpperCase() === 'TRUE';
+
                     const registrationResult = await registerTeacher({
                         name: teacher.name,
                         email: teacher.email,
                         phoneNumber: teacher.phoneNumber,
+                        password: teacher.phoneNumber, // Use phone number as password
                         subjects: teacher.subjects?.split(',').map((s: string) => s.trim()).filter(Boolean) || [],
                         classesTaught: teacher.classesTaught?.split(',').map((c: string) => c.trim()).filter(Boolean) || [],
+                        homeroomGrade: isHomeroom ? teacher.homeroomGrade : null,
+                        homeroomSection: isHomeroom ? teacher.homeroomSection : null,
                     }, token);
 
                     if (registrationResult.success) {

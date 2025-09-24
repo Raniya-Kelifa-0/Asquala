@@ -21,15 +21,12 @@ async function sendSms(phoneNumber: string, message: string) {
 
   try {
     const response = await fetch(url, { method: 'GET' });
-    const result = await response.json();
-
-    if (response.ok && (result.success || result.code === '0')) {
-      console.log('SMS sent successfully to:', normalizedPhone);
-      return { success: true };
-    } else {
-      console.error('Failed to send SMS:', result);
-      return { success: false, error: result.message || 'Unknown SMS API error' };
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || 'Unknown SMS API error');
     }
+    console.log('SMS sent successfully to:', normalizedPhone);
+    return { success: true };
   } catch (error) {
     console.error('Error sending SMS:', error);
     return { success: false, error: 'Failed to connect to SMS service.' };
@@ -50,8 +47,14 @@ export async function POST(req: NextRequest) {
     if (!phoneNumber) {
       return NextResponse.json({ error: 'Phone number is required to set it as a password.' }, { status: 400 });
     }
-    body.password = phoneNumber;
-
+    
+    const payload = {
+        ...body,
+        password: phoneNumber, // Use phone number as password
+        homeroomGrade: body.isHomeroomTeacher ? body.homeroomGrade : null,
+        homeroomSection: body.isHomeroomTeacher ? body.homeroomSection : null,
+    };
+    
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     if (!backendApiUrl) {
       console.error('Backend API URL is not defined in environment variables.');
@@ -65,7 +68,7 @@ export async function POST(req: NextRequest) {
         'Authorization': authorization,
         'ngrok-skip-browser-warning': 'true',
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
