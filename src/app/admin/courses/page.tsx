@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -27,7 +28,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface Course {
   id: string;
   title: string;
-  description: string;
   category: string;
   grade: number | string;
   teacher?: string;
@@ -49,16 +49,14 @@ const CourseTableSkeleton = () => (
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead><Skeleton className="h-5 w-20" /></TableHead>
                             <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                            <TableHead><Skeleton className="h-5 w-16" /></TableHead>
-                            <TableHead><Skeleton className="h-5 w-16" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {[...Array(3)].map((_, i) => (
                             <TableRow key={i}>
-                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-full" /></TableCell>
@@ -78,7 +76,6 @@ const CourseTable = ({ courses }: { courses: Course[] }) => (
       <TableHeader>
         <TableRow>
           <TableHead>Title</TableHead>
-          <TableHead>Description</TableHead>
           <TableHead>Category</TableHead>
           <TableHead>Teacher</TableHead>
         </TableRow>
@@ -87,7 +84,6 @@ const CourseTable = ({ courses }: { courses: Course[] }) => (
         {courses.map((course) => (
           <TableRow key={course.id}>
             <TableCell className="font-medium">{course.title}</TableCell>
-            <TableCell>{course.description}</TableCell>
             <TableCell>
               <Badge variant="outline">{course.category}</Badge>
             </TableCell>
@@ -185,7 +181,7 @@ export default function AdminCoursesPage() {
        <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold font-headline">
-            Courses
+            Classes & Subjects
           </h1>
           <p className="text-muted-foreground">
             View and manage all courses in the system, organized by grade.

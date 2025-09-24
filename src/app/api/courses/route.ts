@@ -1,8 +1,6 @@
 
 import { NextResponse } from 'next/server';
-import { users } from '@/lib/data';
-
-const teachers = users.filter(user => user.role === 'teacher');
+import type { User } from '@/lib/types';
 
 const naturalScienceCategories = ['Mathematics', 'Science', 'Computer Science', 'Physics', 'Chemistry', 'Biology'];
 const socialScienceCategories = ['Social Studies', 'Geography', 'History', 'Economics', 'Citizenship & Ethics'];
@@ -31,46 +29,61 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
     }
 
-    const response = await fetch(`${backendApiUrl}/courses`, {
-      headers: {
-        'ngrok-skip-browser-warning': 'true',
-        'Authorization': authorization,
-      },
-      cache: 'no-store'
+    const [coursesRes, usersRes] = await Promise.all([
+        fetch(`${backendApiUrl}/courses`, {
+            headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': authorization },
+            cache: 'no-store'
+        }),
+        fetch(`${backendApiUrl}/users`, {
+            headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': authorization },
+            cache: 'no-store'
+        })
+    ]);
+
+    if (!coursesRes.ok) {
+      const errorText = await coursesRes.text();
+      return NextResponse.json({ error: `Failed to fetch courses: ${errorText}` }, { status: coursesRes.status });
+    }
+    if (!usersRes.ok) {
+        const errorText = await usersRes.text();
+        return NextResponse.json({ error: `Failed to fetch users: ${errorText}` }, { status: usersRes.status });
+    }
+
+    const coursesData = await coursesRes.json();
+    const usersData = await usersRes.json();
+
+    const courses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+    const users = Array.isArray(usersData) ? usersData : usersData.users;
+    
+    if (!Array.isArray(courses)) {
+      return NextResponse.json({ error: "Unexpected course data format from backend." }, { status: 500 });
+    }
+    if (!Array.isArray(users)) {
+        return NextResponse.json({ error: "Unexpected user data format from backend." }, { status: 500 });
+    }
+    
+    const teachers: User[] = users.filter((user: User) => user.role === 'teacher');
+
+    const coursesWithDetails = courses.map(course => {
+      const courseGrade = `Grade ${course.grade}`;
+      const teacher = teachers.find(t => {
+        const subjects = Array.isArray(t.subjects) ? t.subjects : (t.subjects ? [t.subjects] : []);
+        const classes = Array.isArray(t.classestaught) ? t.classestaught : (t.classestaught ? [t.classestaught] : []);
+        
+        const teachesSubject = subjects.includes(course.title);
+        const teachesGrade = classes.some(c => c.startsWith(courseGrade));
+
+        return teachesSubject && teachesGrade;
+      });
+
+      return {
+        ...course,
+        teacher: teacher ? teacher.name : 'Not Assigned',
+        stream: getStream(course.category),
+      }
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`Backend fetch failed: ${response.status} ${errorText}`);
-      let errorJson = { error: `Failed to fetch from backend: ${errorText}` };
-       try {
-        errorJson = JSON.parse(errorText);
-      } catch (e) {}
-      return NextResponse.json(errorJson, { status: response.status });
-    }
-
-    const data = await response.json();
-    const courses = Array.isArray(data) ? data : data.courses;
-
-    if (!Array.isArray(courses)) {
-      return NextResponse.json({ error: "Unexpected data format from backend. Expected an array of courses." }, { status: 500 });
-    }
-
-    const teacherNames = teachers.map(t => t.name);
-
-    if (teacherNames.length === 0) {
-      console.warn("No teachers found in the data. Assigning 'Not Assigned'.");
-    }
-
-    const coursesWithDetails = courses.map(course => ({
-      ...course,
-      teacher: teacherNames.length > 0 
-        ? teacherNames[Math.floor(Math.random() * teacherNames.length)] 
-        : 'Not Assigned',
-      stream: getStream(course.category),
-    }));
-
-    const finalData = !Array.isArray(data) ? { ...data, courses: coursesWithDetails } : coursesWithDetails;
+    const finalData = !Array.isArray(coursesData) ? { ...coursesData, courses: coursesWithDetails } : coursesWithDetails;
 
     return NextResponse.json(finalData);
   } catch (error: any) {
