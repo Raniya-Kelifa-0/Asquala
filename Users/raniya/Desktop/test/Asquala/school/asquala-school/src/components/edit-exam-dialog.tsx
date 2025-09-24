@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import type { Exam } from "@/lib/types";
+import type { Exam, User } from "@/lib/types";
 
 interface EditExamDialogProps {
   open: boolean;
@@ -36,21 +36,23 @@ interface EditExamDialogProps {
 }
 
 export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: EditExamDialogProps) {
-  const [date, setDate] = useState<Date | undefined>(exam.startDate);
+  const [date, setDate] = useState<Date | undefined>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
-      name: exam.name,
-      grade: exam.grade,
-      section: exam.section,
-      subject: exam.subject,
-      status: exam.status,
+      name: '',
+      grade: '',
+      section: '',
+      subject: '',
+      status: '',
   });
 
+  const [students, setStudents] = useState<User[]>([]);
+
   useEffect(() => {
-    if (exam) {
+    if (open) {
         setFormData({
             name: exam.name,
             grade: exam.grade,
@@ -59,11 +61,48 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
             status: exam.status,
         });
         setDate(exam.startDate);
+
+        const fetchStudents = async () => {
+            try {
+                const token = localStorage.getItem('authToken');
+                if (!token) throw new Error('Authentication token not found.');
+                
+                const response = await fetch('/api/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Failed to fetch students');
+                
+                const data = await response.json();
+                const studentUsers = (Array.isArray(data) ? data : data.users).filter((user: User) => user.role === 'student');
+                setStudents(studentUsers);
+            } catch (err: any) {
+                setError(err.message);
+            }
+        };
+        fetchStudents();
     }
-  }, [exam]);
+  }, [exam, open]);
+
+  const gradeOptions = useMemo(() => {
+    const grades = [...new Set(students.map(s => s.grade).filter(Boolean))];
+    return grades.sort((a, b) => (parseInt(a!.replace('Grade ', '')) - parseInt(b!.replace('Grade ', ''))));
+  }, [students]);
+
+  const sectionOptions = useMemo(() => {
+    if (!formData.grade) return [];
+    const sections = [...new Set(students.filter(s => s.grade === formData.grade).map(s => s.section).filter(Boolean))];
+    return sections.sort();
+  }, [students, formData.grade]);
 
   const handleChange = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+        const newState = { ...prev, [field]: value };
+        // If grade is changed, reset section
+        if (field === 'grade' && value !== prev.grade) {
+            newState.section = '';
+        }
+        return newState;
+    });
   };
 
   const handleUpdateExam = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -139,13 +178,9 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
                   <SelectValue placeholder="Select a grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Grade 6">Grade 6</SelectItem>
-                  <SelectItem value="Grade 7">Grade 7</SelectItem>
-                  <SelectItem value="Grade 8">Grade 8</SelectItem>
-                  <SelectItem value="Grade 9">Grade 9</SelectItem>
-                  <SelectItem value="Grade 10">Grade 10</SelectItem>
-                  <SelectItem value="Grade 11">Grade 11</SelectItem>
-                  <SelectItem value="Grade 12">Grade 12</SelectItem>
+                  {gradeOptions.map(g => (
+                    <SelectItem key={g} value={g!}>{g}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -153,7 +188,16 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
               <Label htmlFor="section" className="text-right">
                 Section
               </Label>
-              <Input id="section" name="section" value={formData.section} onChange={(e) => handleChange('section', e.target.value)} className="col-span-3" required />
+               <Select name="section-select" value={formData.section} onValueChange={(value) => handleChange('section', value)} required disabled={!formData.grade}>
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a section" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sectionOptions.map(s => (
+                    <SelectItem key={s} value={s!}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subject" className="text-right">

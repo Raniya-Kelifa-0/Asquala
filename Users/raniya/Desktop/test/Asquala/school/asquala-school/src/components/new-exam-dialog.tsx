@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +26,7 @@ import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import type { User } from "@/lib/types";
 
 interface NewExamDialogProps {
   open: boolean;
@@ -38,6 +39,43 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  
+  const [students, setStudents] = useState<User[]>([]);
+  const [selectedGrade, setSelectedGrade] = useState<string>('');
+
+  useEffect(() => {
+    if (open) {
+      const fetchStudents = async () => {
+        try {
+          const token = localStorage.getItem('authToken');
+          if (!token) throw new Error('Authentication token not found.');
+          
+          const response = await fetch('/api/users', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (!response.ok) throw new Error('Failed to fetch students');
+          
+          const data = await response.json();
+          const studentUsers = (Array.isArray(data) ? data : data.users).filter((user: User) => user.role === 'student');
+          setStudents(studentUsers);
+        } catch (err: any) {
+          setError(err.message);
+        }
+      };
+      fetchStudents();
+    }
+  }, [open]);
+
+  const gradeOptions = useMemo(() => {
+    const grades = [...new Set(students.map(s => s.grade).filter(Boolean))];
+    return grades.sort((a, b) => (parseInt(a!.replace('Grade ', '')) - parseInt(b!.replace('Grade ', ''))));
+  }, [students]);
+
+  const sectionOptions = useMemo(() => {
+    if (!selectedGrade) return [];
+    const sections = [...new Set(students.filter(s => s.grade === selectedGrade).map(s => s.section).filter(Boolean))];
+    return sections.sort();
+  }, [students, selectedGrade]);
 
   const handleScheduleExam = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +85,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     const form = event.currentTarget;
     const name = (form.elements.namedItem("exam-name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
-    const section = (form.elements.namedItem("section") as HTMLInputElement).value;
+    const section = (form.elements.namedItem("section-select") as HTMLInputElement).value;
     const subject = (form.elements.namedItem("subject") as HTMLInputElement).value;
     const startDate = date;
 
@@ -91,6 +129,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         onExamScheduled();
         form.reset();
         setDate(new Date());
+        setSelectedGrade('');
         onOpenChange(false);
     } catch (err: any) {
         setError(err.message);
@@ -120,26 +159,31 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="grade-select" className="text-right">
                 Grade
               </Label>
-              <Select name="grade-select" required>
+              <Select name="grade-select" required onValueChange={setSelectedGrade}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Grade 6">Grade 6</SelectItem>
-                  <SelectItem value="Grade 7">Grade 7</SelectItem>
-                  <SelectItem value="Grade 8">Grade 8</SelectItem>
-                  <SelectItem value="Grade 9">Grade 9</SelectItem>
-                  <SelectItem value="Grade 10">Grade 10</SelectItem>
-                  <SelectItem value="Grade 11">Grade 11</SelectItem>
-                  <SelectItem value="Grade 12">Grade 12</SelectItem>
+                  {gradeOptions.map(grade => (
+                    <SelectItem key={grade} value={grade!}>{grade}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="section" className="text-right">
+              <Label htmlFor="section-select" className="text-right">
                 Section
               </Label>
-              <Input id="section" name="section" className="col-span-3" required />
+              <Select name="section-select" required disabled={!selectedGrade}>
+                 <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a section" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sectionOptions.map(section => (
+                    <SelectItem key={section} value={section!}>{section}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="subject" className="text-right">
