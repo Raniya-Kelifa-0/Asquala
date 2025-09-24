@@ -38,7 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { format, differenceInDays, startOfDay } from "date-fns";
+import { format, differenceInDays, startOfDay, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { NewExamDialog } from "@/components/new-exam-dialog";
 import type { Exam } from "@/lib/types";
@@ -107,24 +107,31 @@ const ExamTableSkeleton = () => (
     </div>
 );
 
+// Helper to parse date from environment variables safely
+const parseEnvDate = (dateString: string | undefined): Date => {
+  if (!dateString) return new Date('invalid'); // Return an invalid date if env var is missing
+  // parseISO expects 'YYYY-MM-DD' which is what we have in .env
+  return parseISO(dateString);
+};
+
 const nationalExams = [
   {
     id: 'nat-exam-6',
     name: 'Grade 6 National Exam',
     grade: 'Grade 6',
-    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_6_EXAM || new Date()),
+    startDate: parseEnvDate(process.env.NEXT_PUBLIC_GRADE_6_EXAM),
   },
   {
     id: 'nat-exam-8',
     name: 'Grade 8 Regional Exam',
     grade: 'Grade 8',
-    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_8_EXAM || new Date()),
+    startDate: parseEnvDate(process.env.NEXT_PUBLIC_GRADE_8_EXAM),
   },
   {
     id: 'nat-exam-12',
     name: 'ESSLE (Grade 12 National Exam)',
     grade: 'Grade 12',
-    startDate: new Date(process.env.NEXT_PUBLIC_GRADE_12_EXAM || new Date()),
+    startDate: parseEnvDate(process.env.NEXT_PUBLIC_GRADE_12_EXAM),
   },
 ];
 
@@ -342,23 +349,30 @@ export default function ExamsPage() {
         </TabsContent>
         <TabsContent value="national" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {nationalExams.map(exam => (
-                    <Card key={exam.id} className="flex flex-col">
-                        <CardHeader>
-                            <CardTitle>{exam.name}</CardTitle>
-                            <CardDescription>{exam.grade}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex-grow flex items-center justify-center">
-                            <Countdown date={exam.startDate} />
-                        </CardContent>
-                        <CardContent>
-                            <div className="flex items-center text-sm text-muted-foreground">
-                                <Clock className="mr-2 h-4 w-4" />
-                                <span>Scheduled for: {isNaN(exam.startDate.getTime()) ? 'Date not set' : format(exam.startDate, 'PPP')}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
+                {nationalExams.map(exam => {
+                    const isDateValid = !isNaN(exam.startDate.getTime());
+                    return (
+                        <Card key={exam.id} className="flex flex-col">
+                            <CardHeader>
+                                <CardTitle>{exam.name}</CardTitle>
+                                <CardDescription>{exam.grade}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex-grow flex items-center justify-center">
+                                {isDateValid ? <Countdown date={exam.startDate} /> : 
+                                <div className="text-center bg-muted text-muted-foreground p-3 rounded-lg w-40 h-40 flex flex-col items-center justify-center">
+                                    <div className="text-lg font-bold">Not Set</div>
+                                </div>
+                                }
+                            </CardContent>
+                            <CardContent>
+                                <div className="flex items-center text-sm text-muted-foreground">
+                                    <Clock className="mr-2 h-4 w-4" />
+                                    <span>Scheduled for: {isDateValid ? format(exam.startDate, 'PPP') : 'Date not set'}</span>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )
+                })}
             </div>
              {nationalExams.length === 0 && (
               <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
