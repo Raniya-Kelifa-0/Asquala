@@ -52,11 +52,15 @@ const Countdown = ({ date }: { date: Date }) => {
     const calculateDays = () => {
       const today = new Date();
       const examDate = new Date(date);
-      const daysRemaining = differenceInDays(examDate, today) + 1;
+      // Add 1 to make the countdown inclusive
+      const daysRemaining = differenceInDays(examDate, today) + 1; 
       setDays(daysRemaining > 0 ? daysRemaining : 0);
     };
 
     calculateDays();
+    // Re-calculate every hour to keep it up-to-date without constant re-renders
+    const interval = setInterval(calculateDays, 1000 * 60 * 60); 
+    return () => clearInterval(interval);
   }, [date]);
 
   return (
@@ -98,9 +102,30 @@ const ExamTableSkeleton = () => (
     </div>
 );
 
+const nationalExams = [
+  {
+    id: 'nat-exam-6',
+    name: 'Grade 6 National Exam',
+    grade: 'Grade 6',
+    startDate: new Date(process.env.GRADE_6_EXAM || new Date()),
+  },
+  {
+    id: 'nat-exam-8',
+    name: 'Grade 8 Regional Exam',
+    grade: 'Grade 8',
+    startDate: new Date(process.env.GRADE_8_EXAM || new Date()),
+  },
+  {
+    id: 'nat-exam-12',
+    name: 'ESSLE (Grade 12 National Exam)',
+    grade: 'Grade 12',
+    startDate: new Date(process.env.GRADE_12_EXAM || new Date()),
+  },
+];
+
 
 export default function ExamsPage() {
-  const [exams, setExams] = useState<Exam[]>([]);
+  const [schoolExams, setSchoolExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -128,7 +153,7 @@ export default function ExamsPage() {
           startDate: new Date(exam.startdate),
           endDate: new Date(exam.enddate),
       }));
-      setExams(formattedExams.sort((a: Exam,b: Exam) => b.startDate.getTime() - a.startDate.getTime()));
+      setSchoolExams(formattedExams.sort((a: Exam,b: Exam) => b.startDate.getTime() - a.startDate.getTime()));
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         setError(err.message);
@@ -175,9 +200,6 @@ export default function ExamsPage() {
     fetchExams();
   };
   
-  const nationalExams = exams.filter(e => e.name.toLowerCase().includes('national') || e.name.toLowerCase().includes('regional') || e.name.toLowerCase().includes('essle'));
-  const schoolExams = exams.filter(e => !nationalExams.some(ne => ne.id === e.id));
-
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -314,30 +336,28 @@ export default function ExamsPage() {
             </Card>
         </TabsContent>
         <TabsContent value="national" className="mt-6">
-             {isLoading ? <Skeleton className="h-48 w-full" /> : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {nationalExams.map(exam => (
-                        <Card key={exam.id} className="flex flex-col">
-                            <CardHeader>
-                                <CardTitle>{exam.name}</CardTitle>
-                                <CardDescription>{exam.grade}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow flex items-center justify-center">
-                                <Countdown date={exam.startDate} />
-                            </CardContent>
-                            <CardContent>
-                                <div className="flex items-center text-sm text-muted-foreground">
-                                    <Clock className="mr-2 h-4 w-4" />
-                                    <span>Scheduled for: {format(exam.startDate, 'PPP')}</span>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-             )}
-             {!isLoading && nationalExams.length === 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {nationalExams.map(exam => (
+                    <Card key={exam.id} className="flex flex-col">
+                        <CardHeader>
+                            <CardTitle>{exam.name}</CardTitle>
+                            <CardDescription>{exam.grade}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow flex items-center justify-center">
+                            <Countdown date={exam.startDate} />
+                        </CardContent>
+                        <CardContent>
+                            <div className="flex items-center text-sm text-muted-foreground">
+                                <Clock className="mr-2 h-4 w-4" />
+                                <span>Scheduled for: {format(exam.startDate, 'PPP')}</span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+             {nationalExams.length === 0 && (
               <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
-                  <p>No national exams have been scheduled yet.</p>
+                  <p>National exam dates are not set.</p>
               </div>
             )}
         </TabsContent>
