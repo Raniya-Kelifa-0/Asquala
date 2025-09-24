@@ -36,14 +36,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { format, differenceInDays, startOfDay, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { NewExamDialog } from "@/components/new-exam-dialog";
+import { EditExamDialog } from "@/components/edit-exam-dialog";
 import type { Exam } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 const Countdown = ({ date }: { date: Date }) => {
   const [days, setDays] = useState(0);
@@ -55,11 +67,8 @@ const Countdown = ({ date }: { date: Date }) => {
         return;
       }
       
-      // Get today's date at midnight UTC
       const today = new Date();
       const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-
-      // Get the exam date at midnight UTC
       const examDateUTC = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 
       const diffTime = examDateUTC.getTime() - todayUTC.getTime();
@@ -69,11 +78,9 @@ const Countdown = ({ date }: { date: Date }) => {
     };
 
     calculateDays();
-
-    const interval = setInterval(calculateDays, 1000 * 60 * 60); // Recalculate every hour
+    const interval = setInterval(calculateDays, 1000 * 60 * 60);
     return () => clearInterval(interval);
   }, [date]);
-
 
   return (
     <div className="text-center bg-primary text-primary-foreground p-3 rounded-lg w-40 h-40 flex flex-col items-center justify-center shadow-lg">
@@ -82,8 +89,6 @@ const Countdown = ({ date }: { date: Date }) => {
     </div>
   );
 };
-
-
 
 const ExamTableSkeleton = () => (
     <div className="space-y-4">
@@ -116,10 +121,8 @@ const ExamTableSkeleton = () => (
     </div>
 );
 
-// Helper to parse date from environment variables safely
 const parseEnvDate = (dateString: string | undefined): Date => {
-  if (!dateString) return new Date('invalid'); // Return an invalid date if env var is missing
-  // parseISO correctly handles 'YYYY-MM-DD' and interprets it as UTC midnight
+  if (!dateString) return new Date('invalid');
   return parseISO(dateString);
 };
 
@@ -149,7 +152,11 @@ export default function ExamsPage() {
   const [schoolExams, setSchoolExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isNewExamDialogOpen, setIsNewExamDialogOpen] = useState(false);
+  const [isEditExamDialogOpen, setIsEditExamDialogOpen] = useState(false);
+  const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
+  const [examToDelete, setExamToDelete] = useState<Exam | null>(null);
+  const { toast } = useToast();
     
   const fetchExams = async (signal?: AbortSignal) => {
     try {
@@ -168,7 +175,6 @@ export default function ExamsPage() {
       }
 
       const data = await response.json();
-      // Ensure dates are converted from strings
       const formattedExams = data.map((exam: any) => ({
           ...exam,
           startDate: new Date(exam.startdate),
@@ -217,8 +223,50 @@ export default function ExamsPage() {
     document.body.removeChild(link);
   };
 
-  const handleExamScheduled = () => {
+  const handleExamModified = () => {
     fetchExams();
+  };
+
+  const handleEditClick = (exam: Exam) => {
+    setSelectedExam(exam);
+    setIsEditExamDialogOpen(true);
+  };
+
+  const handleDeleteClick = (exam: Exam) => {
+    setExamToDelete(exam);
+  };
+
+  const confirmDelete = async () => {
+    if (!examToDelete) return;
+
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) throw new Error('Authentication token not found.');
+      
+      const response = await fetch(`/api/exams/${examToDelete.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to delete exam');
+      }
+
+      toast({
+        title: "Exam Deleted",
+        description: `Successfully removed ${examToDelete.name} from the schedule.`,
+      });
+      fetchExams();
+    } catch (err: any) {
+       toast({
+        title: "Error",
+        description: `Could not delete exam: ${err.message}`,
+        variant: "destructive",
+      });
+    } finally {
+      setExamToDelete(null);
+    }
   };
   
   return (
@@ -266,7 +314,7 @@ export default function ExamsPage() {
             </DialogContent>
           </Dialog>
 
-          <Button onClick={() => setIsDialogOpen(true)}>
+          <Button onClick={() => setIsNewExamDialogOpen(true)}>
             <CalendarPlus className="mr-2 h-4 w-4" />
             Schedule School Exam
           </Button>
@@ -274,10 +322,39 @@ export default function ExamsPage() {
       </div>
 
       <NewExamDialog
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        onExamScheduled={handleExamScheduled}
+        open={isNewExamDialogOpen}
+        onOpenChange={setIsNewExamDialogOpen}
+        onExamScheduled={handleExamModified}
       />
+
+      {selectedExam && (
+        <EditExamDialog
+            open={isEditExamDialogOpen}
+            onOpenChange={setIsEditExamDialogOpen}
+            exam={selectedExam}
+            onExamUpdated={handleExamModified}
+        />
+      )}
+
+      <AlertDialog open={!!examToDelete} onOpenChange={(open) => !open && setExamToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the exam &quot;<strong>{examToDelete?.name}</strong>&quot;. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setExamToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={confirmDelete}
+            >
+              Delete Exam
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Tabs defaultValue="school">
         <TabsList>
@@ -335,10 +412,9 @@ export default function ExamsPage() {
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
                                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  <DropdownMenuItem>View Results</DropdownMenuItem>
-                                  <DropdownMenuItem>Edit Details</DropdownMenuItem>
-                                  <DropdownMenuItem className="text-destructive">
-                                  Cancel Exam
+                                  <DropdownMenuItem onSelect={() => handleEditClick(exam)}>Edit Details</DropdownMenuItem>
+                                  <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(exam)}>
+                                    Cancel Exam
                                   </DropdownMenuItem>
                               </DropdownMenuContent>
                               </DropdownMenu>
