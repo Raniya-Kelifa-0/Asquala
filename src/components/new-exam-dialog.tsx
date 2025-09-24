@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Exam } from "@/lib/types";
 import {
   Select,
   SelectContent,
@@ -21,45 +21,82 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Loader2 } from "lucide-react";
 import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface NewExamDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onExamScheduled: (exam: Exam) => void;
+  onExamScheduled: () => void;
 }
 
 export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDialogProps) {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
 
-  const handleScheduleExam = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleScheduleExam = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
     const form = event.currentTarget;
     const name = (form.elements.namedItem("exam-name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
     const section = (form.elements.namedItem("section") as HTMLInputElement).value;
     const subject = (form.elements.namedItem("subject") as HTMLInputElement).value;
-    const startDate = date || new Date();
+    const startDate = date;
 
-    const newExam: Exam = {
-      id: `exam-${Date.now()}`,
+    if (!startDate) {
+        setError("Please select a date for the exam.");
+        setIsLoading(false);
+        return;
+    }
+
+    const examPayload = {
       name,
       grade,
       section,
       subject,
-      startDate,
-      endDate: startDate,
+      startdate: format(startDate, 'yyyy-MM-dd'),
+      enddate: format(startDate, 'yyyy-MM-dd'),
       status: "Scheduled",
     };
 
-    onExamScheduled(newExam);
-    form.reset();
-    setDate(new Date());
-    onOpenChange(false);
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/exams', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(examPayload)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to schedule exam');
+        }
+
+        toast({
+            title: "Exam Scheduled!",
+            description: `The exam "${name}" has been added to the calendar.`,
+        });
+
+        onExamScheduled();
+        form.reset();
+        setDate(new Date());
+        onOpenChange(false);
+    } catch (err: any) {
+        setError(err.message);
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -119,7 +156,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
                   <Button
                     variant={"outline"}
                     className={cn(
-                      "w-[280px] justify-start text-left font-normal",
+                      "col-span-3 justify-start text-left font-normal",
                       !date && "text-muted-foreground"
                     )}
                   >
@@ -137,9 +174,13 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
                 </PopoverContent>
               </Popover>
             </div>
+            {error && <p className="col-span-4 text-center text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>
-            <Button type="submit">Schedule Exam</Button>
+            <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? "Scheduling..." : "Schedule Exam"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
