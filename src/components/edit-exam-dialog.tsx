@@ -26,7 +26,7 @@ import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import type { Exam, User } from "@/lib/types";
+import type { Exam, User, Course } from "@/lib/types";
 
 interface EditExamDialogProps {
   open: boolean;
@@ -50,6 +50,8 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
   });
 
   const [students, setStudents] = useState<User[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+
 
   useEffect(() => {
     if (open) {
@@ -62,24 +64,33 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
         });
         setDate(exam.startDate);
 
-        const fetchStudents = async () => {
+        const fetchData = async () => {
             try {
                 const token = localStorage.getItem('authToken');
                 if (!token) throw new Error('Authentication token not found.');
                 
-                const response = await fetch('/api/users', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (!response.ok) throw new Error('Failed to fetch students');
+                const [usersRes, coursesRes] = await Promise.all([
+                    fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
                 
-                const data = await response.json();
-                const studentUsers = (Array.isArray(data) ? data : data.users).filter((user: User) => user.role === 'student');
+                if (!usersRes.ok) throw new Error('Failed to fetch students');
+                if (!coursesRes.ok) throw new Error('Failed to fetch courses');
+                
+                const usersData = await usersRes.json();
+                const coursesData = await coursesRes.json();
+
+                const studentUsers = (Array.isArray(usersData) ? usersData : usersData.users).filter((user: User) => user.role === 'student');
+                const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+                
                 setStudents(studentUsers);
+                setCourses(allCourses);
+
             } catch (err: any) {
                 setError(err.message);
             }
         };
-        fetchStudents();
+        fetchData();
     }
   }, [exam, open]);
 
@@ -94,12 +105,19 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     return sections.sort();
   }, [students, formData.grade]);
 
+  const subjectOptions = useMemo(() => {
+    if (!formData.grade) return [];
+    const gradeNumber = formData.grade.replace('Grade ', '');
+    const subjects = [...new Set(courses.filter(c => String(c.grade) === gradeNumber).map(c => c.title))];
+    return subjects.sort();
+  }, [courses, formData.grade]);
+
   const handleChange = (field: keyof typeof formData, value: string) => {
     setFormData(prev => {
         const newState = { ...prev, [field]: value };
-        // If grade is changed, reset section
-        if (field === 'grade' && value !== prev.grade) {
+        if (field === 'grade') {
             newState.section = '';
+            newState.subject = '';
         }
         return newState;
     });
@@ -203,7 +221,16 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
               <Label htmlFor="subject" className="text-right">
                 Subject
               </Label>
-              <Input id="subject" name="subject" value={formData.subject} onChange={(e) => handleChange('subject', e.target.value)} className="col-span-3" required />
+              <Select name="subject-select" value={formData.subject} onValueChange={(value) => handleChange('subject', value)} required disabled={!formData.grade}>
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Select a subject" />
+                </SelectTrigger>
+                <SelectContent>
+                  {subjectOptions.map(s => (
+                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="date" className="text-right">
