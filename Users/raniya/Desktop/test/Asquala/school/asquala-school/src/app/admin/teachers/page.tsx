@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -84,6 +85,7 @@ export default function AdminTeachersPage() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
 
   const fetchTeachers = async (signal?: AbortSignal) => {
     try {
@@ -115,6 +117,15 @@ export default function AdminTeachersPage() {
       if (err.name !== 'AbortError') {
         console.error("An error occurred while fetching teachers:", err);
         setError(err.message);
+        if (err.message.includes('Invalid token')) {
+            toast({
+                title: "Session Expired",
+                description: "Your session has expired. Please log in again.",
+                variant: "destructive",
+            });
+            localStorage.removeItem('authToken');
+            router.push('/login');
+        }
       }
     } finally {
       setIsLoading(false);

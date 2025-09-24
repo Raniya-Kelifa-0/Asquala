@@ -182,8 +182,8 @@ export default function AdminTeachersPage() {
   }, [searchTerm, teachers]);
 
   const handleDownloadTemplate = () => {
-    const csvHeader = "name,email,phoneNumber,subjects,classesTaught\n";
-    const csvExample = "Jane Doe,j.doe@example.com,0911223344,\"Physics,Chemistry\",\"Grade 9A,Grade 10B\"\n";
+    const csvHeader = "name,email,phoneNumber,subjects,classesTaught,isHomeroomTeacher,homeroomGrade,homeroomSection\n";
+    const csvExample = "Jane Doe,j.doe@example.com,0911223344,\"Physics,Chemistry\",\"Grade 9A,Grade 10B\",TRUE,Grade 9,A\n";
     const csvContent = csvHeader + csvExample;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
@@ -268,7 +268,7 @@ export default function AdminTeachersPage() {
                         <div className="grid gap-4 py-4">
                             <div className="flex flex-col gap-2 p-4 rounded-lg border bg-muted/50">
                                 <p className="text-sm text-muted-foreground">
-                                    Ensure your file has columns for: <strong>name</strong>, <strong>email</strong>, <strong>phoneNumber</strong>, <strong>subjects</strong> (comma-separated), and <strong>classesTaught</strong> (comma-separated).
+                                    Your file needs columns for: <strong>name</strong>, <strong>email</strong>, <strong>phoneNumber</strong>, <strong>subjects</strong> (comma-separated), <strong>classesTaught</strong> (comma-separated). Optionally, add <strong>isHomeroomTeacher</strong> (TRUE/FALSE), <strong>homeroomGrade</strong>, and <strong>homeroomSection</strong>.
                                 </p>
                                 <Button type="button" variant="secondary" onClick={handleDownloadTemplate}>
                                     <Download className="mr-2 h-4 w-4"/>
@@ -404,7 +404,3 @@ export default function AdminTeachersPage() {
     </>
   );
 }
-
-    
-
-    
