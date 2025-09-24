@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -46,6 +46,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { format, parseISO } from "date-fns";
@@ -92,33 +98,12 @@ const Countdown = ({ date }: { date: Date }) => {
 
 const ExamTableSkeleton = () => (
     <div className="space-y-4">
-        <div className="border rounded-lg">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-16" /></TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {[...Array(3)].map((_, i) => (
-                        <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+        <div className="border rounded-lg p-4">
+            <Skeleton className="h-8 w-1/3 mb-4" />
+            <div className="space-y-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+            </div>
         </div>
     </div>
 );
@@ -182,8 +167,9 @@ export default function ExamsPage() {
           startDate: new Date(exam.startdate),
           endDate: new Date(exam.enddate),
       }));
-      setSchoolExams(formattedExams.sort((a: Exam,b: Exam) => b.startDate.getTime() - a.startDate.getTime()));
-    } catch (err: any) {
+      setSchoolExams(formattedExams);
+    } catch (err: any)
+{
       if (err.name !== 'AbortError') {
         setError(err.message);
       }
@@ -197,6 +183,36 @@ export default function ExamsPage() {
     fetchExams(controller.signal);
     return () => controller.abort();
   }, []);
+
+  const groupedExamsByGrade = useMemo(() => {
+    const grouped = schoolExams.reduce((acc, exam) => {
+        const grade = exam.grade || 'Unassigned';
+        if (!acc[grade]) {
+            acc[grade] = [];
+        }
+        acc[grade].push(exam);
+        return acc;
+    }, {} as Record<string, Exam[]>);
+
+    // Sort exams within each grade by date
+    for (const grade in grouped) {
+        grouped[grade].sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+    }
+    
+    // Sort grades
+    const sortedGrades = Object.keys(grouped).sort((a, b) => {
+        const gradeA = parseInt(a.replace(/\D/g, ''));
+        const gradeB = parseInt(b.replace(/\D/g, ''));
+        return (isNaN(gradeA) ? 999 : gradeA) - (isNaN(gradeB) ? 999 : gradeB);
+    });
+
+    const sortedGrouped: Record<string, Exam[]> = {};
+    for (const grade of sortedGrades) {
+        sortedGrouped[grade] = grouped[grade];
+    }
+    return sortedGrouped;
+
+  }, [schoolExams]);
   
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -366,71 +382,82 @@ export default function ExamsPage() {
          <TabsContent value="school" className="mt-6">
             <Card>
                 <CardHeader>
-                <CardTitle>Scheduled School Exams</CardTitle>
-                <CardDescription>
-                    A list of all upcoming and completed internal school exams.
-                </CardDescription>
+                    <CardTitle>Scheduled School Exams</CardTitle>
+                    <CardDescription>
+                        A list of all upcoming and completed internal school exams, grouped by grade.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
-                {isLoading ? (
-                  <ExamTableSkeleton />
-                ) : error ? (
-                  <div className="text-center text-destructive p-8">{error}</div>
-                ) : (
-                  <Table>
-                      <TableHeader>
-                      <TableRow>
-                          <TableHead>Exam Name</TableHead>
-                          <TableHead>Grade</TableHead>
-                          <TableHead>Section</TableHead>
-                          <TableHead>Subject</TableHead>
-                          <TableHead>Date</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                      {schoolExams.map((exam) => (
-                          <TableRow key={exam.id}>
-                          <TableCell className="font-medium">{exam.name}</TableCell>
-                          <TableCell>{exam.grade}</TableCell>
-                          <TableCell>{exam.section}</TableCell>
-                          <TableCell>{exam.subject}</TableCell>
-                          <TableCell>
-                              {format(exam.startDate, "PPP")}
-                          </TableCell>
-                          <TableCell>
-                              <Badge variant="outline" className={cn("capitalize", getStatusVariant(exam.status))}>
-                              {exam.status}
-                              </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                              <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <span className="sr-only">Open menu</span>
-                                  <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                  <DropdownMenuItem onSelect={() => handleEditClick(exam)}>Edit Details</DropdownMenuItem>
-                                  <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(exam)}>
-                                    Cancel Exam
-                                  </DropdownMenuItem>
-                              </DropdownMenuContent>
-                              </DropdownMenu>
-                          </TableCell>
-                          </TableRow>
-                      ))}
-                      </TableBody>
-                  </Table>
-                )}
-                {!isLoading && !error && schoolExams.length === 0 && (
-                    <div className="text-center py-16 text-muted-foreground">
-                        <p>No school exams have been scheduled yet.</p>
-                    </div>
-                )}
+                    {isLoading ? (
+                    <ExamTableSkeleton />
+                    ) : error ? (
+                    <div className="text-center text-destructive p-8">{error}</div>
+                    ) : (
+                    <Accordion type="multiple" className="w-full space-y-4" defaultValue={Object.keys(groupedExamsByGrade)}>
+                        {Object.entries(groupedExamsByGrade).map(([grade, examsInGrade]) => (
+                            <AccordionItem value={grade} key={grade} className="border rounded-lg">
+                                <AccordionTrigger className="px-4 py-3 hover:no-underline">
+                                    <h3 className="text-lg font-semibold">{grade}</h3>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-2 pb-2">
+                                     <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Exam Name</TableHead>
+                                                <TableHead>Section</TableHead>
+                                                <TableHead className="w-[40%]">Subject(s)</TableHead>
+                                                <TableHead>Date</TableHead>
+                                                <TableHead>Status</TableHead>
+                                                <TableHead className="text-right">Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                        {examsInGrade.map((exam) => (
+                                            <TableRow key={exam.id}>
+                                            <TableCell className="font-medium">{exam.name}</TableCell>
+                                            <TableCell>{exam.section || 'All'}</TableCell>
+                                            <TableCell>
+                                                {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
+                                            </TableCell>
+                                            <TableCell>
+                                                {format(exam.startDate, "PPP")}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline" className={cn("capitalize", getStatusVariant(exam.status))}>
+                                                {exam.status}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                                    <span className="sr-only">Open menu</span>
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                    <DropdownMenuItem onSelect={() => handleEditClick(exam)}>Edit Details</DropdownMenuItem>
+                                                    <DropdownMenuItem className="text-destructive" onSelect={() => handleDeleteClick(exam)}>
+                                                        Cancel Exam
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                            </TableRow>
+                                        ))}
+                                        </TableBody>
+                                    </Table>
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                    )}
+                    {!isLoading && !error && schoolExams.length === 0 && (
+                        <div className="text-center py-16 text-muted-foreground">
+                            <p>No school exams have been scheduled yet.</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </TabsContent>
@@ -471,3 +498,5 @@ export default function ExamsPage() {
     </div>
   );
 }
+
+    

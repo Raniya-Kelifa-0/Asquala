@@ -26,7 +26,8 @@ import { Calendar } from "./ui/calendar";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import type { User } from "@/lib/types";
+import type { User, Course } from "@/lib/types";
+import { MultiSelect } from "./ui/multi-select";
 
 interface NewExamDialogProps {
   open: boolean;
@@ -41,28 +42,39 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
   const { toast } = useToast();
   
   const [students, setStudents] = useState<User[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [selectedGrade, setSelectedGrade] = useState<string>('');
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
 
   useEffect(() => {
     if (open) {
-      const fetchStudents = async () => {
+      const fetchData = async () => {
         try {
           const token = localStorage.getItem('authToken');
           if (!token) throw new Error('Authentication token not found.');
           
-          const response = await fetch('/api/users', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (!response.ok) throw new Error('Failed to fetch students');
+          const [usersRes, coursesRes] = await Promise.all([
+            fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+            fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+          ]);
           
-          const data = await response.json();
-          const studentUsers = (Array.isArray(data) ? data : data.users).filter((user: User) => user.role === 'student');
+          if (!usersRes.ok) throw new Error('Failed to fetch students');
+          if (!coursesRes.ok) throw new Error('Failed to fetch courses');
+          
+          const usersData = await usersRes.json();
+          const coursesData = await coursesRes.json();
+
+          const studentUsers = (Array.isArray(usersData) ? usersData : usersData.users).filter((user: User) => user.role === 'student');
+          const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+
           setStudents(studentUsers);
+          setCourses(allCourses);
+
         } catch (err: any) {
           setError(err.message);
         }
       };
-      fetchStudents();
+      fetchData();
     }
   }, [open]);
 
@@ -77,6 +89,18 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     return sections.sort();
   }, [students, selectedGrade]);
 
+  const subjectOptions = useMemo(() => {
+    if (!selectedGrade) return [];
+    const gradeNumber = selectedGrade.replace('Grade ', '');
+    const subjects = [...new Set(courses.filter(c => String(c.grade) === gradeNumber).map(c => c.title))];
+    return subjects.sort().map(s => ({ value: s, label: s }));
+  }, [courses, selectedGrade]);
+
+  const handleGradeChange = (grade: string) => {
+    setSelectedGrade(grade);
+    setSelectedSubjects([]);
+  }
+
   const handleScheduleExam = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
@@ -86,7 +110,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     const name = (form.elements.namedItem("exam-name") as HTMLInputElement).value;
     const grade = (form.elements.namedItem("grade-select") as HTMLInputElement).value;
     const section = (form.elements.namedItem("section-select") as HTMLInputElement).value;
-    const subject = (form.elements.namedItem("subject") as HTMLInputElement).value;
+    const subject = selectedSubjects.join(', ');
     const startDate = date;
 
     if (!startDate) {
@@ -95,10 +119,16 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         return;
     }
 
+    if (!subject) {
+        setError("Please select at least one subject.");
+        setIsLoading(false);
+        return;
+    }
+
     const examPayload = {
       name,
       grade,
-      section,
+      section: section === 'all' ? '' : section,
       subject,
       startdate: format(startDate, 'yyyy-MM-dd'),
       enddate: format(startDate, 'yyyy-MM-dd'),
@@ -130,6 +160,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         form.reset();
         setDate(new Date());
         setSelectedGrade('');
+        setSelectedSubjects([]);
         onOpenChange(false);
     } catch (err: any) {
         setError(err.message);
@@ -159,7 +190,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="grade-select" className="text-right">
                 Grade
               </Label>
-              <Select name="grade-select" required onValueChange={setSelectedGrade}>
+              <Select name="grade-select" required onValueChange={handleGradeChange}>
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a grade" />
                 </SelectTrigger>
@@ -174,11 +205,12 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               <Label htmlFor="section-select" className="text-right">
                 Section
               </Label>
-              <Select name="section-select" required disabled={!selectedGrade}>
+              <Select name="section-select" disabled={!selectedGrade}>
                  <SelectTrigger className="col-span-3">
-                  <SelectValue placeholder="Select a section" />
+                  <SelectValue placeholder="Select a section (optional)" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="all">All Sections</SelectItem>
                   {sectionOptions.map(section => (
                     <SelectItem key={section} value={section!}>{section}</SelectItem>
                   ))}
@@ -186,10 +218,16 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
               </Select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="subject" className="text-right">
-                Subject
+              <Label htmlFor="subject-select" className="text-right">
+                Subject(s)
               </Label>
-              <Input id="subject" name="subject" className="col-span-3" required />
+               <MultiSelect
+                options={subjectOptions}
+                selected={selectedSubjects}
+                onChange={setSelectedSubjects}
+                className="col-span-3"
+                placeholder="Select subjects..."
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="date" className="text-right">
@@ -231,3 +269,5 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     </Dialog>
   );
 }
+
+    
