@@ -182,6 +182,7 @@ export default function AdminStudentsPage() {
         }
         setAllUsers(usersData);
         const studentUsers = usersData.filter((user: User) => user.role === 'student');
+        const teacherUsers = usersData.filter((user: User) => user.role === 'teacher');
 
         const grouped = studentUsers.reduce((acc: GroupedStudents, student: User) => {
             const grade = student.grade || 'Ungraded';
@@ -200,8 +201,11 @@ export default function AdminStudentsPage() {
                 const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
-                const teacherName = sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher;
-                sectionData.homeroomTeacher = teacherName || 'Unassigned';
+                
+                const homeroomTeacher = teacherUsers.find(
+                  (t) => t.homeroom_grade === grade && t.homeroom_section === section
+                );
+                sectionData.homeroomTeacher = homeroomTeacher?.name || 'Unassigned';
             }
         }
         
