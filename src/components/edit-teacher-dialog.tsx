@@ -81,7 +81,9 @@ export function EditTeacherDialog({
     if (open && teacher) {
       const data = getInitialFormData(teacher);
       setFormData(data);
-      setIsHomeroomTeacher(!!data.homeroom_grade);
+      setIsHomeroomTeacher(
+        data.homeroom_grade !== undefined && data.homeroom_grade !== null && data.homeroom_grade !== ""
+      );
     }
   }, [teacher, open]);
 
@@ -91,18 +93,16 @@ export function EditTeacherDialog({
 
   const handleHomeroomToggle = (checked: boolean) => {
     setIsHomeroomTeacher(checked);
-    if (!checked) {
-      // If unchecking, clear the homeroom fields
+    if (checked) {
+      if (!formData.homeroom_grade) {
+        handleChange("homeroom_grade", "");
+      }
+    } else {
       setFormData((prev) => ({
         ...prev,
         homeroom_grade: undefined,
         homeroom_section: undefined,
       }));
-    } else {
-        // If checking, set a default empty value for grade to show the dropdown
-        if (!formData.homeroom_grade) {
-            handleChange("homeroom_grade", "");
-        }
     }
   };
 
@@ -208,18 +208,17 @@ export function EditTeacherDialog({
 
     const updatedTeacherPayload = {
       ...formData,
-      homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade || null : null,
-      homeroomSection: isHomeroomTeacher ? formData.homeroom_section || null : null,
+      role: teacher.role, // Explicitly include the role
+      homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade : null,
+      homeroomSection: isHomeroomTeacher ? formData.homeroom_section : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
       classesTaught: Array.isArray(formData.classestaught)
         ? formData.classestaught
         : [],
     };
-    
-    // Remove the fields that don't match backend naming
-    delete (updatedTeacherPayload as Partial<User>).homeroom_grade;
-    delete (updatedTeacherPayload as Partial<User>).homeroom_section;
 
+    delete (updatedTeacherPayload as any).homeroom_grade;
+    delete (updatedTeacherPayload as any).homeroom_section;
 
     const token = localStorage.getItem("authToken");
     try {
