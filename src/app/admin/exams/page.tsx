@@ -38,7 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { format, differenceInDays } from "date-fns";
+import { format, differenceInDays, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
 import { NewExamDialog } from "@/components/new-exam-dialog";
 import type { Exam } from "@/lib/types";
@@ -50,16 +50,16 @@ const Countdown = ({ date }: { date: Date }) => {
 
   useEffect(() => {
     const calculateDays = () => {
-      const today = new Date();
-      const examDate = new Date(date);
-      // Add 1 to make the countdown inclusive
-      const daysRemaining = differenceInDays(examDate, today) + 1; 
-      setDays(daysRemaining > 0 ? daysRemaining : 0);
+      const today = startOfDay(new Date());
+      const examDate = startOfDay(new Date(date));
+
+      const daysRemaining = differenceInDays(examDate, today);
+      setDays(daysRemaining >= 0 ? daysRemaining : 0);
     };
 
     calculateDays();
-    // Re-calculate every hour to keep it up-to-date without constant re-renders
-    const interval = setInterval(calculateDays, 1000 * 60 * 60); 
+    // Re-calculate once a day to keep it up-to-date
+    const interval = setInterval(calculateDays, 1000 * 60 * 60 * 24); 
     return () => clearInterval(interval);
   }, [date]);
 
