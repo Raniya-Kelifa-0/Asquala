@@ -67,8 +67,8 @@ export async function GET(request: Request) {
     const coursesWithDetails = courses.map(course => {
       const courseGrade = `Grade ${course.grade}`;
       const teacher = teachers.find(t => {
-        const subjects = Array.isArray(t.subjects) ? t.subjects : [t.subjects];
-        const classes = Array.isArray(t.classestaught) ? t.classestaught : [t.classestaught];
+        const subjects = Array.isArray(t.subjects) ? t.subjects : (t.subjects ? [t.subjects] : []);
+        const classes = Array.isArray(t.classestaught) ? t.classestaught : (t.classestaught ? [t.classestaught] : []);
         
         const teachesSubject = subjects.includes(course.title);
         const teachesGrade = classes.some(c => c.startsWith(courseGrade));
