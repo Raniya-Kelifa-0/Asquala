@@ -12,10 +12,11 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import type { Holiday, ScheduleEvent } from '@/lib/types';
+import type { ScheduleEvent } from '@/lib/types';
 import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, WEEKDAYS as ET_WEEKDAYS } from '@/lib/ethiopian-calendar-converter';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const GREG_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -36,7 +37,7 @@ const CalendarSkeleton = () => (
 );
 
 
-const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string, currentDate: Date, events: (ScheduleEvent | Holiday)[], onDayClick?: (day: Date) => void }) => {
+const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string, currentDate: Date, events: ScheduleEvent[], onDayClick?: (day: Date) => void }) => {
     const renderMonth = useCallback(() => {
         let startDate, daysInMonth;
         const today = new Date();
@@ -109,7 +110,9 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
 
 
 export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
-    const [events, setEvents] = useState<ScheduleEvent[]>([]);
+    const [allEvents, setAllEvents] = useState<ScheduleEvent[]>([]);
+    const [academicYears, setAcademicYears] = useState<string[]>([]);
+    const [selectedAcademicYear, setSelectedAcademicYear] = useState<string>('');
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
@@ -134,8 +137,15 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 const data = await response.json();
                 throw new Error(data.error || 'Failed to fetch events');
             }
-            const data = await response.json();
-            setEvents(data);
+            const data: ScheduleEvent[] = await response.json();
+            setAllEvents(data);
+
+            const years = [...new Set(data.map(event => event.academic_year))].sort().reverse();
+            setAcademicYears(years);
+            if (years.length > 0) {
+              setSelectedAcademicYear(years[0]);
+            }
+
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -146,6 +156,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     useEffect(() => {
         fetchEvents();
     }, []);
+
+    const filteredEvents = useMemo(() => {
+        if (!selectedAcademicYear) return [];
+        return allEvents.filter(event => event.academic_year === selectedAcademicYear);
+    }, [allEvents, selectedAcademicYear]);
 
 
     const handleDayClick = (day: Date) => {
@@ -169,7 +184,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             description,
             start_date: selectedDay.toISOString(),
             type: 'school_event',
-            academic_year: '2025-2026', // This should be dynamic in a real app
+            academic_year: selectedAcademicYear || academicYears[0],
         };
 
         try {
@@ -236,12 +251,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     };
 
     const UpcomingEvents = useMemo(() => {
-        const startDate = startOfMonth(currentDate);
-        const endDate = endOfMonth(addMonths(currentDate, 1));
-
-        const upcoming = events
-            .filter(e => new Date(e.date) >= startDate && new Date(e.date) <= endDate)
-            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        const startDate = new Date();
+        const upcoming = filteredEvents
+            .filter(e => new Date(e.date) >= startDate)
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+            .slice(0, 10);
 
         return (
             <div className="space-y-4">
@@ -269,10 +283,10 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                             </div>
                         );
                     })
-                ) : <p className="text-sm text-muted-foreground p-2">No events for this period.</p>}
+                ) : <p className="text-sm text-muted-foreground p-2">No upcoming events for {selectedAcademicYear}.</p>}
             </div>
         );
-    }, [events, view, currentDate]);
+    }, [filteredEvents, view, selectedAcademicYear]);
 
     const getMonthTitle = () => {
         if (view === 'ethiopian') {
@@ -294,16 +308,31 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                     {isAdmin ? 'Click on a date to add a new event.' : 'View all official holidays and school events.'}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center space-x-2">
-                    <Label htmlFor="calendar-mode" className="text-sm">Ethiopian</Label>
-                    <Switch
-                      id="calendar-mode"
-                      checked={view === 'gregorian'}
-                      onCheckedChange={(checked) => setView(checked ? 'gregorian' : 'ethiopian')}
-                    />
-                    <Label htmlFor="calendar-mode" className="text-sm">Gregorian</Label>
-                  </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2 w-full sm:w-auto">
+                    {academicYears.length > 0 && (
+                      <div className="space-y-1.5">
+                        <Label htmlFor="academic-year">Academic Year</Label>
+                        <Select value={selectedAcademicYear} onValueChange={setSelectedAcademicYear}>
+                            <SelectTrigger id="academic-year" className="w-full sm:w-[180px]">
+                                <SelectValue placeholder="Select Year" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {academicYears.map(year => (
+                                    <SelectItem key={year} value={year}>{year}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                   <div className="flex items-center space-x-2">
+                        <Label htmlFor="calendar-mode" className="text-sm">Ethiopian</Label>
+                        <Switch
+                        id="calendar-mode"
+                        checked={view === 'gregorian'}
+                        onCheckedChange={(checked) => setView(checked ? 'gregorian' : 'ethiopian')}
+                        />
+                        <Label htmlFor="calendar-mode" className="text-sm">Gregorian</Label>
+                    </div>
                 </div>
               </CardHeader>
               <CardContent className="p-2 sm:p-4">
@@ -321,7 +350,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                         <DualCalendar
                             view={view}
                             currentDate={currentDate}
-                            events={events}
+                            events={filteredEvents}
                             onDayClick={isAdmin ? handleDayClick : undefined}
                         />
                     </>
@@ -333,7 +362,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             <Card>
               <CardHeader>
                 <CardTitle>Upcoming Events</CardTitle>
-                <CardDescription>Events for the current & next month.</CardDescription>
+                <CardDescription>Upcoming events for {selectedAcademicYear}</CardDescription>
               </CardHeader>
               <CardContent className="max-h-[60vh] overflow-y-auto">
                 {isLoading ? <div className="space-y-4">
@@ -350,7 +379,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 <DialogHeader>
                 <DialogTitle>Add Event for {selectedDay && format(selectedDay, 'PPP')}</DialogTitle>
                 <DialogDescription>
-                    Create a new school event or announcement for this day.
+                    Create a new school event for the {selectedAcademicYear} academic year.
                 </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleAddEvent}>
