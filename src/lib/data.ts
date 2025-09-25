@@ -1,7 +1,7 @@
 
 import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
 
-export const schoolName = "Asquala Int. Academy";
+export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
 
 export const user: User = {
   id: 'user-1',
@@ -264,13 +264,6 @@ export const exams: Exam[] = [
   { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 9', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
 ];
 
-export const schedule: ScheduleEvent[] = [
-    { id: 'e1', title: 'CS101 Lecture', date: new Date('2024-08-12T10:00:00'), type: 'lecture' },
-    { id: 'e2', title: 'PHY101 Lab', date: new Date('2024-08-13T14:00:00'), type: 'lecture' },
-    { id: 'e3', title: 'CS101 Midterm', date: new Date('2024-09-20T10:00:00'), type: 'exam' },
-    { id: 'e4', title: 'Public Holiday', date: new Date('2024-09-02'), type: 'holiday' },
-];
-
 export const gradebookData: GradebookEntry[] = [
     { studentId: 'user-1', courseId: 'eng6', grade: 92 },
     { studentId: 'user-1', courseId: 'math6', grade: 88 },
@@ -320,3 +313,5 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
+
