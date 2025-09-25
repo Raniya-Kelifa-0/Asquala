@@ -1,6 +1,5 @@
 
 import { CalendarView } from "@/components/calendar-view";
-import { schedule } from "@/lib/data";
 
 export default function AdminCalendarPage() {
   return (
@@ -11,7 +10,7 @@ export default function AdminCalendarPage() {
           Manage and publish school-wide events and announcements on the calendar.
         </p>
       </div>
-      <CalendarView initialEvents={schedule} isAdmin={true} />
+      <CalendarView isAdmin={true} />
     </div>
   );
 }

@@ -1,6 +1,5 @@
 
 import { CalendarView } from "@/components/calendar-view";
-import { schedule } from "@/lib/data";
 
 export default function StudentCalendarPage() {
   return (
@@ -11,7 +10,7 @@ export default function StudentCalendarPage() {
           View important dates, holidays, and school events for the academic year.
         </p>
       </div>
-      <CalendarView initialEvents={schedule} isAdmin={false} />
+      <CalendarView isAdmin={false} />
     </div>
   );
 }
