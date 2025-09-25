@@ -1,4 +1,3 @@
-import { NextApiRequest } from 'next';
 import jwt from 'jsonwebtoken';
 import pool from '@/lib/db';
 
@@ -17,9 +16,27 @@ export const authenticate = async (req: Request) => {
 
   try {
     const decoded: any = jwt.verify(token, SECRET_KEY);
-    const userId = decoded.userId;
+    
+    // Make user identification more robust by checking multiple possible identifiers in the token
+    const userId = decoded.userId || decoded.id;
+    const username = decoded.username || decoded.email;
 
-    const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
+    let query;
+    let queryParams;
+
+    if (userId) {
+      query = 'SELECT * FROM users WHERE id = $1';
+      queryParams = [userId];
+    } else if (username) {
+      // Use email or username column depending on your database schema
+      query = 'SELECT * FROM users WHERE email = $1 OR name = $1';
+      queryParams = [username];
+    } else {
+      // If no identifier is found in the token, authentication fails.
+      return null;
+    }
+
+    const { rows } = await pool.query(query, queryParams);
 
     if (rows.length === 0) {
       return null;
