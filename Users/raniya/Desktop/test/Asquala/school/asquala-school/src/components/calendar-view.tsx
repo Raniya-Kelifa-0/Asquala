@@ -13,10 +13,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import type { Holiday, ScheduleEvent } from '@/lib/types';
-import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, ET_WEEKDAYS, GREG_WEEKDAYS } from '@/lib/calendar-helpers';
+import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, WEEKDAYS as ET_WEEKDAYS } from '@/lib/ethiopian-calendar-converter';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 
+const GREG_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const CalendarSkeleton = () => (
     <div className="p-4">
@@ -37,21 +38,19 @@ const CalendarSkeleton = () => (
 
 const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string, currentDate: Date, events: (ScheduleEvent | Holiday)[], onDayClick?: (day: Date) => void }) => {
     const renderMonth = useCallback(() => {
-        let startDate, daysInMonth, startWeekday;
+        let startDate, daysInMonth;
         const today = new Date();
 
         if (view === 'ethiopian') {
             const etDate = toEthiopian(currentDate);
             startDate = toGregorian(etDate.year, etDate.month, 1);
             daysInMonth = getDaysInEthiopianMonth(etDate.year, etDate.month);
-            startWeekday = ET_WEEKDAYS[startDate.getDay()];
         } else {
             startDate = startOfMonth(currentDate);
             daysInMonth = getDaysInMonth(currentDate);
-            startWeekday = format(startDate, 'EEEE');
         }
 
-        const firstDayIndex = view === 'ethiopian' ? ET_WEEKDAYS.indexOf(startWeekday) : (startDate.getDay() === 0 ? 6 : startDate.getDay() - 1);
+        const firstDayIndex = (startDate.getDay() + 6) % 7; // Monday is 0
         const calendarDays = [];
 
         for (let i = 0; i < firstDayIndex; i++) {
@@ -97,7 +96,7 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
             <div className="grid grid-cols-7 gap-1 text-sm text-center text-muted-foreground w-full mb-2">
                 {(view === 'ethiopian' ? ET_WEEKDAYS : GREG_WEEKDAYS).map(day => (
                     <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold">
-                        {view === 'ethiopian' ? day : day.substring(0, 1)}
+                        {day.substring(0, 3)}
                     </div>
                 ))}
             </div>
