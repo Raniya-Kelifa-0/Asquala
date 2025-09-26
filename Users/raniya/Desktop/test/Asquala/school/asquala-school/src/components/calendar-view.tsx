@@ -2,7 +2,8 @@
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { format, startOfMonth, endOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
+import { useRouter } from 'next/navigation';
+import { format, startOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
 import { PlusCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
+    const router = useRouter();
 
     const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
@@ -68,8 +70,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             });
 
             if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
+                throw new Error('Authentication failed');
             }
 
             if (!response.ok) {
@@ -101,19 +102,30 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 .reverse();
             
             setAcademicYears(years);
-            if (years.length > 0) {
+            if (years.length > 0 && !selectedAcademicYear) {
                 setSelectedAcademicYear(years[0]);
             }
 
         } catch (err: any) {
             if (err.name !== 'AbortError') {
                 console.error('Error fetching events:', err);
-                setError(err.message);
+                if (err.message.includes('Authentication')) {
+                    toast({
+                        title: 'Session Expired',
+                        description: 'Please log in again to continue.',
+                        variant: 'destructive',
+                    });
+                    localStorage.removeItem('authToken');
+                    const loginPath = isAdmin ? '/login/admin' : '/login';
+                    router.push(loginPath);
+                } else {
+                    setError(err.message);
+                }
             }
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [isAdmin, router, selectedAcademicYear, toast]);
 
 
     useEffect(() => {
@@ -123,7 +135,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     }, [fetchEvents]);
 
     const filteredEvents = useMemo(() => {
-        if (!selectedAcademicYear) return allEvents;
+        if (!selectedAcademicYear) return [];
         return allEvents.filter(event => event.academic_year === selectedAcademicYear);
     }, [allEvents, selectedAcademicYear]);
 
@@ -169,8 +181,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             });
 
             if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
+                throw new Error('Authentication failed');
             }
 
             if (!response.ok) {
@@ -190,11 +201,21 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             
         } catch (err: any) {
             console.error('Error adding event:', err);
-            toast({
-                title: "Error",
-                description: `Could not add event: ${err.message}`,
-                variant: "destructive"
-            });
+             if (err.message.includes('Authentication')) {
+                toast({
+                    title: 'Session Expired',
+                    description: 'Please log in again to continue.',
+                    variant: 'destructive',
+                });
+                localStorage.removeItem('authToken');
+                router.push('/login/admin');
+            } else {
+                toast({
+                    title: "Error",
+                    description: `Could not add event: ${err.message}`,
+                    variant: "destructive"
+                });
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -346,23 +367,6 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         return calendarDays;
     }, [view, currentDate, filteredEvents, isAdmin, handleDayClick]);
 
-    if (error && error.includes('Authentication')) {
-        return (
-            <div className="flex items-center justify-center min-h-96">
-                <Card className="w-full max-w-md">
-                    <CardContent className="pt-6 text-center">
-                        <div className="text-destructive mb-4">
-                            <p className="font-semibold">Authentication Required</p>
-                            <p className="text-sm mt-2">{error}</p>
-                        </div>
-                        <Button onClick={() => window.location.href = '/login/admin'}>
-                            Go to Login
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
-        );
-    }
 
     return (
         <div className="space-y-8">
@@ -544,3 +548,5 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
+
+    

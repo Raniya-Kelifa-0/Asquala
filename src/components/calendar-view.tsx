@@ -1,9 +1,7 @@
-
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { format, startOfMonth, endOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
+import { format, startOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
 import { PlusCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -50,7 +48,6 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
-    const router = useRouter();
 
     const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
@@ -59,7 +56,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         try {
             const token = localStorage.getItem('authToken');
             if (!token) {
-              throw new Error('Authentication token not found. Please log in again.');
+                throw new Error('Authentication token not found');
             }
             
             const response = await fetch(`/api/events`, {
@@ -68,22 +65,23 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 },
                 signal,
             });
-
+            console.log("heere")
+console.log(token)
+console.log(response.status)
             if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
+                throw new Error('Authentication failed');
             }
 
             if (!response.ok) {
                 let errorData;
                 try {
-                  errorData = await response.json();
+                    errorData = await response.json();
                 } catch (e) {
-                  const errorText = await response.text();
-                  if (errorText.toLowerCase().includes('html')) {
-                    throw new Error(`The API returned an HTML error page instead of JSON. This often means the API endpoint is not found or there's a server-side configuration issue. Status: ${response.status}`);
-                  }
-                  errorData = { error: errorText };
+                    const errorText = await response.text();
+                    if (errorText.toLowerCase().includes('html')) {
+                        throw new Error(`Server error: ${response.status}`);
+                    }
+                    errorData = { error: errorText };
                 }
                 throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
             }
@@ -98,7 +96,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
 
             // Extract academic years
             const years = [...new Set(data.map(event => event.academic_year))]
-                .filter(year => year) // Remove empty strings
+                .filter(year => year)
                 .sort()
                 .reverse();
             
@@ -117,13 +115,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         }
     }, [selectedAcademicYear]);
 
-
     useEffect(() => {
         const controller = new AbortController();
         fetchEvents(controller.signal);
         return () => controller.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [fetchEvents]);
 
     const filteredEvents = useMemo(() => {
         if (!selectedAcademicYear) return [];
@@ -151,13 +147,13 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         try {
             const token = localStorage.getItem('authToken');
             if (!token) {
-              throw new Error('Authentication token not found. Please log in again.');
+                throw new Error('Authentication token not found');
             }
             
             const newEventPayload = {
                 title: title.trim(),
                 description: description.trim(),
-                start_date: selectedDay.toISOString().split('T')[0], // YYYY-MM-DD format
+                start_date: selectedDay.toISOString().split('T')[0],
                 type: 'school_event',
                 academic_year: selectedAcademicYear || (academicYears.length > 0 ? academicYears[0] : new Date().getFullYear().toString()),
             };
@@ -172,8 +168,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             });
 
             if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
+                throw new Error('Authentication failed');
             }
 
             if (!response.ok) {
@@ -181,7 +176,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
             }
 
-            await fetchEvents(); // Refresh events
+            await fetchEvents();
             toast({ 
                 title: "Event Added!", 
                 description: `"${title}" has been added to the calendar.` 
@@ -235,7 +230,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
 
     const UpcomingEvents = useMemo(() => {
         const startDate = new Date();
-        startDate.setHours(0, 0, 0, 0); // Start of today
+        startDate.setHours(0, 0, 0, 0);
         
         const upcoming = filteredEvents
             .filter(e => {
@@ -349,34 +344,6 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         return calendarDays;
     }, [view, currentDate, filteredEvents, isAdmin, handleDayClick]);
 
-    useEffect(() => {
-        if (error && (error.includes('Authentication') || error.includes('Session expired'))) {
-            toast({
-                title: 'Session Expired',
-                description: 'Redirecting to login page...',
-                variant: 'destructive',
-            });
-            const redirectPath = isAdmin ? '/login/admin' : '/login';
-            router.push(redirectPath);
-        }
-    }, [error, router, toast, isAdmin]);
-
-    if (error && (error.includes('Authentication') || error.includes('Session expired'))) {
-        return (
-            <div className="flex items-center justify-center min-h-96">
-                <Card className="w-full max-w-md">
-                    <CardContent className="pt-6 text-center">
-                        <div className="text-destructive mb-4">
-                            <p className="font-semibold">Session Expired</p>
-                            <p className="text-sm mt-2">Redirecting to login...</p>
-                        </div>
-                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
-                    </CardContent>
-                </Card>
-            </div>
-        );
-    }
-
     return (
         <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -430,11 +397,10 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                             {isLoading ? (
                                 <CalendarSkeleton />
                             ) : error ? (
-                                <div className="text-center text-destructive p-8">
-                                    <p>Error loading calendar: {error}</p>
+                                <div className="text-center p-8">
+                                    <p className="text-destructive mb-4">Error loading calendar: {error}</p>
                                     <Button 
                                         variant="outline" 
-                                        className="mt-4"
                                         onClick={() => fetchEvents()}
                                     >
                                         Retry
