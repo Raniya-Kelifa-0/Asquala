@@ -69,22 +69,28 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 signal,
             });
 
-            if (response.status === 401) {
-                throw new Error('Authentication failed');
-            }
-
             if (!response.ok) {
                 let errorData;
                 try {
                   errorData = await response.json();
                 } catch (e) {
                   const errorText = await response.text();
-                  if (errorText.toLowerCase().includes('html')) {
-                    throw new Error(`The API returned an HTML error page instead of JSON. This often means the API endpoint is not found or there's a server-side configuration issue. Status: ${response.status}`);
-                  }
                   errorData = { error: errorText };
                 }
-                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
+                
+                if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                     toast({
+                        title: 'Session Expired',
+                        description: 'Please log in again to continue.',
+                        variant: 'destructive',
+                    });
+                    localStorage.removeItem('authToken');
+                    const loginPath = isAdmin ? '/login/admin' : '/login';
+                    router.push(loginPath);
+                    return; // Stop further execution
+                }
+                throw new Error(errorMessage);
             }
 
             const data: any[] = await response.json();
@@ -109,18 +115,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         } catch (err: any) {
             if (err.name !== 'AbortError') {
                 console.error('Error fetching events:', err);
-                if (err.message.includes('Authentication')) {
-                    toast({
-                        title: 'Session Expired',
-                        description: 'Please log in again to continue.',
-                        variant: 'destructive',
-                    });
-                    localStorage.removeItem('authToken');
-                    const loginPath = isAdmin ? '/login/admin' : '/login';
-                    router.push(loginPath);
-                } else {
-                    setError(err.message);
-                }
+                setError(err.message);
             }
         } finally {
             setIsLoading(false);
@@ -180,13 +175,20 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 body: JSON.stringify(newEventPayload),
             });
 
-            if (response.status === 401) {
-                throw new Error('Authentication failed');
-            }
-
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
-                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
+                 if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                    toast({
+                        title: 'Session Expired',
+                        description: 'Please log in again to continue.',
+                        variant: 'destructive',
+                    });
+                    localStorage.removeItem('authToken');
+                    router.push('/login/admin');
+                    return;
+                }
+                throw new Error(errorMessage);
             }
 
             await fetchEvents(); // Refresh events
@@ -201,21 +203,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             
         } catch (err: any) {
             console.error('Error adding event:', err);
-             if (err.message.includes('Authentication')) {
-                toast({
-                    title: 'Session Expired',
-                    description: 'Please log in again to continue.',
-                    variant: 'destructive',
-                });
-                localStorage.removeItem('authToken');
-                router.push('/login/admin');
-            } else {
-                toast({
-                    title: "Error",
-                    description: `Could not add event: ${err.message}`,
-                    variant: "destructive"
-                });
-            }
+             toast({
+                title: "Error",
+                description: `Could not add event: ${err.message}`,
+                variant: "destructive"
+            });
         } finally {
             setIsSubmitting(false);
         }
@@ -548,5 +540,3 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
-
-    

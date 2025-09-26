@@ -52,7 +52,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
         setError(null);
-        
+        console.log(token)
         try {
             const token = localStorage.getItem('authToken');
             if (!token) {
