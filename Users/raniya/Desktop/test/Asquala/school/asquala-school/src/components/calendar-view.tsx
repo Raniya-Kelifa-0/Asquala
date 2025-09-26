@@ -113,7 +113,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [selectedAcademicYear]);
 
 
     useEffect(() => {
@@ -544,3 +544,5 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
+
+    
