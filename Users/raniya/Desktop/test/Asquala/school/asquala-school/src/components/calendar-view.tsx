@@ -22,12 +22,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
-interface CalendarEvent {
+interface ApiEvent {
   id: string;
   title: string;
   description?: string;
+  start_date: string;
+  end_date?: string | null;
+  type: string;
+  is_all_day: boolean;
+}
+
+interface CalendarEvent {
+  id: string;
+  title: string;
   start: string;
   end?: string;
+  allDay: boolean;
+  description?: string;
   type: string;
 }
 
@@ -87,8 +98,19 @@ export function CalendarView({
           throw new Error(errorData.error || "Failed to fetch events");
         }
 
-        const data = await response.json();
-        setEvents(data);
+        const data: ApiEvent[] = await response.json();
+        
+        const formattedEvents: CalendarEvent[] = data.map(event => ({
+            id: event.id,
+            title: event.title,
+            start: event.start_date,
+            end: event.end_date || undefined,
+            allDay: event.is_all_day,
+            description: event.description,
+            type: event.type
+        }));
+        
+        setEvents(formattedEvents);
       } catch (error: any) {
         toast({
           title: "Error fetching events",
@@ -133,7 +155,14 @@ export function CalendarView({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(newEvent),
+        body: JSON.stringify({
+            title: newEvent.title,
+            description: newEvent.description,
+            start_date: newEvent.start,
+            end_date: newEvent.end,
+            type: newEvent.type,
+            is_all_day: !newEvent.start.includes('T') // Simple check if it's all day
+        }),
       });
 
       if (response.status === 401) {
@@ -153,9 +182,19 @@ export function CalendarView({
         throw new Error(errorData.error || "Failed to add event");
       }
       
-      const addedEvent = await response.json();
+      const addedEvent: ApiEvent = await response.json();
+      
+      const newCalendarEvent: CalendarEvent = {
+         id: addedEvent.id,
+         title: addedEvent.title,
+         start: addedEvent.start_date,
+         end: addedEvent.end_date || undefined,
+         allDay: addedEvent.is_all_day,
+         description: addedEvent.description,
+         type: addedEvent.type,
+      };
 
-      setEvents(prevEvents => [...prevEvents, addedEvent]);
+      setEvents(prevEvents => [...prevEvents, newCalendarEvent]);
 
       toast({
         title: "Event Added",

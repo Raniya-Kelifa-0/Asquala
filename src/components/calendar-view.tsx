@@ -52,17 +52,19 @@ export function CalendarView({
   // === Fetch Events from Backend ===
   const fetchEvents = async () => {
     const token = localStorage.getItem("authToken");
-
+console.log( `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/events`)
+console.log(token)
     try {
         const response = await fetch(
-            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/events`,
+            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/events`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,
+                'ngrok-skip-browser-warning': 'true',
               },
             }
           );
-        
+         console.log(response)
       // Handle session expiry
       if (response.status === 401) {
         toast({
@@ -73,13 +75,14 @@ export function CalendarView({
     
         return;
       }
-
+console.log(response.status)
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(errorText || "Failed to fetch events");
       }
 
       const data = await response.json();
+      console.log(data)
       setEvents(data);
     } catch (error: any) {
         console.log(error)
