@@ -78,7 +78,7 @@ export function CalendarView({
           const errorData = await response.json().catch(() => ({}));
           const errorMessage = errorData.error || `Failed to fetch events. Status: ${response.status}`;
           
-          if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+          if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('invalid token'))) {
             toast({
               title: "Session Expired",
               description: "Please log in again to continue.",
@@ -107,8 +107,8 @@ export function CalendarView({
       } catch (error: any) {
          if (error.message.includes('Authentication token')) {
              toast({
-                title: "Session Expired",
-                description: "Please log in again.",
+                title: "Login Required",
+                description: "Please log in to view the calendar.",
                 variant: "destructive",
              });
              const loginPath = isAdmin ? "/login/admin" : "/login";
