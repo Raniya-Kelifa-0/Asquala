@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { format, startOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
 import { PlusCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -48,15 +50,16 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
+    const router = useRouter();
 
     const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
         setError(null);
-        console.log(token)
+        
         try {
             const token = localStorage.getItem('authToken');
             if (!token) {
-                throw new Error('Authentication token not found');
+              throw new Error('Authentication token not found. Please log in again.');
             }
             
             const response = await fetch(`/api/events`, {
@@ -65,25 +68,29 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 },
                 signal,
             });
-            console.log("heere")
-console.log(token)
-console.log(response.status)
-            if (response.status === 401) {
-                throw new Error('Authentication failed');
-            }
 
             if (!response.ok) {
                 let errorData;
                 try {
-                    errorData = await response.json();
+                  errorData = await response.json();
                 } catch (e) {
-                    const errorText = await response.text();
-                    if (errorText.toLowerCase().includes('html')) {
-                        throw new Error(`Server error: ${response.status}`);
-                    }
-                    errorData = { error: errorText };
+                  const errorText = await response.text();
+                  errorData = { error: errorText };
                 }
-                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
+                
+                if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                     toast({
+                        title: 'Session Expired',
+                        description: 'Please log in again to continue.',
+                        variant: 'destructive',
+                    });
+                    localStorage.removeItem('authToken');
+                    const loginPath = isAdmin ? '/login/admin' : '/login';
+                    router.push(loginPath);
+                    return; // Stop further execution
+                }
+                throw new Error(errorMessage);
             }
 
             const data: any[] = await response.json();
@@ -96,7 +103,7 @@ console.log(response.status)
 
             // Extract academic years
             const years = [...new Set(data.map(event => event.academic_year))]
-                .filter(year => year)
+                .filter(year => year) // Remove empty strings
                 .sort()
                 .reverse();
             
@@ -113,7 +120,8 @@ console.log(response.status)
         } finally {
             setIsLoading(false);
         }
-    }, [selectedAcademicYear]);
+    }, [isAdmin, router, selectedAcademicYear, toast]);
+
 
     useEffect(() => {
         const controller = new AbortController();
@@ -147,13 +155,13 @@ console.log(response.status)
         try {
             const token = localStorage.getItem('authToken');
             if (!token) {
-                throw new Error('Authentication token not found');
+              throw new Error('Authentication token not found. Please log in again.');
             }
             
             const newEventPayload = {
                 title: title.trim(),
                 description: description.trim(),
-                start_date: selectedDay.toISOString().split('T')[0],
+                start_date: selectedDay.toISOString().split('T')[0], // YYYY-MM-DD format
                 type: 'school_event',
                 academic_year: selectedAcademicYear || (academicYears.length > 0 ? academicYears[0] : new Date().getFullYear().toString()),
             };
@@ -167,16 +175,23 @@ console.log(response.status)
                 body: JSON.stringify(newEventPayload),
             });
 
-            if (response.status === 401) {
-                throw new Error('Authentication failed');
-            }
-
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
-                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
+                 if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                    toast({
+                        title: 'Session Expired',
+                        description: 'Please log in again to continue.',
+                        variant: 'destructive',
+                    });
+                    localStorage.removeItem('authToken');
+                    router.push('/login/admin');
+                    return;
+                }
+                throw new Error(errorMessage);
             }
 
-            await fetchEvents();
+            await fetchEvents(); // Refresh events
             toast({ 
                 title: "Event Added!", 
                 description: `"${title}" has been added to the calendar.` 
@@ -188,7 +203,7 @@ console.log(response.status)
             
         } catch (err: any) {
             console.error('Error adding event:', err);
-            toast({
+             toast({
                 title: "Error",
                 description: `Could not add event: ${err.message}`,
                 variant: "destructive"
@@ -230,7 +245,7 @@ console.log(response.status)
 
     const UpcomingEvents = useMemo(() => {
         const startDate = new Date();
-        startDate.setHours(0, 0, 0, 0);
+        startDate.setHours(0, 0, 0, 0); // Start of today
         
         const upcoming = filteredEvents
             .filter(e => {
@@ -344,6 +359,7 @@ console.log(response.status)
         return calendarDays;
     }, [view, currentDate, filteredEvents, isAdmin, handleDayClick]);
 
+
     return (
         <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -397,10 +413,11 @@ console.log(response.status)
                             {isLoading ? (
                                 <CalendarSkeleton />
                             ) : error ? (
-                                <div className="text-center p-8">
-                                    <p className="text-destructive mb-4">Error loading calendar: {error}</p>
+                                <div className="text-center text-destructive p-8">
+                                    <p>Error loading calendar: {error}</p>
                                     <Button 
                                         variant="outline" 
+                                        className="mt-4"
                                         onClick={() => fetchEvents()}
                                     >
                                         Retry
