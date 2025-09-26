@@ -31,7 +31,7 @@ interface CalendarEvent {
   type: string;
 }
 
-export default function CalendarComponent({
+export function CalendarView({
   isAdmin = false,
 }: {
   isAdmin?: boolean;

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -18,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
 interface CalendarEvent {
@@ -30,7 +31,7 @@ interface CalendarEvent {
   type: string;
 }
 
-export default function CalendarComponent({
+export function CalendarView({
   isAdmin = false,
 }: {
   isAdmin?: boolean;
@@ -46,6 +47,7 @@ export default function CalendarComponent({
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
 
   // === Fetch Events from Backend ===
   const fetchEvents = async () => {
