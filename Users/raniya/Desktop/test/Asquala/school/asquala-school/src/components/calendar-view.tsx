@@ -101,7 +101,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 .reverse();
             
             setAcademicYears(years);
-            if (years.length > 0 && !selectedAcademicYear) {
+            if (years.length > 0) {
                 setSelectedAcademicYear(years[0]);
             }
 
@@ -113,7 +113,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         } finally {
             setIsLoading(false);
         }
-    }, [selectedAcademicYear]);
+    }, []);
 
 
     useEffect(() => {
@@ -123,7 +123,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     }, [fetchEvents]);
 
     const filteredEvents = useMemo(() => {
-        if (!selectedAcademicYear) return [];
+        if (!selectedAcademicYear) return allEvents;
         return allEvents.filter(event => event.academic_year === selectedAcademicYear);
     }, [allEvents, selectedAcademicYear]);
 
@@ -355,7 +355,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                             <p className="font-semibold">Authentication Required</p>
                             <p className="text-sm mt-2">{error}</p>
                         </div>
-                        <Button onClick={() => window.location.href = '/login'}>
+                        <Button onClick={() => window.location.href = '/login/admin'}>
                             Go to Login
                         </Button>
                     </CardContent>
@@ -544,5 +544,3 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
-
-    
