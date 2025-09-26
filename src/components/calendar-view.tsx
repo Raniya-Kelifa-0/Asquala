@@ -132,69 +132,62 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
 
-    // Get auth token with error handling
-    const getAuthToken = useCallback((): string => {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-            throw new Error('Authentication token not found. Please log in again.');
-        }
-        return token;
-    }, []);
-
-    const fetchEvents = useCallback(async () => {
-        setIsLoading(true);
-        setError(null);
-        
-        try {
-            const token = getAuthToken();
-            
-            const response = await fetch(`/api/events`, {
-                headers: { 
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                }
-            });
-
-            if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
-            }
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
-                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-            }
-
-            const data: ScheduleEvent[] = await response.json();
-            setAllEvents(data);
-
-            // Extract academic years
-            const years = [...new Set(data.map(event => event.academic_year))]
-                .filter(year => year) // Remove empty strings
-                .sort()
-                .reverse();
-            
-            setAcademicYears(years);
-            if (years.length > 0 && !selectedAcademicYear) {
-                setSelectedAcademicYear(years[0]);
-            }
-
-        } catch (err: any) {
-            console.error('Error fetching events:', err);
-            setError(err.message);
-            toast({
-                title: "Error",
-                description: err.message,
-                variant: "destructive"
-            });
-        } finally {
-            setIsLoading(false);
-        }
-    }, [getAuthToken, toast, selectedAcademicYear]);
-
     useEffect(() => {
+        const fetchEvents = async () => {
+            setIsLoading(true);
+            setError(null);
+            
+            try {
+                const token = localStorage.getItem('authToken');
+                if (!token) {
+                    throw new Error('Authentication token not found. Please log in again.');
+                }
+                
+                const response = await fetch('/api/events', {
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('authToken');
+                    throw new Error('Session expired. Please log in again.');
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                const data: ScheduleEvent[] = await response.json();
+                setAllEvents(data);
+
+                const years = [...new Set(data.map(event => event.academic_year))]
+                    .filter(year => year)
+                    .sort()
+                    .reverse();
+                
+                setAcademicYears(years);
+                if (years.length > 0) {
+                    setSelectedAcademicYear(years[0]);
+                }
+
+            } catch (err: any) {
+                console.error('Error fetching events:', err);
+                setError(err.message);
+                toast({
+                    title: "Error",
+                    description: err.message,
+                    variant: "destructive"
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
         fetchEvents();
-    }, [fetchEvents]);
+    }, [toast]);
 
     const filteredEvents = useMemo(() => {
         if (!selectedAcademicYear) return [];
@@ -207,6 +200,21 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             setAddEventDialogOpen(true);
         }
     }, [isAdmin]);
+    
+    const refreshEvents = useCallback(async () => {
+         try {
+            const token = localStorage.getItem('authToken');
+            if (!token) throw new Error("No token");
+            const response = await fetch('/api/events', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) throw new Error("Failed to refetch");
+            const data = await response.json();
+            setAllEvents(data);
+         } catch(e) {
+            toast({ title: "Could not refresh events", variant: "destructive"})
+         }
+    }, [toast])
 
     const handleAddEvent = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -220,12 +228,13 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         const description = formData.get("description") as string;
 
         try {
-            const token = getAuthToken();
+            const token = localStorage.getItem('authToken');
+            if (!token) throw new Error('Authentication token not found.');
             
             const newEventPayload = {
                 title: title.trim(),
                 description: description.trim(),
-                start_date: selectedDay.toISOString().split('T')[0], // YYYY-MM-DD format
+                start_date: selectedDay.toISOString().split('T')[0],
                 type: 'school_event',
                 academic_year: selectedAcademicYear || academicYears[0],
             };
@@ -239,17 +248,12 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 body: JSON.stringify(newEventPayload),
             });
 
-            if (response.status === 401) {
-                localStorage.removeItem('authToken');
-                throw new Error('Session expired. Please log in again.');
-            }
-
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
                 throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
             }
 
-            await fetchEvents(); // Refresh events
+            await refreshEvents();
             toast({ 
                 title: "Event Added!", 
                 description: `"${title}" has been added to the calendar.` 
@@ -260,7 +264,6 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             setSelectedDay(undefined);
             
         } catch (err: any) {
-            console.error('Error adding event:', err);
             toast({
                 title: "Error",
                 description: `Could not add event: ${err.message}`,
@@ -442,7 +445,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                                     <Button 
                                         variant="outline" 
                                         className="mt-4"
-                                        onClick={fetchEvents}
+                                        onClick={refreshEvents}
                                     >
                                         Retry
                                     </Button>
