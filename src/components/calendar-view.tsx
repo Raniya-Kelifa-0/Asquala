@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { format, startOfMonth, endOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
 import { PlusCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -49,6 +50,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
+    const router = useRouter();
 
     const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
@@ -113,7 +115,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [selectedAcademicYear]);
 
 
     useEffect(() => {
@@ -346,18 +348,28 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         return calendarDays;
     }, [view, currentDate, filteredEvents, isAdmin, handleDayClick]);
 
-    if (error && error.includes('Authentication')) {
+    useEffect(() => {
+        if (error && (error.includes('Authentication') || error.includes('Session expired'))) {
+            toast({
+                title: 'Session Expired',
+                description: 'Redirecting to login page...',
+                variant: 'destructive',
+            });
+            const redirectPath = isAdmin ? '/login/admin' : '/login';
+            router.push(redirectPath);
+        }
+    }, [error, router, toast, isAdmin]);
+
+    if (error && (error.includes('Authentication') || error.includes('Session expired'))) {
         return (
             <div className="flex items-center justify-center min-h-96">
                 <Card className="w-full max-w-md">
                     <CardContent className="pt-6 text-center">
                         <div className="text-destructive mb-4">
-                            <p className="font-semibold">Authentication Required</p>
-                            <p className="text-sm mt-2">{error}</p>
+                            <p className="font-semibold">Session Expired</p>
+                            <p className="text-sm mt-2">Redirecting to login...</p>
                         </div>
-                        <Button onClick={() => window.location.href = '/login'}>
-                            Go to Login
-                        </Button>
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
                     </CardContent>
                 </Card>
             </div>
@@ -544,5 +556,3 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
-
-    
