@@ -110,7 +110,9 @@ const ExamTableSkeleton = () => (
 
 const parseEnvDate = (dateString: string | undefined): Date => {
   if (!dateString) return new Date('invalid');
-  return parseISO(dateString);
+  // The value might be wrapped in quotes, so remove them
+  const cleanedDateString = dateString.replace(/"/g, '');
+  return parseISO(cleanedDateString);
 };
 
 const nationalExams = [

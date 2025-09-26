@@ -135,7 +135,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
 
             console.log(token)
 console.log(response)
-console.log(response.json())
+
             if (!response.ok) {
                 const data = await response.json();
                 throw new Error(data.error || 'Failed to fetch events');
