@@ -62,40 +62,33 @@ export function CalendarView({
 
   useEffect(() => {
     const fetchEvents = async () => {
-      const token = localStorage.getItem("authToken");
-      if (!token) {
-        toast({
-          title: "Session Expired",
-          description: "Please log in again to continue.",
-          variant: "destructive",
-        });
-        const loginPath = isAdmin ? "/login/admin" : "/login";
-        router.push(loginPath);
-        return;
-      }
-
       try {
+        const token = localStorage.getItem("authToken");
+        if (!token) {
+          throw new Error("Authentication token not found. Please login again.");
+        }
+
         const response = await fetch("/api/events", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
-        if (response.status === 401) {
-          toast({
-            title: "Session Expired",
-            description: "Please log in again to continue.",
-            variant: "destructive",
-          });
-          localStorage.removeItem("authToken");
-          const loginPath = isAdmin ? "/login/admin" : "/login";
-          router.push(loginPath);
-          return;
-        }
-
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || "Failed to fetch events");
+          const errorMessage = errorData.error || `Failed to fetch events. Status: ${response.status}`;
+          
+          if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+            toast({
+              title: "Session Expired",
+              description: "Please log in again to continue.",
+              variant: "destructive",
+            });
+            localStorage.removeItem("authToken");
+            const loginPath = isAdmin ? "/login/admin" : "/login";
+            router.push(loginPath);
+          }
+          throw new Error(errorMessage);
         }
 
         const data: ApiEvent[] = await response.json();
@@ -112,11 +105,21 @@ export function CalendarView({
         
         setEvents(formattedEvents);
       } catch (error: any) {
-        toast({
-          title: "Error fetching events",
-          description: error.message || "Unknown error",
-          variant: "destructive",
-        });
+         if (error.message.includes('Authentication token')) {
+             toast({
+                title: "Session Expired",
+                description: "Please log in again.",
+                variant: "destructive",
+             });
+             const loginPath = isAdmin ? "/login/admin" : "/login";
+             router.push(loginPath);
+         } else {
+            toast({
+              title: "Error fetching events",
+              description: error.message || "Unknown error",
+              variant: "destructive",
+            });
+         }
       }
     };
 
@@ -147,6 +150,15 @@ export function CalendarView({
   // === Handle Add Event (submit new event) ===
   const handleAddEvent = async () => {
     const token = localStorage.getItem("authToken");
+    if (!token) {
+      toast({
+        title: "Session Expired",
+        description: "Please log in again to create an event.",
+        variant: "destructive",
+      });
+      router.push('/login/admin');
+      return;
+    }
 
     try {
       const response = await fetch("/api/events", {
@@ -159,23 +171,11 @@ export function CalendarView({
             title: newEvent.title,
             description: newEvent.description,
             start_date: newEvent.start,
-            end_date: newEvent.end,
+            end_date: newEvent.end || null,
             type: newEvent.type,
             is_all_day: !newEvent.start.includes('T') // Simple check if it's all day
         }),
       });
-
-      if (response.status === 401) {
-        toast({
-          title: "Session Expired",
-          description: "Please log in again to continue.",
-          variant: "destructive",
-        });
-        localStorage.removeItem("authToken");
-        const loginPath = isAdmin ? "/login/admin" : "/login";
-        router.push(loginPath);
-        return;
-      }
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -198,7 +198,7 @@ export function CalendarView({
 
       toast({
         title: "Event Added",
-        description: "The new event was successfully added.",
+        description: "The new event was successfully added to the calendar.",
       });
 
       setIsDialogOpen(false);
@@ -234,7 +234,9 @@ export function CalendarView({
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{selectedEvent.title}</DialogTitle>
-              <DialogDescription>{selectedEvent.description}</DialogDescription>
+              {selectedEvent.description && (
+                <DialogDescription>{selectedEvent.description}</DialogDescription>
+              )}
             </DialogHeader>
             <p>
               <strong>Start:</strong>{" "}
@@ -247,7 +249,7 @@ export function CalendarView({
               </p>
             )}
             <p>
-              <strong>Type:</strong> {selectedEvent.type}
+              <strong>Type:</strong> <span className="capitalize">{selectedEvent.type.replace('_', ' ')}</span>
             </p>
           </DialogContent>
         </Dialog>
