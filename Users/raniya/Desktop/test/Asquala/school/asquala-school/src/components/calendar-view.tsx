@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { format, startOfMonth, endOfMonth, addMonths, addDays, getDaysInMonth, isSameDay, isToday } from 'date-fns';
-import { PlusCircle, Upload, Download, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { PlusCircle, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,8 +36,17 @@ const CalendarSkeleton = () => (
     </div>
 );
 
-
-const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string, currentDate: Date, events: ScheduleEvent[], onDayClick?: (day: Date) => void }) => {
+const DualCalendar = ({ 
+    view, 
+    currentDate, 
+    events, 
+    onDayClick 
+}: { 
+    view: string; 
+    currentDate: Date; 
+    events: ScheduleEvent[]; 
+    onDayClick?: (day: Date) => void; 
+}) => {
     const renderMonth = useCallback(() => {
         let startDate, daysInMonth;
         const today = new Date();
@@ -51,13 +60,15 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
             daysInMonth = getDaysInMonth(currentDate);
         }
 
-        const firstDayIndex = (startDate.getDay() + 6) % 7; // Monday is 0
+        const firstDayIndex = (startDate.getDay() + 6) % 7;
         const calendarDays = [];
 
+        // Empty days for alignment
         for (let i = 0; i < firstDayIndex; i++) {
             calendarDays.push(<div key={`empty-${i}`} className="h-10 w-10 flex items-center justify-center"></div>);
         }
 
+        // Actual days of the month
         for (let i = 1; i <= daysInMonth; i++) {
             const dayDate = view === 'ethiopian' 
                 ? toGregorian(toEthiopian(currentDate).year, toEthiopian(currentDate).month, i)
@@ -72,18 +83,18 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
                     key={i}
                     onClick={() => onDayClick?.(dayDate)}
                     className={`relative h-10 w-10 flex items-center justify-center rounded-full cursor-pointer transition-colors ${
-                        onDayClick ? 'hover:bg-accent' : 'cursor-default'
+                        onDayClick ? 'hover:bg-accent hover:scale-105' : 'cursor-default'
                     } ${
                         isTodayHighlight 
-                            ? 'bg-primary text-primary-foreground font-bold' 
+                            ? 'bg-primary text-primary-foreground font-bold shadow-md' 
                             : isEventDay 
-                                ? 'bg-blue-100 dark:bg-blue-800' 
-                                : ''
+                                ? 'bg-blue-100 dark:bg-blue-800 border border-blue-300 dark:border-blue-600' 
+                                : 'border border-transparent'
                     }`}
                 >
-                    <span className="text-sm">{i}</span>
+                    <span className="text-sm font-medium">{i}</span>
                     {isEventDay && (
-                        <div className="absolute bottom-1 right-1 h-1.5 w-1.5 bg-red-500 rounded-full"></div>
+                        <div className="absolute bottom-1 right-1 h-2 w-2 bg-red-500 rounded-full"></div>
                     )}
                 </div>
             );
@@ -96,7 +107,7 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
         <div className="flex flex-col items-center w-full">
             <div className="grid grid-cols-7 gap-1 text-sm text-center text-muted-foreground w-full mb-2">
                 {(view === 'ethiopian' ? ET_WEEKDAYS : GREG_WEEKDAYS).map(day => (
-                    <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold">
+                    <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold text-xs">
                         {day.substring(0, 3)}
                     </div>
                 ))}
@@ -108,7 +119,6 @@ const DualCalendar = ({ view, currentDate, events, onDayClick }: { view: string,
     );
 };
 
-
 export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [allEvents, setAllEvents] = useState<ScheduleEvent[]>([]);
     const [academicYears, setAcademicYears] = useState<string[]>([]);
@@ -118,78 +128,109 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
     const [isAddEventDialogOpen, setAddEventDialogOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
-    const [view, setView] = useState('ethiopian');
+    const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11));
+    const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
 
-    const fetchEvents = async () => {
+    // Get auth token with error handling
+    const getAuthToken = useCallback((): string => {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            throw new Error('Authentication token not found. Please log in again.');
+        }
+        return token;
+    }, []);
+
+    const fetchEvents = useCallback(async () => {
         setIsLoading(true);
         setError(null);
+        
         try {
-            const token = localStorage.getItem('authToken');
-            if (!token) throw new Error('Authentication token not found.');
-
-            const response = await fetch('/api/events', {
-                headers: { 'Authorization': `Bearer ${token}` }
+            const token = getAuthToken();
+            
+            const response = await fetch(`/api/events`, {
+                headers: { 
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                }
             });
 
-            if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.error || 'Failed to fetch events');
+            if (response.status === 401) {
+                localStorage.removeItem('authToken');
+                throw new Error('Session expired. Please log in again.');
             }
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
+                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+            }
+
             const data: ScheduleEvent[] = await response.json();
             setAllEvents(data);
 
-            const years = [...new Set(data.map(event => event.academic_year))].sort().reverse();
+            // Extract academic years
+            const years = [...new Set(data.map(event => event.academic_year))]
+                .filter(year => year) // Remove empty strings
+                .sort()
+                .reverse();
+            
             setAcademicYears(years);
-            if (years.length > 0) {
-              setSelectedAcademicYear(years[0]);
+            if (years.length > 0 && !selectedAcademicYear) {
+                setSelectedAcademicYear(years[0]);
             }
 
         } catch (err: any) {
+            console.error('Error fetching events:', err);
             setError(err.message);
+            toast({
+                title: "Error",
+                description: err.message,
+                variant: "destructive"
+            });
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [getAuthToken, toast]);
 
     useEffect(() => {
         fetchEvents();
-    }, []);
+    }, [fetchEvents]);
 
     const filteredEvents = useMemo(() => {
         if (!selectedAcademicYear) return [];
         return allEvents.filter(event => event.academic_year === selectedAcademicYear);
     }, [allEvents, selectedAcademicYear]);
 
-
-    const handleDayClick = (day: Date) => {
+    const handleDayClick = useCallback((day: Date) => {
         if (isAdmin) {
             setSelectedDay(day);
             setAddEventDialogOpen(true);
         }
-    };
+    }, [isAdmin]);
 
     const handleAddEvent = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!selectedDay) return;
+        
         setIsSubmitting(true);
 
         const form = event.currentTarget;
-        const title = (form.elements.namedItem("title") as HTMLInputElement).value;
-        const description = (form.elements.namedItem("description") as HTMLTextAreaElement).value;
-
-        const newEventPayload = {
-            title,
-            description,
-            start_date: selectedDay.toISOString(),
-            type: 'school_event',
-            academic_year: selectedAcademicYear || academicYears[0],
-        };
+        const formData = new FormData(form);
+        const title = formData.get("title") as string;
+        const description = formData.get("description") as string;
 
         try {
-            const token = localStorage.getItem('authToken');
-            const response = await fetch('/api/events', {
+            const token = getAuthToken();
+            
+            const newEventPayload = {
+                title: title.trim(),
+                description: description.trim(),
+                start_date: selectedDay.toISOString().split('T')[0], // YYYY-MM-DD format
+                type: 'school_event',
+                academic_year: selectedAcademicYear || academicYears[0],
+            };
+
+            const response = await fetch(`/api/events`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -198,18 +239,28 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 body: JSON.stringify(newEventPayload),
             });
 
-            if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.error || 'Failed to create event');
+            if (response.status === 401) {
+                localStorage.removeItem('authToken');
+                throw new Error('Session expired. Please log in again.');
             }
-            
-            await fetchEvents(); // Refresh the event list
-            toast({ title: "Event Added!", description: `"${title}" has been added to the calendar.` });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
+                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+            }
+
+            await fetchEvents(); // Refresh events
+            toast({ 
+                title: "Event Added!", 
+                description: `"${title}" has been added to the calendar.` 
+            });
             
             form.reset();
             setAddEventDialogOpen(false);
             setSelectedDay(undefined);
+            
         } catch (err: any) {
+            console.error('Error adding event:', err);
             toast({
                 title: "Error",
                 description: `Could not add event: ${err.message}`,
@@ -220,7 +271,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         }
     };
 
-    const handlePrevMonth = () => {
+    const handlePrevMonth = useCallback(() => {
         if (view === 'gregorian') {
             setCurrentDate(prev => addMonths(prev, -1));
         } else {
@@ -233,9 +284,9 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             }
             setCurrentDate(toGregorian(newEtYear, newEtMonth, 1));
         }
-    };
+    }, [view, currentDate]);
 
-    const handleNextMonth = () => {
+    const handleNextMonth = useCallback(() => {
         if (view === 'gregorian') {
             setCurrentDate(prev => addMonths(prev, 1));
         } else {
@@ -248,17 +299,23 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             }
             setCurrentDate(toGregorian(newEtYear, newEtMonth, 1));
         }
-    };
+    }, [view, currentDate]);
 
     const UpcomingEvents = useMemo(() => {
         const startDate = new Date();
+        startDate.setHours(0, 0, 0, 0); // Start of today
+        
         const upcoming = filteredEvents
-            .filter(e => new Date(e.date) >= startDate)
+            .filter(e => {
+                const eventDate = new Date(e.date);
+                eventDate.setHours(0, 0, 0, 0);
+                return eventDate >= startDate;
+            })
             .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
             .slice(0, 10);
 
         return (
-            <div className="space-y-4">
+            <div className="space-y-3">
                 {upcoming.length > 0 ? (
                     upcoming.map((item) => {
                         const itemDate = new Date(item.date);
@@ -271,19 +328,32 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                         }
 
                         return (
-                            <div key={item.id} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/50">
+                            <div key={item.id} className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors">
                                 <div className="flex-shrink-0">
-                                    <Badge variant={item.type === 'holiday' ? 'secondary' : 'default'} className="capitalize mt-1 text-xs">{item.type.replace('_', ' ')}</Badge>
+                                    <Badge 
+                                        variant={item.type === 'holiday' ? 'secondary' : 'default'} 
+                                        className="capitalize text-xs"
+                                    >
+                                        {item.type.replace('_', ' ')}
+                                    </Badge>
                                 </div>
-                                <div>
-                                    <p className="font-semibold text-sm">{item.title}</p>
-                                    <p className="text-xs text-muted-foreground">{formattedDate}</p>
-                                    {item.description && <p className="text-xs text-muted-foreground">{item.description}</p>}
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-sm truncate">{item.title}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{formattedDate}</p>
+                                    {item.description && (
+                                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                            {item.description}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         );
                     })
-                ) : <p className="text-sm text-muted-foreground p-2">No upcoming events for {selectedAcademicYear}.</p>}
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center p-4">
+                        No upcoming events for {selectedAcademicYear}.
+                    </p>
+                )}
             </div>
         );
     }, [filteredEvents, view, selectedAcademicYear]);
@@ -296,113 +366,197 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         return format(currentDate, 'MMMM yyyy');
     };
 
-    return (
-      <div className="space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <CardTitle>School & Holiday Calendar</CardTitle>
-                  <CardDescription>
-                    {isAdmin ? 'Click on a date to add a new event.' : 'View all official holidays and school events.'}
-                  </CardDescription>
-                </div>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2 w-full sm:w-auto">
-                    {academicYears.length > 0 && (
-                      <div className="space-y-1.5">
-                        <Label htmlFor="academic-year">Academic Year</Label>
-                        <Select value={selectedAcademicYear} onValueChange={setSelectedAcademicYear}>
-                            <SelectTrigger id="academic-year" className="w-full sm:w-[180px]">
-                                <SelectValue placeholder="Select Year" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {academicYears.map(year => (
-                                    <SelectItem key={year} value={year}>{year}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                   <div className="flex items-center space-x-2">
-                        <Label htmlFor="calendar-mode" className="text-sm">Ethiopian</Label>
-                        <Switch
-                        id="calendar-mode"
-                        checked={view === 'gregorian'}
-                        onCheckedChange={(checked) => setView(checked ? 'gregorian' : 'ethiopian')}
-                        />
-                        <Label htmlFor="calendar-mode" className="text-sm">Gregorian</Label>
-                    </div>
-                </div>
-              </CardHeader>
-              <CardContent className="p-2 sm:p-4">
-                 {isLoading ? <CalendarSkeleton /> : error ? <div className="text-center text-destructive p-8">{error}</div> :
-                    <>
-                        <div className="flex justify-between items-center mb-4 px-2">
-                            <Button variant="outline" size="icon" onClick={handlePrevMonth}>
-                                <ChevronLeft className="h-4 w-4" />
-                            </Button>
-                            <h2 className="text-xl font-semibold text-center">{getMonthTitle()}</h2>
-                            <Button variant="outline" size="icon" onClick={handleNextMonth}>
-                                <ChevronRight className="h-4 w-4" />
-                            </Button>
+    if (error && error.includes('Authentication')) {
+        return (
+            <div className="flex items-center justify-center min-h-96">
+                <Card className="w-full max-w-md">
+                    <CardContent className="pt-6 text-center">
+                        <div className="text-destructive mb-4">
+                            <p className="font-semibold">Authentication Required</p>
+                            <p className="text-sm mt-2">{error}</p>
                         </div>
-                        <DualCalendar
-                            view={view}
-                            currentDate={currentDate}
-                            events={filteredEvents}
-                            onDayClick={isAdmin ? handleDayClick : undefined}
-                        />
-                    </>
-                 }
-              </CardContent>
-            </Card>
-          </div>
-          <aside>
-            <Card>
-              <CardHeader>
-                <CardTitle>Upcoming Events</CardTitle>
-                <CardDescription>Upcoming events for {selectedAcademicYear}</CardDescription>
-              </CardHeader>
-              <CardContent className="max-h-[60vh] overflow-y-auto">
-                {isLoading ? <div className="space-y-4">
-                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-                </div> : UpcomingEvents}
-              </CardContent>
-            </Card>
-          </aside>
-        </div>
+                        <Button onClick={() => window.location.href = '/login'}>
+                            Go to Login
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
 
-        {isAdmin && (
-            <Dialog open={isAddEventDialogOpen} onOpenChange={setAddEventDialogOpen}>
-            <DialogContent>
-                <DialogHeader>
-                <DialogTitle>Add Event for {selectedDay && format(selectedDay, 'PPP')}</DialogTitle>
-                <DialogDescription>
-                    Create a new school event for the {selectedAcademicYear} academic year.
-                </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleAddEvent}>
-                <div className="grid gap-4 py-4">
-                    <div className="space-y-2">
-                    <Label htmlFor="title">Event Title</Label>
-                    <Input id="title" name="title" placeholder="e.g., Parent-Teacher Conference" required />
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="description">Description (Optional)</Label>
-                    <Textarea id="description" name="description" placeholder="Add more details here..." />
-                    </div>
+    return (
+        <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Calendar Section */}
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <CardTitle>School & Holiday Calendar</CardTitle>
+                                <CardDescription>
+                                    {isAdmin 
+                                        ? 'Click on a date to add a new event.' 
+                                        : 'View all official holidays and school events.'
+                                    }
+                                </CardDescription>
+                            </div>
+                            
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
+                                {academicYears.length > 0 && (
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="academic-year" className="text-sm">Academic Year</Label>
+                                        <Select 
+                                            value={selectedAcademicYear} 
+                                            onValueChange={setSelectedAcademicYear}
+                                        >
+                                            <SelectTrigger id="academic-year" className="w-full sm:w-[180px]">
+                                                <SelectValue placeholder="Select Year" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {academicYears.map(year => (
+                                                    <SelectItem key={year} value={year}>{year}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                )}
+                                
+                                <div className="flex items-center space-x-2 pt-2">
+                                    <Label htmlFor="calendar-mode" className="text-sm">Ethiopian</Label>
+                                    <Switch
+                                        id="calendar-mode"
+                                        checked={view === 'gregorian'}
+                                        onCheckedChange={(checked) => setView(checked ? 'gregorian' : 'ethiopian')}
+                                    />
+                                    <Label htmlFor="calendar-mode" className="text-sm">Gregorian</Label>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        
+                        <CardContent className="p-2 sm:p-4">
+                            {isLoading ? (
+                                <CalendarSkeleton />
+                            ) : error ? (
+                                <div className="text-center text-destructive p-8">
+                                    <p>Error loading calendar: {error}</p>
+                                    <Button 
+                                        variant="outline" 
+                                        className="mt-4"
+                                        onClick={fetchEvents}
+                                    >
+                                        Retry
+                                    </Button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="flex justify-between items-center mb-4 px-2">
+                                        <Button variant="outline" size="icon" onClick={handlePrevMonth}>
+                                            <ChevronLeft className="h-4 w-4" />
+                                        </Button>
+                                        <h2 className="text-xl font-semibold text-center">{getMonthTitle()}</h2>
+                                        <Button variant="outline" size="icon" onClick={handleNextMonth}>
+                                            <ChevronRight className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                    <DualCalendar
+                                        view={view}
+                                        currentDate={currentDate}
+                                        events={filteredEvents}
+                                        onDayClick={isAdmin ? handleDayClick : undefined}
+                                    />
+                                </>
+                            )}
+                        </CardContent>
+                    </Card>
                 </div>
-                <DialogFooter>
-                    <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
-                        {isSubmitting ? 'Adding...' : 'Add Event'}
-                    </Button>
-                </DialogFooter>
-                </form>
-            </DialogContent>
-            </Dialog>
-        )}
-      </div>
+
+                {/* Upcoming Events Sidebar */}
+                <aside>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Upcoming Events</CardTitle>
+                            <CardDescription>
+                                Events for {selectedAcademicYear || 'selected year'}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="max-h-[60vh] overflow-y-auto">
+                            {isLoading ? (
+                                <div className="space-y-4">
+                                    {[...Array(4)].map((_, i) => (
+                                        <Skeleton key={i} className="h-16 w-full" />
+                                    ))}
+                                </div>
+                            ) : (
+                                UpcomingEvents
+                            )}
+                        </CardContent>
+                    </Card>
+                </aside>
+            </div>
+
+            {/* Add Event Dialog */}
+            {isAdmin && (
+                <Dialog open={isAddEventDialogOpen} onOpenChange={setAddEventDialogOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>
+                                Add Event for {selectedDay && format(selectedDay, 'PPP')}
+                            </DialogTitle>
+                            <DialogDescription>
+                                Create a new school event for the {selectedAcademicYear} academic year.
+                            </DialogDescription>
+                        </DialogHeader>
+                        
+                        <form onSubmit={handleAddEvent}>
+                            <div className="grid gap-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="title">Event Title *</Label>
+                                    <Input 
+                                        id="title" 
+                                        name="title" 
+                                        placeholder="e.g., Parent-Teacher Conference" 
+                                        required 
+                                        minLength={2}
+                                        maxLength={100}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="description">Description (Optional)</Label>
+                                    <Textarea 
+                                        id="description" 
+                                        name="description" 
+                                        placeholder="Add more details here..." 
+                                        rows={3}
+                                        maxLength={500}
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button 
+                                    type="button" 
+                                    variant="outline" 
+                                    onClick={() => setAddEventDialogOpen(false)}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button type="submit" disabled={isSubmitting}>
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Adding...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Add Event
+                                        </>
+                                    )}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+            )}
+        </div>
     );
 }
