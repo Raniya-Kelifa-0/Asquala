@@ -133,9 +133,6 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            console.log(token)
-console.log(response)
-
             if (!response.ok) {
                 const data = await response.json();
                 throw new Error(data.error || 'Failed to fetch events');
