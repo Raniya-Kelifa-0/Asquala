@@ -75,11 +75,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                   errorData = await response.json();
                 } catch (e) {
                   const errorText = await response.text();
-                  errorData = { error: errorText };
+                  errorData = { error: errorText || `HTTP error! status: ${response.status}` };
                 }
-                const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
+                const errorMessage = errorData.error;
                 
-                if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('invalid token'))) {
                      toast({
                         title: 'Session Expired',
                         description: 'Please log in again to continue.',
@@ -178,7 +178,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
                 const errorMessage = errorData.error || `HTTP error! status: ${response.status}`;
-                 if (response.status === 401 || errorMessage.toLowerCase().includes('invalid token')) {
+                 if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('invalid token'))) {
                     toast({
                         title: 'Session Expired',
                         description: 'Please log in again to continue.',
@@ -540,3 +540,5 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
+
+    

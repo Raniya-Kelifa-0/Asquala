@@ -127,7 +127,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         const controller = new AbortController();
         fetchEvents(controller.signal);
         return () => controller.abort();
-    }, [fetchEvents]);
+    }, []);
 
     const filteredEvents = useMemo(() => {
         if (!selectedAcademicYear) return [];
@@ -191,7 +191,10 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 throw new Error(errorMessage);
             }
 
-            await fetchEvents(); // Refresh events
+            // After adding event, re-fetch the data
+            const controller = new AbortController();
+            fetchEvents(controller.signal);
+
             toast({ 
                 title: "Event Added!", 
                 description: `"${title}" has been added to the calendar.` 
@@ -418,7 +421,10 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                                     <Button 
                                         variant="outline" 
                                         className="mt-4"
-                                        onClick={() => fetchEvents()}
+                                        onClick={() => {
+                                            const controller = new AbortController();
+                                            fetchEvents(controller.signal);
+                                        }}
                                     >
                                         Retry
                                     </Button>
@@ -540,5 +546,3 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
-
-    
