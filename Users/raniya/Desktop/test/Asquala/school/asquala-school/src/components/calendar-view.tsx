@@ -13,12 +13,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import type { ScheduleEvent } from '@/lib/types';
-import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, ET_WEEKDAYS } from '@/lib/ethiopian-calendar-converter';
+import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS } from '@/lib/calendar-helpers';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const GREG_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const ET_WEEKDAYS = ["ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "አርብ", "ቅዳሜ", "እሁድ"];
 
 const CalendarSkeleton = () => (
     <div className="p-4">
@@ -28,96 +29,13 @@ const CalendarSkeleton = () => (
             <Skeleton className="h-10 w-10 rounded-full" />
         </div>
         <div className="grid grid-cols-7 gap-1 mb-2">
-            {[...Array(7)].map((_, i) => <Skeleton key={i} className="h-10 w-10" />)}
+            {[...Array(7)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
         </div>
         <div className="grid grid-cols-7 gap-1">
-            {[...Array(35)].map((_, i) => <Skeleton key={i} className="h-10 w-10 rounded-full" />)}
+            {[...Array(35)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}
         </div>
     </div>
 );
-
-const DualCalendar = ({ 
-    view, 
-    currentDate, 
-    events, 
-    onDayClick 
-}: { 
-    view: string; 
-    currentDate: Date; 
-    events: ScheduleEvent[]; 
-    onDayClick?: (day: Date) => void; 
-}) => {
-    const renderMonth = useCallback(() => {
-        let startDate, daysInMonth;
-        const today = new Date();
-
-        if (view === 'ethiopian') {
-            const etDate = toEthiopian(currentDate);
-            startDate = toGregorian(etDate.year, etDate.month, 1);
-            daysInMonth = getDaysInEthiopianMonth(etDate.year, etDate.month);
-        } else {
-            startDate = startOfMonth(currentDate);
-            daysInMonth = getDaysInMonth(currentDate);
-        }
-
-        const firstDayIndex = (startDate.getDay() + 6) % 7;
-        const calendarDays = [];
-
-        // Empty days for alignment
-        for (let i = 0; i < firstDayIndex; i++) {
-            calendarDays.push(<div key={`empty-${i}`} className="h-10 w-10 flex items-center justify-center"></div>);
-        }
-
-        // Actual days of the month
-        for (let i = 1; i <= daysInMonth; i++) {
-            const dayDate = view === 'ethiopian' 
-                ? toGregorian(toEthiopian(currentDate).year, toEthiopian(currentDate).month, i)
-                : addDays(startDate, i - 1);
-                
-            const dayEvents = events.filter(e => isSameDay(new Date(e.date), dayDate));
-            const isTodayHighlight = isSameDay(dayDate, today);
-            const isEventDay = dayEvents.length > 0;
-
-            calendarDays.push(
-                <div
-                    key={i}
-                    onClick={() => onDayClick?.(dayDate)}
-                    className={`relative h-10 w-10 flex items-center justify-center rounded-full cursor-pointer transition-colors ${
-                        onDayClick ? 'hover:bg-accent hover:scale-105' : 'cursor-default'
-                    } ${
-                        isTodayHighlight 
-                            ? 'bg-primary text-primary-foreground font-bold shadow-md' 
-                            : isEventDay 
-                                ? 'bg-blue-100 dark:bg-blue-800 border border-blue-300 dark:border-blue-600' 
-                                : 'border border-transparent'
-                    }`}
-                >
-                    <span className="text-sm font-medium">{i}</span>
-                    {isEventDay && (
-                        <div className="absolute bottom-1 right-1 h-2 w-2 bg-red-500 rounded-full"></div>
-                    )}
-                </div>
-            );
-        }
-        
-        return calendarDays;
-    }, [view, currentDate, events, onDayClick]);
-
-    return (
-        <div className="flex flex-col items-center w-full">
-            <div className="grid grid-cols-7 gap-1 text-sm text-center text-muted-foreground w-full mb-2">
-                {(view === 'ethiopian' ? ET_WEEKDAYS : GREG_WEEKDAYS).map(day => (
-                    <div key={day} className="h-10 w-10 flex items-center justify-center font-semibold text-xs">
-                        {day.substring(0, 3)}
-                    </div>
-                ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1 text-center w-full">
-                {renderMonth()}
-            </div>
-        </div>
-    );
-};
 
 export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [allEvents, setAllEvents] = useState<ScheduleEvent[]>([]);
@@ -128,11 +46,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [selectedDay, setSelectedDay] = useState<Date | undefined>(undefined);
     const [isAddEventDialogOpen, setAddEventDialogOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11));
+    const [currentDate, setCurrentDate] = useState(new Date(2025, 8, 11)); // Start of 2018 E.C.
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
 
-    const fetchEvents = useCallback(async () => {
+    const fetchEvents = useCallback(async (signal?: AbortSignal) => {
         setIsLoading(true);
         setError(null);
         
@@ -145,7 +63,8 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             const response = await fetch(`/api/events`, {
                 headers: { 
                     'Authorization': `Bearer ${token}`
-                }
+                },
+                signal,
             });
 
             if (response.status === 401) {
@@ -187,16 +106,20 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             }
 
         } catch (err: any) {
-            console.error('Error fetching events:', err);
-            setError(err.message);
+            if (err.name !== 'AbortError') {
+                console.error('Error fetching events:', err);
+                setError(err.message);
+            }
         } finally {
             setIsLoading(false);
         }
-    }, [toast]);
+    }, []);
 
 
     useEffect(() => {
-        fetchEvents();
+        const controller = new AbortController();
+        fetchEvents(controller.signal);
+        return () => controller.abort();
     }, [fetchEvents]);
 
     const filteredEvents = useMemo(() => {
@@ -233,7 +156,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                 description: description.trim(),
                 start_date: selectedDay.toISOString().split('T')[0], // YYYY-MM-DD format
                 type: 'school_event',
-                academic_year: selectedAcademicYear || academicYears[0],
+                academic_year: selectedAcademicYear || (academicYears.length > 0 ? academicYears[0] : new Date().getFullYear().toString()),
             };
 
             const response = await fetch(`/api/events`, {
@@ -372,6 +295,57 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         return format(currentDate, 'MMMM yyyy');
     };
 
+    const renderMonth = useCallback(() => {
+        let startDate, daysInMonth;
+        const today = new Date();
+
+        if (view === 'ethiopian') {
+            const etDate = toEthiopian(currentDate);
+            startDate = toGregorian(etDate.year, etDate.month, 1);
+            daysInMonth = getDaysInEthiopianMonth(etDate.year, etDate.month);
+        } else {
+            startDate = startOfMonth(currentDate);
+            daysInMonth = getDaysInMonth(currentDate);
+        }
+
+        const firstDayIndex = (startDate.getDay() + 6) % 7;
+        const calendarDays = [];
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            calendarDays.push(<div key={`empty-${i}`} className="border rounded-lg h-24"></div>);
+        }
+
+        for (let i = 1; i <= daysInMonth; i++) {
+            const dayDate = view === 'ethiopian' 
+                ? toGregorian(toEthiopian(currentDate).year, toEthiopian(currentDate).month, i)
+                : addDays(startDate, i - 1);
+                
+            const dayEvents = filteredEvents.filter(e => isSameDay(new Date(e.date), dayDate));
+            const isTodayHighlight = isSameDay(dayDate, today);
+
+            calendarDays.push(
+                <div
+                    key={i}
+                    onClick={() => isAdmin && handleDayClick(dayDate)}
+                    className={`border rounded-lg p-2 h-24 flex flex-col transition-colors ${
+                        isAdmin ? 'cursor-pointer hover:bg-accent/50' : ''
+                    } ${isTodayHighlight ? 'bg-muted' : ''}`}
+                >
+                    <span className={`font-semibold ${isTodayHighlight ? 'text-primary' : ''}`}>{i}</span>
+                    <div className="mt-1 space-y-1 overflow-y-auto text-xs">
+                        {dayEvents.map(e => (
+                             <div key={e.id} className={`p-1 rounded-md text-white ${e.type === 'holiday' ? 'bg-green-500' : 'bg-blue-500'}`}>
+                                {e.title}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+        
+        return calendarDays;
+    }, [view, currentDate, filteredEvents, isAdmin, handleDayClick]);
+
     if (error && error.includes('Authentication')) {
         return (
             <div className="flex items-center justify-center min-h-96">
@@ -448,7 +422,7 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                                     <Button 
                                         variant="outline" 
                                         className="mt-4"
-                                        onClick={fetchEvents}
+                                        onClick={() => fetchEvents()}
                                     >
                                         Retry
                                     </Button>
@@ -464,12 +438,16 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
                                             <ChevronRight className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    <DualCalendar
-                                        view={view}
-                                        currentDate={currentDate}
-                                        events={filteredEvents}
-                                        onDayClick={isAdmin ? handleDayClick : undefined}
-                                    />
+                                    <div className="grid grid-cols-7 gap-1 text-sm text-center text-muted-foreground w-full mb-2">
+                                        {(view === 'ethiopian' ? ET_WEEKDAYS : GREG_WEEKDAYS).map(day => (
+                                            <div key={day} className="h-10 w-full flex items-center justify-center font-semibold text-xs">
+                                                {day.substring(0, 3)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="grid grid-cols-7 gap-1 text-center w-full">
+                                        {renderMonth()}
+                                    </div>
                                 </>
                             )}
                         </CardContent>
@@ -566,5 +544,3 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         </div>
     );
 }
-
-    

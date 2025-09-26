@@ -1,7 +1,8 @@
 
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db';
 import { authenticate } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
 
 // GET all events
 export async function GET(request: Request) {
@@ -10,19 +11,29 @@ export async function GET(request: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    const result = await pool.query("SELECT * FROM school_events ORDER BY start_date ASC");
     
-    // The database stores dates as ISO strings, convert them to Date objects for the frontend
-    const events = result.rows.map(event => ({
-        ...event,
-        date: new Date(event.start_date), // The calendar component expects a 'date' property
-    }));
+    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const token = request.headers.get('Authorization');
 
+    const response = await fetch(`${backendApiUrl}/events`, {
+        headers: {
+            'Authorization': token!,
+            'ngrok-skip-browser-warning': 'true',
+        },
+        cache: 'no-store',
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({error: `Backend error: ${response.status}`}));
+        return NextResponse.json({ error: errorData.error }, { status: response.status });
+    }
+    
+    const events = await response.json();
     return NextResponse.json(events);
+
   } catch (err: any) {
     console.error("Error fetching events:", err);
-    return NextResponse.json({ error: "Failed to fetch events from the database." }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch events." }, { status: 500 });
   }
 }
 
@@ -34,30 +45,31 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { title, description, start_date, end_date, type, is_all_day, audience, academic_year } = await request.json();
+        const body = await request.json();
+        
+        const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+        const token = request.headers.get('Authorization');
 
-        if (!title || !start_date || !type || !academic_year) {
-            return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+        const response = await fetch(`${backendApiUrl}/events`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token!,
+                'ngrok-skip-browser-warning': 'true',
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({error: `Backend error: ${response.status}`}));
+            return NextResponse.json({ error: errorData.error }, { status: response.status });
         }
 
-        const result = await pool.query(
-            `INSERT INTO school_events
-                (title, description, start_date, end_date, type, is_all_day, audience, academic_year)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            RETURNING *`,
-            [title, description, start_date, end_date, type, is_all_day, audience, academic_year]
-        );
-
-        const newEvent = {
-            ...result.rows[0],
-            date: new Date(result.rows[0].start_date)
-        };
-
+        const newEvent = await response.json();
         return NextResponse.json(newEvent, { status: 201 });
+
     } catch (err: any) {
         console.error("Error creating event:", err);
         return NextResponse.json({ error: "Failed to create event." }, { status: 500 });
     }
 }
-
-    
