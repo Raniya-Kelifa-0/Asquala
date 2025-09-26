@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import type { ScheduleEvent } from '@/lib/types';
-import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, WEEKDAYS as ET_WEEKDAYS } from '@/lib/ethiopian-calendar-converter';
+import { toEthiopian, toGregorian, getDaysInEthiopianMonth, ET_MONTHS, ET_WEEKDAYS } from '@/lib/ethiopian-calendar-converter';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
@@ -132,26 +132,19 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
     const [view, setView] = useState<'ethiopian' | 'gregorian'>('ethiopian');
     const { toast } = useToast();
 
-    // Get auth token with error handling
-    const getAuthToken = useCallback((): string => {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-            throw new Error('Authentication token not found. Please log in again.');
-        }
-        return token;
-    }, []);
-
     const fetchEvents = useCallback(async () => {
         setIsLoading(true);
         setError(null);
         
         try {
-            const token = getAuthToken();
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+              throw new Error('Authentication token not found. Please log in again.');
+            }
             
             const response = await fetch(`/api/events`, {
                 headers: { 
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
@@ -161,12 +154,26 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
             }
 
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({ error: 'Failed to parse error response' }));
+                let errorData;
+                try {
+                  errorData = await response.json();
+                } catch (e) {
+                  const errorText = await response.text();
+                  if (errorText.toLowerCase().includes('html')) {
+                    throw new Error(`The API returned an HTML error page instead of JSON. This often means the API endpoint is not found or there's a server-side configuration issue. Status: ${response.status}`);
+                  }
+                  errorData = { error: errorText };
+                }
                 throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
             }
 
-            const data: ScheduleEvent[] = await response.json();
-            setAllEvents(data);
+            const data: any[] = await response.json();
+            const formattedEvents = data.map(event => ({
+                ...event,
+                date: new Date(event.start_date),
+            }));
+            
+            setAllEvents(formattedEvents);
 
             // Extract academic years
             const years = [...new Set(data.map(event => event.academic_year))]
@@ -182,15 +189,11 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         } catch (err: any) {
             console.error('Error fetching events:', err);
             setError(err.message);
-            toast({
-                title: "Error",
-                description: err.message,
-                variant: "destructive"
-            });
         } finally {
             setIsLoading(false);
         }
-    }, [getAuthToken, toast]);
+    }, [toast]);
+
 
     useEffect(() => {
         fetchEvents();
@@ -220,7 +223,10 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         const description = formData.get("description") as string;
 
         try {
-            const token = getAuthToken();
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+              throw new Error('Authentication token not found. Please log in again.');
+            }
             
             const newEventPayload = {
                 title: title.trim(),
