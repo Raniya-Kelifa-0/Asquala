@@ -122,7 +122,8 @@ export function CalendarView({ isAdmin }: { isAdmin: boolean }) {
         const controller = new AbortController();
         fetchEvents(controller.signal);
         return () => controller.abort();
-    }, [fetchEvents]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const filteredEvents = useMemo(() => {
         if (!selectedAcademicYear) return [];
