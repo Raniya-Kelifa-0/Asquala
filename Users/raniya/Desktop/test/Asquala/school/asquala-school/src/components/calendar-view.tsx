@@ -49,49 +49,57 @@ export function CalendarView({
   const router = useRouter();
   const { toast } = useToast();
 
-  // === Fetch Events from Backend ===
-  const fetchEvents = async () => {
-    const token = localStorage.getItem("authToken");
-
-    try {
-      const response = await fetch("http://localhost:5000/api/events", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      // Handle session expiry
-      if (response.status === 401) {
+  useEffect(() => {
+    const fetchEvents = async () => {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
         toast({
           title: "Session Expired",
           description: "Please log in again to continue.",
           variant: "destructive",
         });
-        localStorage.removeItem("authToken");
         const loginPath = isAdmin ? "/login/admin" : "/login";
         router.push(loginPath);
         return;
       }
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Failed to fetch events");
+      try {
+        const response = await fetch("/api/events", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.status === 401) {
+          toast({
+            title: "Session Expired",
+            description: "Please log in again to continue.",
+            variant: "destructive",
+          });
+          localStorage.removeItem("authToken");
+          const loginPath = isAdmin ? "/login/admin" : "/login";
+          router.push(loginPath);
+          return;
+        }
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || "Failed to fetch events");
+        }
+
+        const data = await response.json();
+        setEvents(data);
+      } catch (error: any) {
+        toast({
+          title: "Error fetching events",
+          description: error.message || "Unknown error",
+          variant: "destructive",
+        });
       }
+    };
 
-      const data = await response.json();
-      setEvents(data);
-    } catch (error: any) {
-      toast({
-        title: "Error fetching events",
-        description: error.message || "Unknown error",
-        variant: "destructive",
-      });
-    }
-  };
-
-  useEffect(() => {
     fetchEvents();
-  }, []);
+  }, [isAdmin, router, toast]);
 
   // === Handle Event Click ===
   const handleEventClick = (clickInfo: any) => {
@@ -119,7 +127,7 @@ export function CalendarView({
     const token = localStorage.getItem("authToken");
 
     try {
-      const response = await fetch("http://localhost:5000/api/events", {
+      const response = await fetch("/api/events", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -128,7 +136,6 @@ export function CalendarView({
         body: JSON.stringify(newEvent),
       });
 
-      // Handle session expiry
       if (response.status === 401) {
         toast({
           title: "Session Expired",
@@ -142,9 +149,13 @@ export function CalendarView({
       }
 
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Failed to add event");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to add event");
       }
+      
+      const addedEvent = await response.json();
+
+      setEvents(prevEvents => [...prevEvents, addedEvent]);
 
       toast({
         title: "Event Added",
@@ -152,7 +163,6 @@ export function CalendarView({
       });
 
       setIsDialogOpen(false);
-      fetchEvents();
     } catch (error: any) {
       toast({
         title: "Error adding event",

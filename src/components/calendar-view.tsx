@@ -54,7 +54,7 @@ export function CalendarView({
     const token = localStorage.getItem("authToken");
 
     try {
-      const response = await fetch("http://localhost:5000/api/events", {
+      const response = await fetch("/api/events", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
