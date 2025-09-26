@@ -54,12 +54,15 @@ export function CalendarView({
     const token = localStorage.getItem("authToken");
 
     try {
-      const response = await fetch("/api/events", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/events`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+        
       // Handle session expiry
       if (response.status === 401) {
         toast({
@@ -67,9 +70,7 @@ export function CalendarView({
           description: "Please log in again to continue.",
           variant: "destructive",
         });
-        localStorage.removeItem("authToken");
-        const loginPath = isAdmin ? "/login/admin" : "/login";
-        router.push(loginPath);
+    
         return;
       }
 
@@ -81,6 +82,7 @@ export function CalendarView({
       const data = await response.json();
       setEvents(data);
     } catch (error: any) {
+        console.log(error)
       toast({
         title: "Error fetching events",
         description: error.message || "Unknown error",
