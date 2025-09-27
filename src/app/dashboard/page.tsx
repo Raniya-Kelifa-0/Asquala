@@ -1,15 +1,105 @@
 
-import { CourseCard } from "@/components/course-card"
-import { courses, user, userProgress, announcements } from "@/lib/data"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Bell, AlertTriangle, Trophy } from "lucide-react"
-import { format } from "date-fns"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+'use client';
+
+import { useState, useEffect } from 'react';
+import { CourseCard } from "@/components/course-card";
+import { announcements } from "@/lib/data"; // announcements can still come from mock data
+import { Card, CardContent } from "@/components/ui/card";
+import { Bell, AlertTriangle, Trophy } from "lucide-react";
+import { format } from "date-fns";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import type { User, Course, UserProgress } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const DashboardSkeleton = () => (
+    <div className="space-y-8">
+        <div>
+            <Skeleton className="h-12 w-1/2" />
+            <Skeleton className="h-4 w-3/4 mt-2" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="lg:col-span-2 space-y-4">
+                <Skeleton className="h-8 w-1/3" />
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <Skeleton className="h-80" />
+                    <Skeleton className="h-80" />
+                </div>
+            </section>
+            <aside className="space-y-4">
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-64" />
+            </aside>
+        </div>
+    </div>
+);
+
 
 export default function Dashboard() {
-  const enrolledCourses = courses.filter((course) =>
-    userProgress.enrolledCourseIds.includes(course.id) && course.grade === user.grade
-  )
+  const [user, setUser] = useState<User | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
+  const [userProgress, setUserProgress] = useState<UserProgress>({ enrolledCourseIds: [], completedLessonIds: {} });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        setError("Authentication token not found. Please log in.");
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        // Fetch user and courses data in parallel
+        const [userResponse, coursesResponse] = await Promise.all([
+          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+        
+        if (!userResponse.ok) {
+            const errorData = await userResponse.json();
+            throw new Error(errorData.error || 'Failed to fetch user data');
+        }
+         const usersData = await userResponse.json();
+         const currentUser = (Array.isArray(usersData) ? usersData : usersData.users).find((u: User) => u.role === 'student'); // Mock finding the current student
+         setUser(currentUser);
+
+
+        if (!coursesResponse.ok) {
+             const errorData = await coursesResponse.json();
+            throw new Error(errorData.error || 'Failed to fetch courses');
+        }
+        const coursesData = await coursesResponse.json();
+        const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+
+        if (currentUser && currentUser.grade) {
+          const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === currentUser.grade);
+          setEnrolledCourses(studentCourses);
+        }
+        
+        // Mock user progress for now
+        setUserProgress({
+            enrolledCourseIds: allCourses.map((c: Course) => c.id),
+            completedLessonIds: {
+                'eng6': ['eng6-1'],
+                'math6': ['math6-1', 'math6-2'],
+            },
+        });
+
+
+      } catch (err: any) {
+        setError(err.message);
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const getProgress = (courseId: string, totalLessons: number) => {
     const completed = userProgress.completedLessonIds[courseId]?.length || 0;
@@ -17,6 +107,24 @@ export default function Dashboard() {
     return (completed / totalLessons) * 100;
   }
   
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error) {
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+        </Alert>
+    );
+  }
+  
+  if (!user) {
+     return <p>Could not load user data.</p>;
+  }
+
   const isNationalExamYear = ['Grade 6', 'Grade 8', 'Grade 12'].includes(user.grade || '');
   const nationalExamGrade = user.grade?.split(' ')[1];
 
@@ -54,7 +162,7 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <p>You are not enrolled in any courses yet. <a href="/dashboard/courses" className="text-primary underline">Explore courses</a> to get started.</p>
+            <p>You are not enrolled in any courses for your grade yet. <a href="/dashboard/courses" className="text-primary underline">Explore all courses</a> to get started.</p>
           )}
         </section>
 
