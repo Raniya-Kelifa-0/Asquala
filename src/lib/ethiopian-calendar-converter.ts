@@ -11,11 +11,12 @@ export const GREGORIAN_MONTHS = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Constants for conversion based on a 4-year cycle.
-const ETHiopian_EPOCH = 2796; // JDN of Meskerem 1, 1 E.C.
+// ERA constants for JDN calculation
+const JD_EPOCH_OFFSET_AMETE_ALEM = -285019; // JDN of Sunday, 29 August, 5500 B.C.
+const JD_EPOCH_OFFSET_AMETE_MIHRET = 1723856; // JDN of Sunday, 29 August, 8 A.D.
 
-function isEthiopianLeapYear(year: number): boolean {
-    return (year + 1) % 4 === 0;
+function isGregorianLeap(year: number): boolean {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
 function gregorianToJDN(year: number, month: number, day: number): number {
@@ -25,6 +26,19 @@ function gregorianToJDN(year: number, month: number, day: number): number {
     return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 }
 
+function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
+    const r = (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) % 1461;
+    const n = (r % 365) + 365 * Math.floor(r / 1460);
+    const year = 4 * Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+    const month = Math.floor(n / 30) + 1;
+    const day = (n % 30) + 1;
+    return { year, month, day };
+}
+
+function ethiopianToJDN(year: number, month: number, day: number): number {
+    return JD_EPOCH_OFFSET_AMETE_MIHRET + (year - 1) * 365 + Math.floor(year / 4) + (month - 1) * 30 + day - 1;
+}
+
 function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
     let a = jdn + 32044;
     let b = Math.floor((4 * a + 3) / 146097);
@@ -32,26 +46,9 @@ function jdnToGregorian(jdn: number): { year: number, month: number, day: number
     let d = Math.floor((4 * c + 3) / 1461);
     let e = c - Math.floor((1461 * d) / 4);
     let m = Math.floor((5 * e + 2) / 153);
-
     const day = e - Math.floor((153 * m + 2) / 5) + 1;
     const month = m + 3 - 12 * Math.floor(m / 10);
     const year = 100 * b + d - 4800 + Math.floor(m / 10);
-    
-    return { year, month, day };
-}
-
-function ethiopianToJDN(year: number, month: number, day: number): number {
-  const leapYears = Math.floor((year - 1) / 4);
-  return ETHiopian_EPOCH -1 + 365 * (year - 1) + leapYears + 30 * (month - 1) + day;
-}
-
-function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
-    const r = (jdn - ETHiopian_EPOCH) % 1461;
-    const n = (r % 365) + 365 * Math.floor(r / 1460);
-    const year = 4 * Math.floor((jdn - ETHiopian_EPOCH) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460) + 1;
-    const month = Math.floor(n / 30) + 1;
-    const day = (n % 30) + 1;
-
     return { year, month, day };
 }
 
@@ -68,7 +65,7 @@ export function toGregorian(etYear: number, etMonth: number, etDay: number): Dat
 
 export function getDaysInEthiopianMonth(year: number, month: number): number {
     if (month === 13) {
-        return isEthiopianLeapYear(year) ? 6 : 5;
+        return (year + 1) % 4 === 0 ? 6 : 5;
     }
     return 30;
 }
