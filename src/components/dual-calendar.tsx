@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import {
   toEthiopian,
   toGregorian,
@@ -28,11 +28,14 @@ import {
   addMonths, 
   subMonths,
   getMonth,
-  getYear
+  getYear,
+  getDate,
+  setDate
 } from "date-fns";
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "./ui/switch";
+import { Label } from "./ui/label";
 
 
 interface DualCalendarProps {
@@ -52,14 +55,15 @@ export function DualCalendar({
   isAdmin,
 }: DualCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-
+  const [view, setView] = useState<'gregorian' | 'ethiopian'>('gregorian');
+  
   const handleDayClick = (date: Date) => {
     if (isAdmin) {
       onDayClick?.(date);
     } else {
       const dayEvents = events.filter((e) => isSameDay(e.date, date));
-      if (dayEvents.length > 0) {
-        onEventClick?.(dayEvents[0]); // Show details for the first event
+      if (dayEvents.length > 0 && onEventClick) {
+        onEventClick(dayEvents[0]); // Show details for the first event
       }
     }
   };
@@ -82,8 +86,8 @@ export function DualCalendar({
                 disabled={!isCurrentMonth}
                 className={cn(
                   "h-16 w-full rounded-lg flex flex-col items-center justify-center transition-colors relative focus:z-10",
-                  isAdmin ? "cursor-pointer" : "cursor-default",
-                  isCurrentMonth ? "hover:bg-accent hover:text-accent-foreground" : "text-muted-foreground/50",
+                  isAdmin ? "cursor-pointer" : dayEvents.length > 0 ? "cursor-pointer" : "cursor-default",
+                  isCurrentMonth ? "bg-card hover:bg-accent hover:text-accent-foreground" : "bg-card text-muted-foreground/50",
                   isToday && "ring-2 ring-primary",
                 )}
               >
@@ -125,54 +129,21 @@ export function DualCalendar({
     const days = eachDayOfInterval({ start: startDate, end: endDate });
 
     return (
-      <>
-        <div className="flex justify-between items-center mb-4">
-          <Button variant="outline" size="icon" onClick={() => setCurrentDate(subMonths(currentDate, 1))}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <h2 className="text-xl font-semibold text-center">
-            {format(currentDate, "MMMM yyyy")}
-          </h2>
-          <Button variant="outline" size="icon" onClick={() => setCurrentDate(addMonths(currentDate, 1))}>
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-        <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1">
           {GREGORIAN_WEEKDAYS.map((day) => (
-            <div key={day} className="text-center font-medium text-muted-foreground text-sm">
+            <div key={day} className="text-center font-medium text-muted-foreground text-sm py-2">
               {day}
             </div>
           ))}
           {days.map(day => renderDayCell(day, getMonth(day) === getMonth(currentDate)))}
-        </div>
-      </>
+      </div>
     );
   };
   
-  const renderEthiopianCalendar = () => {
+ const renderEthiopianCalendar = () => {
     const etDate = toEthiopian(currentDate);
     let etYear = etDate.year;
     let etMonth = etDate.month;
-    
-    const handlePrevMonth = () => {
-      let newYear = etYear;
-      let newMonth = etMonth - 1;
-      if (newMonth < 1) {
-        newMonth = 13;
-        newYear -= 1;
-      }
-      setCurrentDate(toGregorian(newYear, newMonth, 1));
-    };
-
-    const handleNextMonth = () => {
-      let newYear = etYear;
-      let newMonth = etMonth + 1;
-      if (newMonth > 13) {
-        newMonth = 1;
-        newYear += 1;
-      }
-      setCurrentDate(toGregorian(newYear, newMonth, 1));
-    };
 
     const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
     const firstDayOfMonthGreg = toGregorian(etYear, etMonth, 1);
@@ -189,42 +160,81 @@ export function DualCalendar({
     }
     
     return (
-       <>
-        <div className="flex justify-between items-center mb-4">
-            <Button variant="outline" size="icon" onClick={handlePrevMonth}>
-                <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <h2 className="text-xl font-semibold text-center">
-                {ET_MONTHS[etMonth - 1]} {etYear}
-            </h2>
-            <Button variant="outline" size="icon" onClick={handleNextMonth}>
-                <ChevronRight className="h-4 w-4" />
-            </Button>
-        </div>
-        <div className="grid grid-cols-7 gap-1">
+       <div className="grid grid-cols-7 gap-1">
           {ET_WEEKDAYS.map((day) => (
-            <div key={day} className="text-center font-medium text-muted-foreground text-sm">
+            <div key={day} className="text-center font-medium text-muted-foreground text-sm py-2">
               {day}
             </div>
           ))}
           {dayCells}
         </div>
-       </>
     );
   };
 
+  const handlePrevMonth = () => {
+    if (view === 'gregorian') {
+      setCurrentDate(subMonths(currentDate, 1));
+    } else {
+      let et = toEthiopian(currentDate);
+      let newMonth = et.month - 1;
+      let newYear = et.year;
+      if (newMonth < 1) {
+        newMonth = 13;
+        newYear -= 1;
+      }
+      setCurrentDate(toGregorian(newYear, newMonth, 1));
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (view === 'gregorian') {
+      setCurrentDate(addMonths(currentDate, 1));
+    } else {
+       let et = toEthiopian(currentDate);
+       let newMonth = et.month + 1;
+       let newYear = et.year;
+       if (newMonth > 13) {
+         newMonth = 1;
+         newYear += 1;
+       }
+       setCurrentDate(toGregorian(newYear, newMonth, 1));
+    }
+  };
+
+  const getCalendarTitle = () => {
+    if (view === 'gregorian') {
+      return format(currentDate, "MMMM yyyy");
+    } else {
+      const et = toEthiopian(currentDate);
+      return `${ET_MONTHS[et.month-1]} ${et.year}`;
+    }
+  }
+
   return (
-    <Tabs defaultValue="gregorian" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="gregorian">Gregorian Calendar</TabsTrigger>
-        <TabsTrigger value="ethiopian">Ethiopian Calendar</TabsTrigger>
-        </TabsList>
-        <TabsContent value="gregorian" className="mt-6">
-           {renderGregorianCalendar()}
-        </TabsContent>
-        <TabsContent value="ethiopian" className="mt-6">
-            {renderEthiopianCalendar()}
-        </TabsContent>
-    </Tabs>
+    <div>
+        <div className="flex justify-between items-center mb-4">
+            <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" onClick={handlePrevMonth}>
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+                 <h2 className="text-xl font-semibold text-center w-48">
+                    {getCalendarTitle()}
+                </h2>
+                <Button variant="outline" size="icon" onClick={handleNextMonth}>
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            </div>
+            <div className="flex items-center space-x-2">
+                <Label htmlFor="calendar-switch">Gregorian</Label>
+                <Switch
+                    id="calendar-switch"
+                    checked={view === 'ethiopian'}
+                    onCheckedChange={(checked) => setView(checked ? 'ethiopian' : 'gregorian')}
+                />
+                <Label htmlFor="calendar-switch">Ethiopian</Label>
+            </div>
+        </div>
+        {view === 'gregorian' ? renderGregorianCalendar() : renderEthiopianCalendar()}
+    </div>
   );
 }

@@ -29,15 +29,16 @@ function ethiopianToJDN(year: number, month: number, day: number) {
         365 * (year - 1) +
         Math.floor(year / 4) +
         30 * (month - 1) +
-        day
+        day - 1 // JDN adjustment
     );
 }
 
 function jdnToEthiopian(jdn: number) {
     const era = jdn >= JD_EPOCH_OFFSET_AMETE_MIHRET ? JD_EPOCH_OFFSET_AMETE_MIHRET : JD_EPOCH_OFFSET_AMETE_ALEM;
-    const year = Math.floor((4 * (jdn - era)) / 1461);
-    const month = Math.floor(((jdn - ethiopianToJDN(year, 1, 1)) / 30)) + 1;
-    const day = jdn - ethiopianToJDN(year, month, 1) + 1;
+    const year = Math.floor((4 * (jdn - era) + 3) / 1461);
+    const r = jdn - ethiopianToJDN(year, 1, 1);
+    const month = Math.floor(r / 30) + 1;
+    const day = (r % 30) + 1;
     return { year, month, day };
 }
 
