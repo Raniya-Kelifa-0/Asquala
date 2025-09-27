@@ -52,40 +52,51 @@ export function CalendarView({
   // === Fetch Events from Backend ===
   const fetchEvents = async () => {
     const token = localStorage.getItem("authToken");
-console.log( `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/events`)
-console.log(token)
+  
     try {
-        const response = await fetch(
-            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/events`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'ngrok-skip-browser-warning': 'true',
-              },
-            }
-          );
-         console.log(response)
-      // Handle session expiry
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/events`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "ngrok-skip-browser-warning": "true",
+          },
+        }
+      );
+  
       if (response.status === 401) {
         toast({
           title: "Session Expired",
           description: "Please log in again to continue.",
           variant: "destructive",
         });
-    
         return;
       }
-console.log(response.status)
+  
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(errorText || "Failed to fetch events");
       }
-
+  
       const data = await response.json();
-      console.log(data)
-      setEvents(data);
+  
+      // 🔄 Convert backend format to FullCalendar format
+      const mappedEvents = data.map((event: any) => ({
+        id: event.id,
+        title: event.title,
+        description: event.description,
+        start: event.start_date,
+        end: event.end_date,
+        type: event.type,
+        allDay: event.is_all_day, // FullCalendar supports allDay
+        extendedProps: {
+          audience: event.audience,
+          academicYear: event.academic_year,
+        },
+      }));
+  
+      setEvents(mappedEvents);
     } catch (error: any) {
-        console.log(error)
       toast({
         title: "Error fetching events",
         description: error.message || "Unknown error",
@@ -93,6 +104,7 @@ console.log(response.status)
       });
     }
   };
+  
 
   useEffect(() => {
     fetchEvents();

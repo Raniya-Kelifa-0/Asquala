@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { Skeleton } from "./ui/skeleton";
 
 interface ApiEvent {
   id: string;
@@ -42,12 +43,33 @@ interface CalendarEvent {
   type: string;
 }
 
+const CalendarSkeleton = () => (
+    <div className="space-y-4">
+      <div className="flex justify-between">
+        <div className="flex gap-2">
+            <Skeleton className="h-10 w-20" />
+            <Skeleton className="h-10 w-20" />
+        </div>
+        <Skeleton className="h-10 w-48" />
+        <div className="flex gap-2">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+        </div>
+      </div>
+      <Skeleton className="h-[600px] w-full" />
+    </div>
+)
+
+
 export function CalendarView({
   isAdmin = false,
 }: {
   isAdmin?: boolean;
 }) {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [newEvent, setNewEvent] = useState({
     title: "",
@@ -63,6 +85,8 @@ export function CalendarView({
   useEffect(() => {
     const fetchEvents = async () => {
       try {
+        setIsLoading(true);
+        setError(null);
         const token = localStorage.getItem("authToken");
         if (!token) {
           throw new Error("Authentication token not found. Please login again.");
@@ -73,20 +97,13 @@ export function CalendarView({
             Authorization: `Bearer ${token}`,
           },
         });
-
+        
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
           const errorMessage = errorData.error || `Failed to fetch events. Status: ${response.status}`;
           
           if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('invalid token'))) {
-            toast({
-              title: "Session Expired",
-              description: "Please log in again to continue.",
-              variant: "destructive",
-            });
-            localStorage.removeItem("authToken");
-            const loginPath = isAdmin ? "/login/admin" : "/login";
-            router.push(loginPath);
+             throw new Error("Session Expired. Please log in again to continue.");
           }
           throw new Error(errorMessage);
         }
@@ -105,21 +122,19 @@ export function CalendarView({
         
         setEvents(formattedEvents);
       } catch (error: any) {
-         if (error.message.includes('Authentication token')) {
+        setError(error.message);
+         if (error.message.includes('Authentication') || error.message.includes('Session Expired')) {
              toast({
-                title: "Login Required",
+                title: "Session Expired",
                 description: "Please log in to view the calendar.",
                 variant: "destructive",
              });
+             localStorage.removeItem("authToken");
              const loginPath = isAdmin ? "/login/admin" : "/login";
              router.push(loginPath);
-         } else {
-            toast({
-              title: "Error fetching events",
-              description: error.message || "Unknown error",
-              variant: "destructive",
-            });
          }
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -136,7 +151,7 @@ export function CalendarView({
 
   // === Handle Date Select (for adding new event) ===
   const handleDateSelect = (selectInfo: any) => {
-    if (!isAdmin) return; // Only admin can add events
+    if (!isAdmin) return;
     setNewEvent({
       title: "",
       description: "",
@@ -210,6 +225,18 @@ export function CalendarView({
       });
     }
   };
+
+  if (isLoading) {
+    return <CalendarSkeleton />;
+  }
+
+  if (error) {
+    return (
+        <div className="text-center py-16 text-destructive bg-card rounded-lg">
+          <p className="text-lg">Error: {error}</p>
+        </div>
+    );
+  }
 
   return (
     <div>
@@ -323,3 +350,5 @@ export function CalendarView({
     </div>
   );
 }
+
+    
