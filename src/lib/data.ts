@@ -104,7 +104,7 @@ export const users: User[] = [
 ];
 
 export const userProgress: UserProgress = {
-    enrolledCourseIds: ['eng6', 'math6', 'envsci6', 'amh6'],
+    enrolledCourseIds: ['eng6', 'math6', 'envsci6', 'amh6', 'cs101'],
     completedLessonIds: {
         'eng6': ['eng6-1'],
         'math6': ['math6-1', 'math6-2'],
@@ -118,6 +118,7 @@ export const courses: Course[] = [
     description: 'Develop your English language skills, including reading, writing, and comprehension, as per the Grade 6 curriculum.',
     category: 'Languages',
     image: 'https://picsum.photos/600/400',
+    grade: 'Grade 6',
     lessons: [
       { id: 'eng6-1', title: 'Reading Comprehension', content: 'Learn to analyze texts and understand their meaning...' },
       { id: 'eng6-2', title: 'Grammar and Punctuation', content: 'Master the rules of English grammar...' },
@@ -130,6 +131,7 @@ export const courses: Course[] = [
     description: 'Covering key mathematical concepts for Grade 6, including arithmetic, geometry, and basic algebra.',
     category: 'Mathematics',
     image: 'https://picsum.photos/600/400',
+    grade: 'Grade 6',
     lessons: [
       { id: 'math6-1', title: 'Advanced Arithmetic', content: 'Working with fractions, decimals, and percentages...' },
       { id: 'math6-2', title: 'Introduction to Geometry', content: 'Learn about shapes, angles, and measurements...' },
@@ -142,6 +144,7 @@ export const courses: Course[] = [
     description: 'Explore the natural world, ecosystems, and the importance of environmental conservation.',
     category: 'Science',
     image: 'https://picsum.photos/600/400',
+    grade: 'Grade 6',
     lessons: [
         { id: 'envsci6-1', title: 'Ecosystems and Biomes', content: 'Learn about different types of ecosystems...' },
         { id: 'envsci6-2', title: 'The Water Cycle', content: 'Understand the process of evaporation, condensation, and precipitation...' },
@@ -154,6 +157,7 @@ export const courses: Course[] = [
     description: 'Enhance your Amharic language proficiency through reading, writing, and grammar exercises.',
     category: 'Languages',
     image: 'https://picsum.photos/600/400',
+    grade: 'Grade 6',
     lessons: [
         { id: 'amh6-1', title: 'Advanced Reading', content: 'Analyze complex Amharic texts...' },
         { id: 'amh6-2', title: 'Writing Skills', content: 'Practice writing essays and formal letters...' },
@@ -165,6 +169,7 @@ export const courses: Course[] = [
     description: 'Learn the fundamentals of programming and computer science. This course covers algorithms, data structures, and more.',
     category: 'Computer Science',
     image: 'https://picsum.photos/600/400',
+    grade: 'Grade 8',
     lessons: [
       { id: 'cs101-1', title: 'Welcome to CS101', content: 'This is the introductory lesson...' },
       { id: 'cs101-2', title: 'Variables and Data Types', content: 'Learn about different data types like integers, strings, and booleans...' },
@@ -313,5 +318,6 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
 
 

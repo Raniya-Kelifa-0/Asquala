@@ -8,7 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function Dashboard() {
   const enrolledCourses = courses.filter((course) =>
-    userProgress.enrolledCourseIds.includes(course.id)
+    userProgress.enrolledCourseIds.includes(course.id) && course.grade === user.grade
   )
 
   const getProgress = (courseId: string, totalLessons: number) => {
