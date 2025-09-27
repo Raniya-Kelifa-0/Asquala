@@ -30,6 +30,7 @@ const monthNameToNumber: { [key: string]: number } = {
 };
 
 const parseDate = (dateObj: { day: number, month: string, year: number }): Date => {
+    // Use Date.UTC to create a date in UTC, avoiding timezone shifts.
     return new Date(Date.UTC(dateObj.year, monthNameToNumber[dateObj.month], dateObj.day));
 };
 

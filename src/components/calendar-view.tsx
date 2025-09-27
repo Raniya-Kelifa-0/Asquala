@@ -54,8 +54,8 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     description: "",
     start: "",
     end: "",
-    type: "school",
     is_all_day: false,
+    type: "school_event",
     audience: 'all',
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -218,7 +218,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       <TabsContent value="ethiopian" className="mt-6">
         <DualCalendar
             view="ethiopian"
-            currentDate={new Date()}
+            initialDate={new Date()}
             events={allDualCalendarEvents}
         />
       </TabsContent>

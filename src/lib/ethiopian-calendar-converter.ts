@@ -13,12 +13,53 @@ export const GREGORIAN_MONTHS = [
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const GREGORIAN_EPOCH = 1724220.5;
-const ETHIOPIAN_EPOCH = 2796;
+// Constants for conversion calculations
+const ETHIOPIAN_EPOCH = 2796; // JDN of Meskerem 1, 1 E.C.
+const GREGORIAN_EPOCH = 1721425.5; // JDN of January 1, 1 A.D.
 
 export function isEthiopianLeapYear(year: number): boolean {
     return (year + 1) % 4 === 0;
 }
+
+function ethiopianToJDN(year: number, month: number, day: number): number {
+    return (ETHIOPIAN_EPOCH - 1) + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
+}
+
+function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
+    const r = jdn + 68569;
+    const n = Math.floor(4 * r / 146097);
+    let l = r - Math.floor((146097 * n + 3) / 4);
+    const i = Math.floor(4000 * (l + 1) / 1461001);
+    l = l - Math.floor(1461 * i / 4) + 31;
+    const j = Math.floor(80 * l / 2447);
+    const day = l - Math.floor(2447 * j / 80);
+    l = Math.floor(j / 11);
+    const month = j + 2 - 12 * l;
+    const year = 100 * (n - 49) + i + l;
+    return { year, month, day };
+}
+
+function gregorianToJDN(year: number, month: number, day: number): number {
+    const a = Math.floor((14 - month) / 12);
+    const y = year + 4800 - a;
+    const m = month + 12 * a - 3;
+    return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+}
+
+function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
+    const r = (jdn - ETHIOPIAN_EPOCH) % 1461;
+    const n = Math.floor(r / 365);
+    let year = 4 * Math.floor((jdn - ETHIOPIAN_EPOCH) / 1461) + n;
+    if (n === 4 || n === 0) {
+      year = 4 * Math.floor((jdn - ETHIOPIAN_EPOCH) / 1461) + 3;
+    }
+
+    const dayOfYear = jdn - ethiopianToJDN(year, 1, 1);
+    const month = Math.floor(dayOfYear / 30) + 1;
+    const day = (dayOfYear % 30) + 1;
+    return { year, month, day };
+}
+
 
 export function getDaysInEthiopianMonth(year: number, month: number): number {
     if (month === 13) {
@@ -28,50 +69,13 @@ export function getDaysInEthiopianMonth(year: number, month: number): number {
 }
 
 export function toEthiopian(date: Date): { year: number, month: number, day: number } {
-    const gregYear = date.getFullYear();
-    const isLeap = (gregYear % 4 === 0 && gregYear % 100 !== 0) || (gregYear % 400 === 0);
-    const dayOfYear = Math.floor((date.getTime() - new Date(gregYear, 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    
-    let ethiopianYear = gregYear - 8;
-    let newYearDay = 11;
-    if (isEthiopianLeapYear(ethiopianYear + 1)) {
-        newYearDay = 12;
-    }
-
-    if (dayOfYear < newYearDay + 265) {
-        ethiopianYear = gregYear - 8;
-    } else {
-        ethiopianYear = gregYear - 7;
-    }
-
-    const startDayOfYear = isEthiopianLeapYear(ethiopianYear) ? 254 : 253;
-    
-    let daysSinceNewYear = dayOfYear - startDayOfYear;
-    if (daysSinceNewYear < 0) {
-        daysSinceNewYear += isLeap ? 366 : 365;
-    }
-
-    const ethiopianMonth = Math.floor(daysSinceNewYear / 30) + 1;
-    const ethiopianDay = (daysSinceNewYear % 30) + 1;
-
-    return { year: ethiopianYear, month: ethiopianMonth, day: ethiopianDay };
+    const jdn = gregorianToJDN(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    return jdnToEthiopian(jdn);
 }
 
 export function toGregorian(etYear: number, etMonth: number, etDay: number): Date {
-    const isLeap = isEthiopianLeapYear(etYear);
-    const newYearDayInGregorian = isLeap ? 12 : 11;
-
-    let gregYear = etYear + 7;
-    if (etMonth < 5) {
-      gregYear = etYear + 7;
-    } else {
-      gregYear = etYear + 8;
-    }
-
-    const daysInEthiopianMonths = (etMonth - 1) * 30 + etDay -1;
-
-    const gregorianDate = new Date(gregYear, 8, newYearDayInGregorian); 
-    gregorianDate.setDate(gregorianDate.getDate() + daysInEthiopianMonths);
-
-    return gregorianDate;
+    const jdn = ethiopianToJDN(etYear, etMonth, etDay);
+    const { year, month, day } = jdnToGregorian(jdn);
+    // Use UTC to avoid timezone shifts
+    return new Date(Date.UTC(year, month - 1, day));
 }
