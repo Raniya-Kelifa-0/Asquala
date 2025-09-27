@@ -95,7 +95,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       const mappedEvents: FullCalendarEvent[] = data.map((event) => ({
         id: event.id,
         title: event.title,
-        description: event.description,
+        description: event.description || undefined,
         start: event.start_date,
         end: event.end_date || undefined,
         allDay: event.is_all_day,
@@ -175,8 +175,8 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     id: e.id,
     title: e.title,
     date: new Date(e.start_date),
-    type: e.type,
-    description: e.description,
+    type: e.type as any,
+    description: e.description || undefined,
   }));
 
   const holidayEvents = holidays.map(h => ({
