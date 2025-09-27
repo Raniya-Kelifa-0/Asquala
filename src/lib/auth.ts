@@ -1,3 +1,4 @@
+
 import jwt from 'jsonwebtoken';
 import pool from '@/lib/db';
 
@@ -36,11 +37,11 @@ export const authenticate = async (req: Request) => {
       queryParams = [userId];
     } else if (username) {
       // Use email or username column depending on your database schema
-      query = 'SELECT * FROM users WHERE email = $1 OR name = $1';
+      query = 'SELECT * FROM users WHERE username = $1 OR email = $1';
       queryParams = [username];
     } else {
       // If no identifier is found in the token, authentication fails.
-      console.error("Authentication failed: No valid identifier (userId, username) in token.");
+      console.error("Authentication failed: No valid identifier (userId, username, email) in token.");
       return null;
     }
 
