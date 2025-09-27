@@ -52,9 +52,16 @@ export default function Dashboard() {
         return;
       }
 
+      const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+
       try {
-        // 1. Fetch the current user's profile
-        const userResponse = await fetch('/api/users/profile', { headers: { 'Authorization': `Bearer ${token}` } });
+        // 1. Fetch the current user's profile directly from the backend
+        const userResponse = await fetch(`${backendApiUrl}/users/profile`, { 
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'ngrok-skip-browser-warning': 'true'
+            } 
+        });
         if (!userResponse.ok) {
             const errorData = await userResponse.json();
             throw new Error(errorData.error || 'Failed to fetch user profile');
@@ -200,5 +207,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
