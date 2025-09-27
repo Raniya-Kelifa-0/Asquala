@@ -56,7 +56,7 @@ export default function Dashboard() {
 
       try {
         // 1. Fetch the current user's profile directly from the backend
-        const userResponse = await fetch(`${backendApiUrl}/users/profile`, { 
+        const userResponse = await fetch(`${backendApiUrl}/users`, { 
             headers: { 
                 'Authorization': `Bearer ${token}`,
                 'ngrok-skip-browser-warning': 'true'
@@ -66,6 +66,7 @@ export default function Dashboard() {
             const errorData = await userResponse.json();
             throw new Error(errorData.error || 'Failed to fetch user profile');
         }
+        // The /users endpoint returns the single user associated with the token
         const currentUser: User = await userResponse.json();
         
         if (currentUser.role !== 'student') {

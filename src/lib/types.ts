@@ -25,25 +25,23 @@ export type User = {
   id: string;
   name: string;
   email: string | null;
-  avatarUrl: string | null;
+  avatarurl: string | null;
   role: 'student' | 'teacher' | 'admin';
   // Student-specific fields
-  studentId?: string;
+  studentid?: string;
   grade?: string;
   section?: string;
-  attendancePercentage?: number;
-  averageScore?: number;
-  feeStatus?: string;
+  attendancepercentage?: number;
+  averagescore?: number;
+  feestatus?: string;
   parentContact?: string;
-  homeroomTeacher?: string | boolean;
+  homeroomteacher?: string | boolean;
   guardian_phone_number?: string | string[];
   // Teacher-specific fields
-  teacherId?: string;
+  teacherid?: string;
   subjects?: string[] | string;
   classestaught?: string[] | string;
   phone_number?: string;
-  homeroomGrade?: string;
-  homeroomSection?: string;
   homeroom_grade?: string;
   homeroom_section?: string;
 };
