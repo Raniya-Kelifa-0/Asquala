@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { CalendarEvent as ApiEvent } from "@/lib/types";
+import type { CalendarEvent as ApiEvent, Holiday } from "@/lib/types";
 import { DualCalendar } from "./dual-calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { holidays } from "@/lib/calendar-data";
@@ -50,8 +50,8 @@ interface FullCalendarEvent {
   color: string;
   extendedProps: {
     type: string;
-    audience: string;
-    academicYear: string;
+    audience?: string;
+    academicYear?: string;
   };
 }
 
@@ -113,22 +113,6 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       const data: ApiEvent[] = await response.json();
       setApiEvents(data);
 
-      const mappedEvents: FullCalendarEvent[] = data.map((event) => ({
-        id: event.id,
-        title: event.title,
-        description: event.description || undefined,
-        start: event.start_date,
-        end: event.end_date || undefined,
-        allDay: event.is_all_day,
-        color: getEventColor(event.type),
-        extendedProps: {
-          type: event.type,
-          audience: event.audience,
-          academicYear: event.academic_year,
-        },
-      }));
-      setCalendarEvents(mappedEvents);
-
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         console.error("Error fetching events:", err);
@@ -138,12 +122,42 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       setIsLoading(false);
     }
   };
-
+  
   useEffect(() => {
     const controller = new AbortController();
     fetchEvents(controller.signal);
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const mappedApiEvents: FullCalendarEvent[] = apiEvents.map((event) => ({
+      id: event.id,
+      title: event.title,
+      description: event.description || undefined,
+      start: event.start_date,
+      end: event.end_date || undefined,
+      allDay: event.is_all_day,
+      color: getEventColor(event.type),
+      extendedProps: {
+        type: event.type,
+        audience: event.audience,
+        academicYear: event.academic_year,
+      },
+    }));
+
+    const holidayEvents: FullCalendarEvent[] = holidays.map(holiday => ({
+        id: holiday.name,
+        title: holiday.name,
+        start: holiday.date.toISOString(),
+        allDay: true,
+        color: getEventColor('holiday'),
+        description: holiday.amharic_name,
+        extendedProps: { type: 'holiday' }
+    }));
+    
+    setCalendarEvents([...mappedApiEvents, ...holidayEvents]);
+
+  }, [apiEvents]);
 
   const handleEventClick = (clickInfo: any) => {
     const clickedEvent = calendarEvents.find((event) => event.id === clickInfo.event.id);
@@ -194,24 +208,25 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       toast({ title: "Error adding event", description: error.message, variant: "destructive" });
     }
   };
+  
+  const allDualCalendarEvents = useMemo(() => {
+     const scheduleEventsForDualCalendar = apiEvents.map(e => ({
+        id: e.id,
+        title: e.title,
+        date: new Date(e.start_date),
+        type: e.type as any,
+        description: e.description || undefined,
+      }));
 
-  const scheduleEventsForDualCalendar = useMemo(() => apiEvents.map(e => ({
-    id: e.id,
-    title: e.title,
-    date: new Date(e.start_date),
-    type: e.type as any,
-    description: e.description || undefined,
-  })), [apiEvents]);
-
-  const holidayEventsForDualCalendar = useMemo(() => holidays.map(h => ({
-    id: h.name,
-    title: h.name,
-    date: h.date,
-    type: 'holiday' as const,
-    description: h.amharic_name
-  })), []);
-
-  const allDualCalendarEvents = useMemo(() => [...scheduleEventsForDualCalendar, ...holidayEventsForDualCalendar], [scheduleEventsForDualCalendar, holidayEventsForDualCalendar]);
+      const holidayEventsForDualCalendar = holidays.map(h => ({
+        id: h.name,
+        title: h.name,
+        date: h.date,
+        type: 'holiday' as const,
+        description: h.amharic_name
+      }));
+      return [...scheduleEventsForDualCalendar, ...holidayEventsForDualCalendar];
+  }, [apiEvents]);
 
   const headerToolbarOptions = isMobile
     ? { left: 'prev,next', center: 'title', right: 'listWeek,dayGridMonth' }
@@ -266,7 +281,6 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
           </TabsContent>
           <TabsContent value="ethiopian" className="mt-6">
             <DualCalendar
-              initialDate={new Date()}
               events={allDualCalendarEvents}
             />
           </TabsContent>
@@ -298,10 +312,10 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                     <Tag className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
                     <p className="capitalize">{selectedEvent.extendedProps.type.replace(/_/g, ' ')}</p>
                   </div>
-                   <div className="flex items-start gap-3">
+                   {selectedEvent.extendedProps.audience && <div className="flex items-start gap-3">
                     <Users className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
                     <p className="capitalize">{selectedEvent.extendedProps.audience}</p>
-                  </div>
+                  </div>}
                 </div>
               </DialogContent>
             </Dialog>
@@ -367,5 +381,3 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     </Card>
   );
 }
-
-    
