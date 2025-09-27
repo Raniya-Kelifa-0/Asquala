@@ -35,32 +35,37 @@ export function DualCalendar({
 }: DualCalendarProps) {
   const [currentMonthDate, setCurrentMonthDate] = useState(initialDate);
 
+  // Current Ethiopian month
+  const etDate = toEthiopian(currentMonthDate);
+  const [etYear, setEtYear] = useState(etDate.year);
+  const [etMonth, setEtMonth] = useState(etDate.month);
+
   // Navigation
   const handlePrevMonth = () => {
-    setCurrentMonthDate((prev) => {
-      const et = toEthiopian(prev);
-      const firstOfMonth = toGregorian(et.year, et.month, 1);
-      firstOfMonth.setDate(firstOfMonth.getDate() - 1); // move back to previous month
-      return firstOfMonth;
-    });
+    if (etMonth === 1) {
+      setEtMonth(13);
+      setEtYear(etYear - 1);
+    } else {
+      setEtMonth(etMonth - 1);
+    }
   };
 
   const handleNextMonth = () => {
-    setCurrentMonthDate((prev) => {
-      const et = toEthiopian(prev);
-      const firstOfMonth = toGregorian(et.year, et.month, 1);
-      firstOfMonth.setDate(firstOfMonth.getDate() + 31); // move forward to next month
-      return firstOfMonth;
-    });
+    if (etMonth === 13) {
+      setEtMonth(1);
+      setEtYear(etYear + 1);
+    } else {
+      setEtMonth(etMonth + 1);
+    }
   };
+  
+  React.useEffect(() => {
+    setCurrentMonthDate(toGregorian(etYear, etMonth, 1));
+  }, [etYear, etMonth]);
 
-  // Current Ethiopian month
-  const etDate = toEthiopian(currentMonthDate);
-  const year = etDate.year;
-  const month = etDate.month;
 
-  const daysInMonth = getDaysInEthiopianMonth(year, month);
-  const firstDayOfMonthGreg = toGregorian(year, month, 1);
+  const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
+  const firstDayOfMonthGreg = toGregorian(etYear, etMonth, 1);
   const startingDay = firstDayOfMonthGreg.getUTCDay(); // 0=Sun ... 6=Sat
 
   // Header
@@ -70,7 +75,7 @@ export function DualCalendar({
         <ChevronLeft className="h-4 w-4" />
       </Button>
       <h2 className="text-xl font-semibold text-center">
-        {ET_MONTHS[month - 1]} {year}
+        {ET_MONTHS[etMonth - 1]} {etYear}
       </h2>
       <Button variant="outline" size="icon" onClick={handleNextMonth}>
         <ChevronRight className="h-4 w-4" />
@@ -89,7 +94,7 @@ export function DualCalendar({
 
     // Ethiopian month days
     for (let day = 1; day <= daysInMonth; day++) {
-      const gregDate = toGregorian(year, month, day);
+      const gregDate = toGregorian(etYear, etMonth, day);
 
       const dayEvents = events.filter((e) => isSameDay(e.date, gregDate));
       const hasHoliday = dayEvents.some((e) => e.type === "holiday");
