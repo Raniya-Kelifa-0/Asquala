@@ -4,8 +4,8 @@
 import { useState, useEffect } from 'react';
 import { CourseCard } from "@/components/course-card";
 import { announcements } from "@/lib/data"; // announcements can still come from mock data
-import { Card, CardContent } from "@/components/ui/card";
-import { Bell, AlertTriangle, Trophy } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Bell, AlertTriangle, BookOpen, LineChart, CheckCircle } from "lucide-react";
 import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress } from '@/lib/types';
@@ -19,12 +19,17 @@ const DashboardSkeleton = () => (
             <Skeleton className="h-12 w-1/2" />
             <Skeleton className="h-4 w-3/4 mt-2" />
         </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <section className="lg:col-span-2 space-y-4">
                 <Skeleton className="h-8 w-1/3" />
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <Skeleton className="h-80" />
-                    <Skeleton className="h-80" />
+                    <Skeleton className="h-48" />
+                    <Skeleton className="h-48" />
                 </div>
             </section>
             <aside className="space-y-4">
@@ -167,8 +172,41 @@ export default function Dashboard() {
       <div>
         <h1 className="text-4xl font-bold font-headline animate-gradient bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] bg-clip-text text-transparent">Welcome back, {user.name.split(' ')[0]}!</h1>
         <p className="text-muted-foreground mt-2">
-          Continue your learning journey and achieve your goals.
+          Here’s a snapshot of your academic progress. Keep up the great work!
         </p>
+      </div>
+      
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Courses Enrolled</CardTitle>
+            <BookOpen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{enrolledCourses.length}</div>
+            <p className="text-xs text-muted-foreground">for {user.grade}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Overall Average</CardTitle>
+            <LineChart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{user.averagescore || 'N/A'}%</div>
+            <p className="text-xs text-muted-foreground">across all subjects</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Attendance</CardTitle>
+            <CheckCircle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{user.attendancepercentage || 'N/A'}%</div>
+            <p className="text-xs text-muted-foreground">this academic year</p>
+          </CardContent>
+        </Card>
       </div>
 
        {isNationalExamYear && (
@@ -233,5 +271,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
