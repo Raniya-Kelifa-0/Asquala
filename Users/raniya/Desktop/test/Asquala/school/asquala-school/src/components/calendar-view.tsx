@@ -88,7 +88,7 @@ export function CalendarView({
           const errorData = await response.json().catch(() => ({}));
           const errorMessage = errorData.error || `Failed to fetch events. Status: ${response.status}`;
           
-          if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('invalid token'))) {
+          if (response.status === 401 || (errorMessage && errorMessage.toLowerCase().includes('unauthorized'))) {
              throw new Error("Session Expired. Please log in again to continue.");
           }
           throw new Error(errorMessage);
@@ -116,7 +116,7 @@ export function CalendarView({
                 variant: "destructive",
              });
              localStorage.removeItem("authToken");
-             const loginPath = isAdmin ? "/login/admin" : "/login";
+             const loginPath = isAdmin ? "/login/admin" : (router.pathname?.includes('/teacher') ? '/login/teacher' : '/login/student');
              router.push(loginPath);
          }
       } finally {
@@ -225,7 +225,7 @@ export function CalendarView({
   if (error) {
     return (
         <div className="text-center py-16 text-destructive bg-card rounded-lg">
-          <p className="text-lg">Error: {error}</p>
+          <p className="text-lg">{error}</p>
         </div>
     );
   }

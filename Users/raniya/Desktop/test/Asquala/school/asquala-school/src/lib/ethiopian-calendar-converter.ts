@@ -26,42 +26,37 @@ export function getDaysInEthiopianMonth(year: number, month: number): number {
 export function toEthiopian(date: Date): { year: number, month: number, day: number } {
     const gregYear = date.getFullYear();
     const isLeap = (gregYear % 4 === 0 && gregYear % 100 !== 0) || (gregYear % 400 === 0);
-    const dayOfYear = Math.floor((date.getTime() - new Date(gregYear, 0, 0).getTime()) / (1000 * 60 * 60 * 24));
     
     let ethiopianYear = gregYear - 8;
-    let newYearDay = 11;
-    if (isEthiopianLeapYear(ethiopianYear + 1)) {
-        newYearDay = 12;
-    }
-
-    if (dayOfYear < newYearDay + 265) { // Simplified check
-        ethiopianYear = gregYear - 8;
-    } else {
-        ethiopianYear = gregYear - 7;
-    }
-
-    // A more accurate epoch-based conversion is complex. This is a simplified estimation.
-    const epochDiff = 2796; // Days between Ethiopian and Gregorian epoch starts
-    const daysSinceGregorianEpoch = Math.floor(date.getTime() / 86400000) + 719529 - epochDiff;
-
-    const etYearFromEpoch = Math.floor(daysSinceGregorianEpoch / 365.25) + 1;
-    let daysIntoYear = daysSinceGregorianEpoch - ((etYearFromEpoch - 1) * 365 + Math.floor((etYearFromEpoch - 1) / 4));
     
-    // This part is still complex, using a simpler model for now
+    // Determine the Ethiopian New Year's day in Gregorian calendar
+    let newYearDay = 11;
+    if (isEthiopianLeapYear(ethiopianYear)) {
+      newYearDay = 12;
+    }
+    
     const startOfEthiopianYearInGregorian = new Date(gregYear, 8, newYearDay);
-    if(date < startOfEthiopianYearInGregorian) {
+    
+    if (date < startOfEthiopianYearInGregorian) {
        ethiopianYear = gregYear - 8;
+       newYearDay = isEthiopianLeapYear(ethiopianYear) ? 12: 11;
     } else {
        ethiopianYear = gregYear - 7;
+       newYearDay = isEthiopianLeapYear(ethiopianYear) ? 12: 11;
     }
+    
     const startOfCurrentEthiopianYear = new Date(ethiopianYear + 7, 8, newYearDay);
-    daysIntoYear = Math.floor((date.getTime() - startOfCurrentEthiopianYear.getTime()) / 86400000);
-
+    const daysIntoYear = Math.floor((date.getTime() - startOfCurrentEthiopianYear.getTime()) / 86400000);
 
     const ethiopianMonth = Math.floor(daysIntoYear / 30) + 1;
     const ethiopianDay = (daysIntoYear % 30) + 1;
 
-    return { year: ethiopianYear, month: ethiopianMonth > 0 ? ethiopianMonth : 1, day: ethiopianDay > 0 ? ethiopianDay : 1 };
+    if (ethiopianMonth > 13 || (ethiopianMonth === 13 && ethiopianDay > getDaysInEthiopianMonth(ethiopianYear, 13)) ){
+        // This handles cases where the calculation might slightly overshoot into the next year.
+        return { year: ethiopianYear + 1, month: 1, day: 1};
+    }
+    
+    return { year: ethiopianYear, month: ethiopianMonth, day: ethiopianDay };
 }
 
 export function toGregorian(etYear: number, etMonth: number, etDay: number): Date {
@@ -69,17 +64,18 @@ export function toGregorian(etYear: number, etMonth: number, etDay: number): Dat
     const newYearDayInGregorian = isLeap ? 12 : 11;
 
     let gregYear = etYear + 7;
-    // This is a simplification and not perfectly accurate.
-    if (etMonth < 5) {
-      gregYear = etYear + 7;
-    } else {
+    // Adjust Gregorian year based on month
+    if (etMonth >= 1 && etMonth <= 4) {
       gregYear = etYear + 8;
+    } else {
+      gregYear = etYear + 7;
     }
 
     const daysInEthiopianMonths = (etMonth - 1) * 30 + etDay -1;
 
     const gregorianDate = new Date(gregYear, 8, newYearDayInGregorian); 
     gregorianDate.setDate(gregorianDate.getDate() + daysInEthiopianMonths);
-
-    return gregorianDate;
+    
+    // Create a UTC date to avoid timezone issues
+    return new Date(Date.UTC(gregorianDate.getFullYear(), gregorianDate.getMonth(), gregorianDate.getDate()));
 }

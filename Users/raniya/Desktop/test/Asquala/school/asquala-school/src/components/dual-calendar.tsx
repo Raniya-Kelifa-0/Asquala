@@ -6,7 +6,6 @@ import {
     toGregorian,
     getDaysInEthiopianMonth,
     ET_MONTHS,
-    WEEKDAYS,
 } from '@/lib/ethiopian-calendar-converter';
 import type { CalendarEventType } from '@/lib/types';
 import {
@@ -16,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, startOfDay } from 'date-fns';
 
 interface DualCalendarProps {
     view: 'ethiopian' | 'gregorian';
@@ -58,19 +57,19 @@ export function DualCalendar({ view, currentDate, events, onDayClick }: DualCale
             startDate = new Date(year, month, 1);
         }
         
-        const startingDay = (startDate.getDay() + 6) % 7; // Adjust to make Monday the start of the week
+        const startingDay = (startDate.getUTCDay() + 6) % 7; // Adjust to make Monday the start of the week
 
         for (let i = 0; i < startingDay; i++) {
             days.push(<div key={`empty-${i}`} className="p-2 text-center"></div>);
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
-            const date = (view === 'ethiopian') ? toGregorian(year, month, day) : new Date(year, month, day);
+            const date = (view === 'ethiopian') ? toGregorian(year, month, day) : new Date(Date.UTC(year, month, day));
+            const dayStart = startOfDay(date);
+            
             const dayEvents = events.filter(e => {
-                const eventDate = parseISO(e.start);
-                return eventDate.getDate() === date.getDate() &&
-                       eventDate.getMonth() === date.getMonth() &&
-                       eventDate.getFullYear() === date.getFullYear();
+                const eventDate = startOfDay(parseISO(e.start));
+                return eventDate.getTime() === dayStart.getTime();
             });
 
             const hasHoliday = dayEvents.some(e => e.type === 'holiday');
@@ -103,7 +102,10 @@ export function DualCalendar({ view, currentDate, events, onDayClick }: DualCale
                     </TooltipTrigger>
                     <TooltipContent>
                       <p className="font-semibold">{tooltipContent}</p>
-                      {dayEvents.map(e => <p key={e.id} className="text-sm text-muted-foreground">{e.title}</p>)}
+                      {dayEvents.length > 0 ? 
+                        dayEvents.map(e => <p key={e.id} className="text-sm text-muted-foreground">{e.title}</p>)
+                        : <p className="text-sm text-muted-foreground">No events</p>
+                      }
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
