@@ -15,7 +15,6 @@ import {
   Search,
   Calendar,
   LogOut,
-  GitCompareArrows
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -59,7 +58,6 @@ export default function AdminLayout({
     { href: "/admin/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/admin/reports", label: "Reports & Analytics", icon: LineChart, tooltip: "Reports & Analytics" },
     { href: "/admin/announcements", label: "Communication", icon: MessageSquare, tooltip: "Communication" },
-    { href: "/admin/date-converter", label: "Date Converter", icon: GitCompareArrows, tooltip: "Date Converter" },
   ];
 
   return (
