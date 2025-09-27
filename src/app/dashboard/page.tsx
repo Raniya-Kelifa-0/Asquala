@@ -53,21 +53,22 @@ export default function Dashboard() {
       }
 
       try {
-        // Fetch user and courses data in parallel
-        const [userResponse, coursesResponse] = await Promise.all([
-          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-        ]);
-        
+        // 1. Fetch the current user's profile
+        const userResponse = await fetch('/api/users/profile', { headers: { 'Authorization': `Bearer ${token}` } });
         if (!userResponse.ok) {
             const errorData = await userResponse.json();
-            throw new Error(errorData.error || 'Failed to fetch user data');
+            throw new Error(errorData.error || 'Failed to fetch user profile');
         }
-         const usersData = await userResponse.json();
-         const currentUser = (Array.isArray(usersData) ? usersData : usersData.users).find((u: User) => u.role === 'student'); // Mock finding the current student
-         setUser(currentUser);
+        const currentUser: User = await userResponse.json();
+        
+        if (currentUser.role !== 'student') {
+             throw new Error('Access denied. This dashboard is for students.');
+        }
 
+        setUser(currentUser);
 
+        // 2. Fetch all courses
+        const coursesResponse = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
         if (!coursesResponse.ok) {
              const errorData = await coursesResponse.json();
             throw new Error(errorData.error || 'Failed to fetch courses');
@@ -75,12 +76,13 @@ export default function Dashboard() {
         const coursesData = await coursesResponse.json();
         const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
 
+        // 3. Filter courses based on student's grade
         if (currentUser && currentUser.grade) {
           const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === currentUser.grade);
           setEnrolledCourses(studentCourses);
         }
         
-        // Mock user progress for now
+        // 4. Mock user progress for now
         setUserProgress({
             enrolledCourseIds: allCourses.map((c: Course) => c.id),
             completedLessonIds: {
@@ -88,7 +90,6 @@ export default function Dashboard() {
                 'math6': ['math6-1', 'math6-2'],
             },
         });
-
 
       } catch (err: any) {
         setError(err.message);
@@ -199,3 +200,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
