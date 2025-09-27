@@ -22,26 +22,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "./ui/skeleton";
-
-interface ApiEvent {
-  id: string;
-  title: string;
-  description?: string;
-  start_date: string;
-  end_date?: string | null;
-  type: string;
-  is_all_day: boolean;
-}
-
-interface CalendarEvent {
-  id: string;
-  title: string;
-  start: string;
-  end?: string;
-  allDay: boolean;
-  description?: string;
-  type: string;
-}
+import { Switch } from "./ui/switch";
+import { DualCalendar } from "./dual-calendar";
+import type { ApiEvent, CalendarEventType } from "@/lib/types";
 
 const CalendarSkeleton = () => (
     <div className="space-y-4">
@@ -59,7 +42,7 @@ const CalendarSkeleton = () => (
       </div>
       <Skeleton className="h-[600px] w-full" />
     </div>
-)
+);
 
 
 export function CalendarView({
@@ -67,10 +50,13 @@ export function CalendarView({
 }: {
   isAdmin?: boolean;
 }) {
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [events, setEvents] = useState<CalendarEventType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEventType | null>(null);
+  const [useEthiopianCalendar, setUseEthiopianCalendar] = useState(false);
+  const [currentDate, setCurrentDate] = useState(new Date());
+
   const [newEvent, setNewEvent] = useState({
     title: "",
     description: "",
@@ -110,7 +96,7 @@ export function CalendarView({
 
         const data: ApiEvent[] = await response.json();
         
-        const formattedEvents: CalendarEvent[] = data.map(event => ({
+        const formattedEvents: CalendarEventType[] = data.map(event => ({
             id: event.id,
             title: event.title,
             start: event.start_date,
@@ -141,7 +127,6 @@ export function CalendarView({
     fetchEvents();
   }, [isAdmin, router, toast]);
 
-  // === Handle Event Click ===
   const handleEventClick = (clickInfo: any) => {
     const clickedEvent = events.find((event) => event.id === clickInfo.event.id);
     if (clickedEvent) {
@@ -149,7 +134,6 @@ export function CalendarView({
     }
   };
 
-  // === Handle Date Select (for adding new event) ===
   const handleDateSelect = (selectInfo: any) => {
     if (!isAdmin) return;
     setNewEvent({
@@ -162,7 +146,6 @@ export function CalendarView({
     setIsDialogOpen(true);
   };
 
-  // === Handle Add Event (submit new event) ===
   const handleAddEvent = async () => {
     const token = localStorage.getItem("authToken");
     if (!token) {
@@ -199,7 +182,7 @@ export function CalendarView({
       
       const addedEvent: ApiEvent = await response.json();
       
-      const newCalendarEvent: CalendarEvent = {
+      const newCalendarEvent: CalendarEventType = {
          id: addedEvent.id,
          title: addedEvent.title,
          start: addedEvent.start_date,
@@ -225,6 +208,15 @@ export function CalendarView({
       });
     }
   };
+  
+  const handlePrevMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
+
 
   if (isLoading) {
     return <CalendarSkeleton />;
@@ -240,20 +232,45 @@ export function CalendarView({
 
   return (
     <div>
-      <FullCalendar
-        plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
-        initialView="dayGridMonth"
-        selectable={isAdmin}
-        editable={isAdmin}
-        events={events}
-        eventClick={handleEventClick}
-        select={handleDateSelect}
-        headerToolbar={{
-          left: "prev,next today",
-          center: "title",
-          right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
-        }}
-      />
+        <div className="flex items-center justify-end space-x-2 mb-4">
+            <Label htmlFor="calendar-mode">Ethiopian Calendar</Label>
+            <Switch
+                id="calendar-mode"
+                checked={useEthiopianCalendar}
+                onCheckedChange={setUseEthiopianCalendar}
+            />
+        </div>
+
+      { useEthiopianCalendar ? (
+        <div className="border rounded-lg p-4">
+            <div className="flex justify-between items-center mb-4">
+                <Button variant="outline" onClick={handlePrevMonth}>Previous</Button>
+                <Button variant="outline" onClick={handleNextMonth}>Next</Button>
+            </div>
+             <DualCalendar 
+                view="ethiopian" 
+                currentDate={currentDate} 
+                events={events} 
+                onDayClick={(date) => console.log(date)}
+            />
+        </div>
+      ) : (
+        <FullCalendar
+            plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
+            initialView="dayGridMonth"
+            selectable={isAdmin}
+            editable={isAdmin}
+            events={events}
+            eventClick={handleEventClick}
+            select={handleDateSelect}
+            headerToolbar={{
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
+            }}
+        />
+      )}
+
 
       {/* === Event Details Dialog === */}
       {selectedEvent && (
