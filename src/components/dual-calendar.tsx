@@ -147,10 +147,9 @@ export function DualCalendar({
 
     const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
     const firstDayOfMonthGreg = toGregorian(etYear, etMonth, 1);
-    const startingDay = firstDayOfMonthGreg.getUTCDay();
+    const startingDay = firstDayOfMonthGreg.getDay(); // Sunday is 0, Monday is 1, etc.
 
     const dayCells = [];
-    // The week starts on Sunday (index 0), so we pad from the start
     for (let i = 0; i < startingDay; i++) {
       dayCells.push(<div key={`empty-${i}`} className="p-2 h-16 w-full" />);
     }

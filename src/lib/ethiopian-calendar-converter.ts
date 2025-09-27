@@ -11,27 +11,13 @@ export const GREGORIAN_MONTHS = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Julian Day Number (JDN) calculation constants
-const JD_EPOCH_OFFSET_AMETE_ALEM = -285019; // Pre-calculated offset for Ethiopian calendar's Amete Alem epoch
-const JD_EPOCH_OFFSET_AMETE_MIHRET = 1724220; // Offset for the modern Ethiopian calendar (A.M.)
+// Constants for conversion
+const JD_EPOCH_OFFSET_AMETE_MIHRET = 1724220;
 
-/**
- * Checks if a given year is a leap year in the Ethiopian calendar.
- * @param year The Ethiopian year.
- * @returns True if it's a leap year, false otherwise.
- */
 function isEthiopianLeapYear(year: number): boolean {
-    return (year + 1) % 4 === 0;
+    return year % 4 === 3;
 }
 
-/**
- * Converts a Gregorian date to its Julian Day Number (JDN).
- * JDN is the integer number of days that have elapsed since noon Universal Time on January 1, 4713 BC.
- * @param year Gregorian year.
- * @param month Gregorian month (1-12).
- * @param day Gregorian day.
- * @returns The Julian Day Number as an integer.
- */
 function gregorianToJDN(year: number, month: number, day: number): number {
   const a = Math.floor((14 - month) / 12);
   const y = year + 4800 - a;
@@ -39,82 +25,52 @@ function gregorianToJDN(year: number, month: number, day: number): number {
   return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 }
 
-/**
- * Converts a Julian Day Number (JDN) to a Gregorian date.
- * @param jdn The Julian Day Number.
- * @returns An object with the Gregorian year, month, and day.
- */
 function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
-  const a = jdn + 32044;
-  const b = Math.floor((4 * a + 3) / 146097);
-  const c = a - Math.floor((146097 * b) / 4);
-  const d = Math.floor((4 * c + 3) / 1461);
-  const e = c - Math.floor((1461 * d) / 4);
-  const m = Math.floor((5 * e + 2) / 153);
-  
-  const day = e - Math.floor((153 * m + 2) / 5) + 1;
-  const month = m + 3 - 12 * Math.floor(m / 10);
-  const year = 100 * b + d - 4800 + Math.floor(m / 10);
-  
+  const f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274277) / 146097) * 3) / 4) - 38;
+  const e = 4 * f + 3;
+  const g = Math.floor((e % 1461) / 4);
+  const h = 5 * g + 2;
+  const day = Math.floor((h % 153) / 5) + 1;
+  const month = ((Math.floor(h / 153) + 2) % 12) + 1;
+  const year = Math.floor(e / 1461) - 4716 + Math.floor((14 - month) / 12);
   return { year, month, day };
 }
 
-/**
- * Converts an Ethiopian date to its Julian Day Number (JDN).
- * @param year Ethiopian year.
- * @param month Ethiopian month (1-13).
- * @param day Ethiopian day.
- * @returns The Julian Day Number as an integer.
- */
 function ethiopianToJDN(year: number, month: number, day: number): number {
-    return JD_EPOCH_OFFSET_AMETE_MIHRET + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
+  return JD_EPOCH_OFFSET_AMETE_MIHRET -1 + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
 }
 
-/**
- * Converts a Julian Day Number (JDN) to an Ethiopian date.
- * @param jdn The Julian Day Number.
- * @returns An object with the Ethiopian year, month, and day.
- */
 function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
-    const r = (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) % 1461;
-    const n = Math.floor(r / 365) * 365 + Math.floor(r / 1460);
+    const n = jdn - (JD_EPOCH_OFFSET_AMETE_MIHRET - 1);
+    const year = Math.floor((n - 1) / 365.25) + 1;
+    const yearDay = n - (365 * (year - 1) + Math.floor(year / 4));
+    const month = Math.floor(yearDay / 30) + 1;
+    const day = yearDay % 30;
     
-    const year = 4 * Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
-    const month = Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET - n) / 30) + 1;
-    const day = jdn - JD_EPOCH_OFFSET_AMETE_MIHRET - n - 30 * (month - 1) + 1;
-
+    // The modulo will give 0 for the 30th day, so we adjust.
+    if (day === 0) {
+      return { year, month: month - 1, day: 30 };
+    }
+    
     return { year, month, day };
 }
 
-/**
- * Converts a Gregorian Date object to its Ethiopian calendar equivalent.
- * @param date The Gregorian Date object.
- * @returns An object containing the Ethiopian year, month, and day.
- */
 export function toEthiopian(date: Date): { year: number, month: number, day: number } {
     const jdn = gregorianToJDN(date.getFullYear(), date.getMonth() + 1, date.getDate());
-    return jdnToEthiopian(jdn);
+    const r = (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) % 1461;
+    const n = (r % 365) + 365 * Math.floor(r/1460);
+    const year = 4 * Math.floor((jdn-JD_EPOCH_OFFSET_AMETE_MIHRET)/1461) + Math.floor(r/365) - Math.floor(r/1460);
+    const month = Math.floor(n/30) + 1;
+    const day = (n%30)+1;
+    return { year, month, day};
 }
 
-/**
- * Converts an Ethiopian date to its Gregorian calendar equivalent.
- * @param etYear The Ethiopian year.
- * @param etMonth The Ethiopian month (1-13).
- * @param etDay The Ethiopian day.
- * @returns A Gregorian Date object set to UTC.
- */
 export function toGregorian(etYear: number, etMonth: number, etDay: number): Date {
     const jdn = ethiopianToJDN(etYear, etMonth, etDay);
     const { year, month, day } = jdnToGregorian(jdn);
-    return new Date(Date.UTC(year, month - 1, day));
+    return new Date(year, month - 1, day);
 }
 
-/**
- * Returns the number of days in a given Ethiopian month and year.
- * @param year The Ethiopian year.
- * @param month The Ethiopian month (1-13).
- * @returns The number of days in the month (30, 5, or 6).
- */
 export function getDaysInEthiopianMonth(year: number, month: number): number {
     if (month === 13) {
         return isEthiopianLeapYear(year) ? 6 : 5;
