@@ -16,7 +16,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { format, isSameDay } from "date-fns";
+import { format, isSameDay, isToday } from "date-fns";
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -35,12 +35,10 @@ export function DualCalendar({
 }: DualCalendarProps) {
   const [currentMonthDate, setCurrentMonthDate] = useState(initialDate);
 
-  // Current Ethiopian month
   const etDate = toEthiopian(currentMonthDate);
   const [etYear, setEtYear] = useState(etDate.year);
   const [etMonth, setEtMonth] = useState(etDate.month);
 
-  // Navigation
   const handlePrevMonth = () => {
     if (etMonth === 1) {
       setEtMonth(13);
@@ -58,17 +56,15 @@ export function DualCalendar({
       setEtMonth(etMonth + 1);
     }
   };
-  
+
   React.useEffect(() => {
     setCurrentMonthDate(toGregorian(etYear, etMonth, 1));
   }, [etYear, etMonth]);
 
-
   const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
   const firstDayOfMonthGreg = toGregorian(etYear, etMonth, 1);
-  const startingDay = firstDayOfMonthGreg.getUTCDay(); // 0=Sun ... 6=Sat
+  const startingDay = firstDayOfMonthGreg.getUTCDay();
 
-  // Header
   const renderHeader = () => (
     <div className="flex justify-between items-center mb-4">
       <Button variant="outline" size="icon" onClick={handlePrevMonth}>
@@ -83,19 +79,15 @@ export function DualCalendar({
     </div>
   );
 
-  // Days grid
   const renderDays = () => {
     const days = [];
-
-    // Empty cells before the first weekday
     for (let i = 0; i < startingDay; i++) {
       days.push(<div key={`empty-${i}`} className="p-2" />);
     }
 
-    // Ethiopian month days
     for (let day = 1; day <= daysInMonth; day++) {
       const gregDate = toGregorian(etYear, etMonth, day);
-
+      const today = isToday(gregDate);
       const dayEvents = events.filter((e) => isSameDay(e.date, gregDate));
       const hasHoliday = dayEvents.some((e) => e.type === "holiday");
       const hasEvent = dayEvents.some((e) => e.type !== "holiday");
@@ -107,14 +99,22 @@ export function DualCalendar({
               <button
                 onClick={() => onDayClick?.(gregDate)}
                 className={cn(
-                  "h-12 w-12 rounded-full flex items-center justify-center transition-colors",
+                  "h-16 w-16 rounded-lg flex flex-col items-center justify-center transition-colors relative",
                   "hover:bg-accent hover:text-accent-foreground",
-                  hasHoliday && "bg-green-100 text-green-800 font-bold",
-                  hasEvent && "bg-primary/20 text-primary font-bold",
+                  today && "ring-2 ring-blue-500",
                   onDayClick && "cursor-pointer"
                 )}
               >
-                {day}
+                <span className={cn(
+                    "text-sm",
+                    hasHoliday ? 'text-green-600 font-bold' : 'text-foreground',
+                )}>
+                    {day}
+                </span>
+                 <div className="flex space-x-1 mt-1">
+                  {hasEvent && <div className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                  {hasHoliday && <div className="h-1.5 w-1.5 rounded-full bg-green-500" />}
+                </div>
               </button>
             </TooltipTrigger>
             <TooltipContent>
@@ -126,7 +126,7 @@ export function DualCalendar({
                   </p>
                 ))
               ) : (
-                <p className="text-sm">No events</p>
+                <p className="text-sm text-muted-foreground">No events</p>
               )}
             </TooltipContent>
           </Tooltip>
