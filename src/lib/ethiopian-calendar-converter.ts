@@ -1,5 +1,3 @@
-
-
 // src/lib/ethiopian-calendar-converter.ts
 
 export const ET_MONTHS = [
@@ -15,25 +13,25 @@ export const GREGORIAN_MONTHS = [
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // New, correct conversion logic
-const JD_EPOCH_OFFSET_AMETE_ALEM = -285019;
-const JD_EPOCH_OFFSET_AMETE_MIHRET = 1723856;
+const JD_EPOCH_OFFSET_AMETE_ALEM = -285019; // Julian day number of 1/1/1 A.A.
+const JD_EPOCH_OFFSET_AMETE_MIHRET = 1723856; // Julian day number of 1/1/1 A.M. (which is 28 Aug 8 E.C in Gregorian)
 
 function isEthiopianLeapYear(year: number): boolean {
     return (year % 4) === 3;
 }
 
-function ethiopianToJDN(year: number, month: number, day: number) {
+function ethiopianToJDN(year: number, month: number, day: number): number {
     const era = year > 0 ? JD_EPOCH_OFFSET_AMETE_MIHRET : JD_EPOCH_OFFSET_AMETE_ALEM;
     return (
         era +
         365 * (year - 1) +
         Math.floor(year / 4) +
         30 * (month - 1) +
-        day - 1 // JDN adjustment
+        day - 1 
     );
 }
 
-function jdnToEthiopian(jdn: number) {
+function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
     const era = jdn >= JD_EPOCH_OFFSET_AMETE_MIHRET ? JD_EPOCH_OFFSET_AMETE_MIHRET : JD_EPOCH_OFFSET_AMETE_ALEM;
     const year = Math.floor((4 * (jdn - era) + 3) / 1461);
     const r = jdn - ethiopianToJDN(year, 1, 1);
@@ -42,15 +40,14 @@ function jdnToEthiopian(jdn: number) {
     return { year, month, day };
 }
 
-
-function gregorianToJDN(year: number, month: number, day: number) {
+function gregorianToJDN(year: number, month: number, day: number): number {
     const a = Math.floor((14 - month) / 12);
     const y = year + 4800 - a;
     const m = month + 12 * a - 3;
     return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 }
 
-function jdnToGregorian(jdn: number) {
+function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
     let a = jdn + 32044;
     let b = Math.floor((4 * a + 3) / 146097);
     let c = a - Math.floor((146097 * b) / 4);

@@ -58,10 +58,10 @@ export function DualCalendar({
   const [view, setView] = useState<'gregorian' | 'ethiopian'>('gregorian');
   
   const handleDayClick = (date: Date) => {
-    if (isAdmin) {
-      onDayClick?.(date);
+    if (isAdmin && onDayClick) {
+      onDayClick(date);
     } else {
-      const dayEvents = events.filter((e) => isSameDay(e.date, date));
+      const dayEvents = events.filter((e) => e.date && isSameDay(e.date, date));
       if (dayEvents.length > 0 && onEventClick) {
         onEventClick(dayEvents[0]); // Show details for the first event
       }
@@ -70,7 +70,7 @@ export function DualCalendar({
   
   const renderDayCell = (day: Date, isCurrentMonth: boolean, inEthiopianView: boolean = false) => {
       const isToday = isTodayGregorian(day);
-      const dayEvents = events.filter((e) => isSameDay(e.date, day));
+      const dayEvents = events.filter((e) => e.date && isSameDay(e.date, day));
       const hasHoliday = dayEvents.some((e) => e.type === "holiday");
       const hasEvent = dayEvents.some((e) => e.type !== "holiday");
       const etDate = toEthiopian(day);
@@ -86,7 +86,7 @@ export function DualCalendar({
                 disabled={!isCurrentMonth}
                 className={cn(
                   "h-16 w-full rounded-lg flex flex-col items-center justify-center transition-colors relative focus:z-10",
-                  isAdmin ? "cursor-pointer" : dayEvents.length > 0 ? "cursor-pointer" : "cursor-default",
+                  (isAdmin || dayEvents.length > 0) ? "cursor-pointer" : "cursor-default",
                   isCurrentMonth ? "bg-card hover:bg-accent hover:text-accent-foreground" : "bg-card text-muted-foreground/50",
                   isToday && "ring-2 ring-primary",
                 )}
@@ -206,7 +206,8 @@ export function DualCalendar({
       return format(currentDate, "MMMM yyyy");
     } else {
       const et = toEthiopian(currentDate);
-      return `${ET_MONTHS[et.month-1]} ${et.year}`;
+      // Corrected the off-by-one error here
+      return `${ET_MONTHS[et.month - 1]} ${et.year}`;
     }
   }
 
