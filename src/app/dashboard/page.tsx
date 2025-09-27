@@ -158,7 +158,7 @@ export default function Dashboard() {
           {enrolledCourses.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {enrolledCourses.map((course) => (
-                <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons.length)} />
+                <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons?.length || 0)} />
               ))}
             </div>
           ) : (
