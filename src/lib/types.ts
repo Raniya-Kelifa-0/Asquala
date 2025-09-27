@@ -37,6 +37,7 @@ export type User = {
   parentContact?: string;
   homeroomteacher?: string | boolean;
   guardian_phone_number?: string | string[];
+  username?: string;
   // Teacher-specific fields
   teacherid?: string;
   subjects?: string[] | string;
@@ -150,6 +151,8 @@ export type CalendarEvent = {
   audience: string;
   academic_year: string;
 };
+
+    
 
     
 

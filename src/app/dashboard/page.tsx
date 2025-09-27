@@ -10,6 +10,8 @@ import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import jwt from 'jsonwebtoken';
+
 
 const DashboardSkeleton = () => (
     <div className="space-y-8">
@@ -53,29 +55,52 @@ export default function Dashboard() {
       }
 
       const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+      if (!backendApiUrl) {
+          setError("Backend API URL is not configured.");
+          setIsLoading(false);
+          return;
+      }
 
       try {
-        // 1. Fetch the current user's profile directly from the backend
+        // 1. Decode token to find user identifier
+        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        if (!decodedToken) {
+            throw new Error("Invalid token.");
+        }
+        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
+        if (!userIdentifier) {
+            throw new Error("Could not identify user from token.");
+        }
+
+        // 2. Fetch all users from the backend
         const userResponse = await fetch(`${backendApiUrl}/users`, { 
             headers: { 
                 'Authorization': `Bearer ${token}`,
                 'ngrok-skip-browser-warning': 'true'
             } 
         });
+
         if (!userResponse.ok) {
             const errorData = await userResponse.json();
-            throw new Error(errorData.error || 'Failed to fetch user profile');
+            throw new Error(errorData.error || 'Failed to fetch user list');
         }
-        // The /users endpoint returns the single user associated with the token
-        const currentUser: User = await userResponse.json();
         
+        const allUsers: User[] = await userResponse.json();
+        
+        // 3. Find the current user in the list
+        const currentUser = allUsers.find(u => u.id === userIdentifier || u.username === userIdentifier);
+
+        if (!currentUser) {
+            throw new Error('Logged-in user not found in the user list.');
+        }
+
         if (currentUser.role !== 'student') {
              throw new Error('Access denied. This dashboard is for students.');
         }
 
         setUser(currentUser);
 
-        // 2. Fetch all courses
+        // 4. Fetch all courses
         const coursesResponse = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
         if (!coursesResponse.ok) {
              const errorData = await coursesResponse.json();
@@ -84,13 +109,13 @@ export default function Dashboard() {
         const coursesData = await coursesResponse.json();
         const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
 
-        // 3. Filter courses based on student's grade
+        // 5. Filter courses based on student's grade
         if (currentUser && currentUser.grade) {
           const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === currentUser.grade);
           setEnrolledCourses(studentCourses);
         }
         
-        // 4. Mock user progress for now
+        // 6. Mock user progress for now
         setUserProgress({
             enrolledCourseIds: allCourses.map((c: Course) => c.id),
             completedLessonIds: {
@@ -110,9 +135,9 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
-  const getProgress = (courseId: string, totalLessons: number) => {
+  const getProgress = (courseId: string, totalLessons?: number) => {
+    if (!totalLessons) return 0;
     const completed = userProgress.completedLessonIds[courseId]?.length || 0;
-    if (totalLessons === 0) return 0;
     return (completed / totalLessons) * 100;
   }
   
@@ -167,7 +192,7 @@ export default function Dashboard() {
           {enrolledCourses.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {enrolledCourses.map((course) => (
-                <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons?.length || 0)} />
+                <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons?.length)} />
               ))}
             </div>
           ) : (
@@ -208,3 +233,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
