@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { CourseCard } from "@/components/course-card";
 import { announcements } from "@/lib/data"; // announcements can still come from mock data
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bell, AlertTriangle, BookOpen, LineChart, CheckCircle } from "lucide-react";
+import { Bell, AlertTriangle, BookOpen, LineChart } from "lucide-react";
 import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress } from '@/lib/types';
@@ -176,7 +176,7 @@ export default function Dashboard() {
         </p>
       </div>
       
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Courses Enrolled</CardTitle>
@@ -195,16 +195,6 @@ export default function Dashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{user.averagescore || 'N/A'}%</div>
             <p className="text-xs text-muted-foreground">across all subjects</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Attendance</CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{user.attendancepercentage || 'N/A'}%</div>
-            <p className="text-xs text-muted-foreground">this academic year</p>
           </CardContent>
         </Card>
       </div>
