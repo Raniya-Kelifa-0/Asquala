@@ -2,7 +2,7 @@
 import jwt from 'jsonwebtoken';
 import pool from '@/lib/db';
 
-const SECRET_KEY = process.env.JWT_SECRET;
+const SECRET_KEY = process.env.JWT_SECRET || 'your-default-secret';
 
 export const authenticate = async (req: Request) => {
   const authHeader = req.headers.get('authorization');
