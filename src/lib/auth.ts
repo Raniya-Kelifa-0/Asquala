@@ -1,16 +1,23 @@
 import jwt from 'jsonwebtoken';
 import pool from '@/lib/db';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'your-secret-key';
+const SECRET_KEY = process.env.JWT_SECRET;
 
 export const authenticate = async (req: Request) => {
   const authHeader = req.headers.get('authorization');
   if (!authHeader) {
+    console.error("Authentication failed: Missing authorization header.");
     return null;
   }
 
   const token = authHeader.split(' ')[1];
   if (!token) {
+    console.error("Authentication failed: Token missing from header.");
+    return null;
+  }
+  
+  if (!SECRET_KEY) {
+    console.error("Authentication failed: JWT_SECRET environment variable is not set.");
     return null;
   }
 
@@ -33,18 +40,20 @@ export const authenticate = async (req: Request) => {
       queryParams = [username];
     } else {
       // If no identifier is found in the token, authentication fails.
+      console.error("Authentication failed: No valid identifier (userId, username) in token.");
       return null;
     }
 
     const { rows } = await pool.query(query, queryParams);
 
     if (rows.length === 0) {
+      console.error("Authentication failed: User from token not found in database.");
       return null;
     }
 
     return rows[0];
   } catch (error) {
-    console.error('Authentication error:', error);
+    console.error('Authentication error: Invalid token.', error);
     return null;
   }
 };
