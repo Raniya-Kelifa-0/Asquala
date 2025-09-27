@@ -2,10 +2,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { CourseCard } from "@/components/course-card";
 import { announcements } from "@/lib/data"; // announcements can still come from mock data
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bell, AlertTriangle, BookOpen, LineChart } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress } from '@/lib/types';
@@ -216,45 +218,66 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2">
-          <h2 className="text-2xl font-semibold font-headline mb-4">My Courses</h2>
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-2xl font-semibold font-headline">My Courses</h2>
+            {enrolledCourses.length > 4 && (
+                <Button variant="ghost" asChild>
+                    <Link href="/dashboard/courses">
+                        View All
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            )}
+          </div>
           {enrolledCourses.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {enrolledCourses.map((course) => (
+              {enrolledCourses.slice(0, 4).map((course) => (
                 <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons?.length)} />
               ))}
             </div>
           ) : (
-            <p>You are not enrolled in any courses for your grade yet. <a href="/dashboard/courses" className="text-primary underline">Explore all courses</a> to get started.</p>
+            <Card>
+                <CardContent className="p-6 text-center text-muted-foreground">
+                    <p>You are not enrolled in any courses for your grade yet.</p>
+                    <Button variant="link" asChild className="mt-2">
+                        <Link href="/dashboard/courses">Explore all courses</Link>
+                    </Button>
+                </CardContent>
+            </Card>
           )}
         </section>
 
         <aside>
            <h2 className="text-2xl font-semibold font-headline mb-4">Recent Announcements</h2>
            <Card>
-            <CardContent className="pt-6">
-                {announcements.length > 0 ? (
-                    <div className="space-y-4">
-                    {announcements.map((announcement) => (
-                        <div key={announcement.id} className="flex items-start gap-4">
-                            <div className="p-2 bg-primary/10 text-primary rounded-full">
-                                <Bell className="h-5 w-5" />
+                <CardHeader>
+                    <CardTitle>School-wide Updates</CardTitle>
+                    <CardDescription>Stay informed about important news.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {announcements.length > 0 ? (
+                        <div className="space-y-4">
+                        {announcements.slice(0, 2).map((announcement) => (
+                            <div key={announcement.id} className="flex items-start gap-4">
+                                <div className="p-2 bg-primary/10 text-primary rounded-full mt-1">
+                                    <Bell className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold text-sm">{announcement.title}</h3>
+                                    <p className="text-xs text-muted-foreground">{format(announcement.date, 'PPP')}</p>
+                                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                                        {announcement.content}
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 className="font-semibold text-sm">{announcement.title}</h3>
-                                <p className="text-xs text-muted-foreground">{format(announcement.date, 'PPP')}</p>
-                                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                                    {announcement.content}
-                                </p>
-                            </div>
+                        ))}
                         </div>
-                    ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                    <p>No new announcements.</p>
-                    </div>
-                )}
-            </CardContent>
+                    ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                        <p>No new announcements.</p>
+                        </div>
+                    )}
+                </CardContent>
            </Card>
         </aside>
       </div>
