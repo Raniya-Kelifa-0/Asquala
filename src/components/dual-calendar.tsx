@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import {
   toEthiopian,
   toGregorian,
@@ -64,11 +64,14 @@ export function DualCalendar({
     }
   };
   
-  const renderDayCell = (day: Date, isCurrentMonth: boolean) => {
+  const renderDayCell = (day: Date, isCurrentMonth: boolean, inEthiopianView: boolean = false) => {
       const isToday = isTodayGregorian(day);
       const dayEvents = events.filter((e) => isSameDay(e.date, day));
       const hasHoliday = dayEvents.some((e) => e.type === "holiday");
       const hasEvent = dayEvents.some((e) => e.type !== "holiday");
+      const etDate = toEthiopian(day);
+      const etDateString = `${ET_MONTHS[etDate.month - 1]} ${etDate.day}, ${etDate.year}`;
+
 
       return (
         <TooltipProvider key={day.toISOString()} delayDuration={0}>
@@ -85,7 +88,7 @@ export function DualCalendar({
                 )}
               >
                 <span className="text-sm font-medium">
-                    {format(day, 'd')}
+                    {inEthiopianView ? etDate.day : format(day, 'd')}
                 </span>
                  <div className="flex space-x-1.5 mt-2">
                   {hasEvent && <div className="h-2 w-2 rounded-full bg-primary" />}
@@ -95,9 +98,11 @@ export function DualCalendar({
             </TooltipTrigger>
             <TooltipContent>
               <p className="font-semibold">{format(day, "MMMM d, yyyy")}</p>
+              <p className="text-sm text-muted-foreground">{etDateString}</p>
+              <div className="border-t my-2"></div>
               {dayEvents.length > 0 ? (
                 dayEvents.map((e) => (
-                  <p key={e.id} className="text-sm text-muted-foreground flex items-center gap-2">
+                  <p key={e.id} className="text-sm flex items-center gap-2">
                      <span className={cn("h-2 w-2 rounded-full", e.type === 'holiday' ? 'bg-yellow-500' : 'bg-primary')} />
                     {e.title}
                   </p>
@@ -146,17 +151,27 @@ export function DualCalendar({
   
   const renderEthiopianCalendar = () => {
     const etDate = toEthiopian(currentDate);
-    const etYear = etDate.year;
-    const etMonth = etDate.month;
-
+    let etYear = etDate.year;
+    let etMonth = etDate.month;
+    
     const handlePrevMonth = () => {
-        const firstDayOfCurrentEtMonth = toGregorian(etYear, etMonth, 1);
-        setCurrentDate(subMonths(firstDayOfCurrentEtMonth, 1));
+      let newYear = etYear;
+      let newMonth = etMonth - 1;
+      if (newMonth < 1) {
+        newMonth = 13;
+        newYear -= 1;
+      }
+      setCurrentDate(toGregorian(newYear, newMonth, 1));
     };
 
     const handleNextMonth = () => {
-        const firstDayOfCurrentEtMonth = toGregorian(etYear, etMonth, 1);
-        setCurrentDate(addMonths(firstDayOfCurrentEtMonth, 1));
+      let newYear = etYear;
+      let newMonth = etMonth + 1;
+      if (newMonth > 13) {
+        newMonth = 1;
+        newYear += 1;
+      }
+      setCurrentDate(toGregorian(newYear, newMonth, 1));
     };
 
     const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
@@ -165,12 +180,12 @@ export function DualCalendar({
 
     const dayCells = [];
     for (let i = 0; i < startingDay; i++) {
-      dayCells.push(<div key={`empty-${i}`} className="p-2" />);
+      dayCells.push(<div key={`empty-${i}`} className="p-2 h-16 w-full" />);
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
       const gregDate = toGregorian(etYear, etMonth, day);
-      dayCells.push(renderDayCell(gregDate, true));
+      dayCells.push(renderDayCell(gregDate, true, true));
     }
     
     return (
