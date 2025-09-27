@@ -150,6 +150,7 @@ export function DualCalendar({
     const startingDay = firstDayOfMonthGreg.getUTCDay();
 
     const dayCells = [];
+    // The week starts on Sunday (index 0), so we pad from the start
     for (let i = 0; i < startingDay; i++) {
       dayCells.push(<div key={`empty-${i}`} className="p-2 h-16 w-full" />);
     }
@@ -206,7 +207,6 @@ export function DualCalendar({
       return format(currentDate, "MMMM yyyy");
     } else {
       const et = toEthiopian(currentDate);
-      // Corrected the off-by-one error here
       return `${ET_MONTHS[et.month - 1]} ${et.year}`;
     }
   }

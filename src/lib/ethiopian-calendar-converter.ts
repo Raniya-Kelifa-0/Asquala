@@ -1,3 +1,4 @@
+
 // src/lib/ethiopian-calendar-converter.ts
 
 export const ET_MONTHS = [
@@ -75,15 +76,14 @@ function ethiopianToJDN(year: number, month: number, day: number): number {
  * @returns An object with the Ethiopian year, month, and day.
  */
 function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
-    const n = 4 * (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) + 3;
-    const year = Math.floor(n / 1461);
-    const d = n % 1461;
-    const day_of_year = Math.floor(d / 4);
+    const r = (jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) % 1461;
+    const n = Math.floor(r / 365) * 365 + Math.floor(r / 1460);
+    
+    const year = 4 * Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+    const month = Math.floor((jdn - JD_EPOCH_OFFSET_AMETE_MIHRET - n) / 30) + 1;
+    const day = jdn - JD_EPOCH_OFFSET_AMETE_MIHRET - n - 30 * (month - 1) + 1;
 
-    const month = Math.floor(day_of_year / 30) + 1;
-    const day = (day_of_year % 30) + 1;
-
-    return { year: year + 1, month, day };
+    return { year, month, day };
 }
 
 /**
@@ -92,7 +92,7 @@ function jdnToEthiopian(jdn: number): { year: number, month: number, day: number
  * @returns An object containing the Ethiopian year, month, and day.
  */
 export function toEthiopian(date: Date): { year: number, month: number, day: number } {
-    const jdn = gregorianToJDN(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+    const jdn = gregorianToJDN(date.getFullYear(), date.getMonth() + 1, date.getDate());
     return jdnToEthiopian(jdn);
 }
 
