@@ -40,7 +40,7 @@ export function DualCalendar({
     setCurrentMonthDate((prev) => {
       const et = toEthiopian(prev);
       const firstOfMonth = toGregorian(et.year, et.month, 1);
-      firstOfMonth.setDate(firstOfMonth.getDate() - 1); // move back
+      firstOfMonth.setDate(firstOfMonth.getDate() - 1); // move back to previous month
       return firstOfMonth;
     });
   };
@@ -49,7 +49,7 @@ export function DualCalendar({
     setCurrentMonthDate((prev) => {
       const et = toEthiopian(prev);
       const firstOfMonth = toGregorian(et.year, et.month, 1);
-      firstOfMonth.setDate(firstOfMonth.getDate() + 31); // move forward
+      firstOfMonth.setDate(firstOfMonth.getDate() + 31); // move forward to next month
       return firstOfMonth;
     });
   };
