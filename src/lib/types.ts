@@ -141,9 +141,18 @@ export type Holiday = {
   date: Date;
 };
 
-export type CalendarEvent = Holiday & { type: 'holiday' };
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  description: string | null;
+  start_date: string;
+  end_date: string | null;
+  type: string;
+  is_all_day: boolean;
+  audience: string;
+  academic_year: string;
+};
 
     
 
     
-
