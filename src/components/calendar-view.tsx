@@ -3,26 +3,19 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { CalendarEvent as ApiEvent, Holiday } from "@/lib/types";
+import type { CalendarEvent as ApiEvent, Holiday, ScheduleEvent } from "@/lib/types";
 import { DualCalendar } from "./dual-calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { holidays } from "@/lib/calendar-data";
@@ -36,46 +29,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import { format } from "date-fns";
-import { Calendar as CalendarIcon, Loader2, AlertTriangle, Info, Clock, Tag, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { format, parseISO } from "date-fns";
+import { Info, Clock, Tag, Users, AlertTriangle } from "lucide-react";
 
-interface FullCalendarEvent {
-  id: string;
-  title: string;
-  description?: string;
-  start: string;
-  end?: string;
-  allDay: boolean;
-  color: string;
-  extendedProps: {
-    type: string;
+interface EventDetails extends ScheduleEvent {
     audience?: string;
-    academicYear?: string;
-  };
 }
-
-const getEventColor = (type: string) => {
-  switch (type) {
-    case "exam":
-      return "hsl(var(--destructive))";
-    case "holiday":
-      return "hsl(var(--chart-3))";
-    case "school_event":
-      return "hsl(var(--primary))";
-    default:
-      return "hsl(var(--secondary))";
-  }
-};
 
 export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   const [apiEvents, setApiEvents] = useState<ApiEvent[]>([]);
-  const [calendarEvents, setCalendarEvents] = useState<FullCalendarEvent[]>([]);
-  const [selectedEvent, setSelectedEvent] = useState<FullCalendarEvent | null>(null);
+  const [combinedEvents, setCombinedEvents] = useState<ScheduleEvent[]>([]);
+  const [selectedEvent, setSelectedEvent] = useState<EventDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const isMobile = useIsMobile();
-
+  
   const [newEvent, setNewEvent] = useState({
     title: "",
     description: "",
@@ -94,9 +61,9 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     setError(null);
     const token = localStorage.getItem("authToken");
     if (!token) {
-      toast({ title: "Authentication Error", description: "You are not logged in.", variant: "destructive" });
-      router.push(isAdmin ? "/login/admin" : "/login");
-      return;
+        toast({ title: "Authentication Error", description: "You are not logged in.", variant: "destructive" });
+        router.push(isAdmin ? "/login/admin" : "/login");
+        return;
     }
 
     try {
@@ -130,50 +97,39 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   }, []);
 
   useEffect(() => {
-    const mappedApiEvents: FullCalendarEvent[] = apiEvents.map((event) => ({
-      id: event.id,
-      title: event.title,
-      description: event.description || undefined,
-      start: event.start_date,
-      end: event.end_date || undefined,
-      allDay: event.is_all_day,
-      color: getEventColor(event.type),
-      extendedProps: {
-        type: event.type,
-        audience: event.audience,
-        academicYear: event.academic_year,
-      },
-    }));
+     const scheduleEventsForCalendar = apiEvents.map(e => ({
+        id: e.id,
+        title: e.title,
+        date: parseISO(e.start_date),
+        endDate: e.end_date ? parseISO(e.end_date) : undefined,
+        type: e.type as any,
+        description: e.description || undefined,
+        audience: e.audience,
+      }));
 
-    const holidayEvents: FullCalendarEvent[] = holidays.map(holiday => ({
-        id: holiday.name,
-        title: holiday.name,
-        start: holiday.date.toISOString(),
-        allDay: true,
-        color: getEventColor('holiday'),
-        description: holiday.amharic_name,
-        extendedProps: { type: 'holiday' }
-    }));
-    
-    setCalendarEvents([...mappedApiEvents, ...holidayEvents]);
+      const holidayEventsForCalendar = holidays.map(h => ({
+        id: h.name,
+        title: h.name,
+        date: h.date,
+        type: 'holiday' as const,
+        description: h.amharic_name
+      }));
+      setCombinedEvents([...scheduleEventsForCalendar, ...holidayEventsForCalendar]);
 
   }, [apiEvents]);
 
-  const handleEventClick = (clickInfo: any) => {
-    const clickedEvent = calendarEvents.find((event) => event.id === clickInfo.event.id);
-    if (clickedEvent) {
-      setSelectedEvent(clickedEvent);
-    }
+  const handleEventClick = (event: ScheduleEvent) => {
+    setSelectedEvent(event as EventDetails);
   };
 
-  const handleDateSelect = (selectInfo: any) => {
+  const handleDateSelect = (date: Date) => {
     if (!isAdmin) return;
     setNewEvent({
       title: "",
       description: "",
-      start: selectInfo.startStr,
-      end: selectInfo.endStr,
-      is_all_day: selectInfo.allDay,
+      start: format(date, "yyyy-MM-dd'T'HH:mm"),
+      end: "",
+      is_all_day: false,
       type: "school_event",
       audience: "all",
     });
@@ -188,7 +144,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     const payload = {
         ...newEvent,
         start_date: newEvent.start,
-        end_date: newEvent.end,
+        end_date: newEvent.end || null,
     };
 
     try {
@@ -199,7 +155,8 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       });
 
       if (!response.ok) {
-        throw new Error(await response.text());
+        const errorData = await response.json().catch(() => ({error: "An unexpected error occurred"}));
+        throw new Error(errorData.error);
       }
       toast({ title: "Event Added", description: "The new event was successfully added." });
       setIsDialogOpen(false);
@@ -208,29 +165,6 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       toast({ title: "Error adding event", description: error.message, variant: "destructive" });
     }
   };
-  
-  const allDualCalendarEvents = useMemo(() => {
-     const scheduleEventsForDualCalendar = apiEvents.map(e => ({
-        id: e.id,
-        title: e.title,
-        date: new Date(e.start_date),
-        type: e.type as any,
-        description: e.description || undefined,
-      }));
-
-      const holidayEventsForDualCalendar = holidays.map(h => ({
-        id: h.name,
-        title: h.name,
-        date: h.date,
-        type: 'holiday' as const,
-        description: h.amharic_name
-      }));
-      return [...scheduleEventsForDualCalendar, ...holidayEventsForDualCalendar];
-  }, [apiEvents]);
-
-  const headerToolbarOptions = isMobile
-    ? { left: 'prev,next', center: 'title', right: 'listWeek,dayGridMonth' }
-    : { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' };
 
   if (isLoading) {
     return (
@@ -258,39 +192,23 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <Card>
       <CardContent className="p-4">
-        <Tabs defaultValue="gregorian">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="gregorian">Gregorian Calendar</TabsTrigger>
-            <TabsTrigger value="ethiopian">Ethiopian Calendar</TabsTrigger>
-          </TabsList>
-          <TabsContent value="gregorian" className="mt-6">
-            <FullCalendar
-              key={isMobile ? 'mobile' : 'desktop'}
-              plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin, listPlugin]}
-              initialView={isMobile ? "listWeek" : "dayGridMonth"}
-              selectable={isAdmin}
-              editable={isAdmin}
-              events={calendarEvents}
-              eventClick={handleEventClick}
-              select={handleDateSelect}
-              headerToolbar={headerToolbarOptions}
-              height="auto"
-              contentHeight="auto"
-              aspectRatio={isMobile ? 1.2 : 1.8}
-            />
-          </TabsContent>
-          <TabsContent value="ethiopian" className="mt-6">
-            <DualCalendar
-              events={allDualCalendarEvents}
-            />
-          </TabsContent>
+        <DualCalendar
+          events={combinedEvents}
+          onDayClick={handleDateSelect}
+          onEventClick={handleEventClick}
+          isAdmin={isAdmin}
+        />
 
-          {selectedEvent && (
+        {selectedEvent && (
             <Dialog open={!!selectedEvent} onOpenChange={() => setSelectedEvent(null)}>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-3">
-                    <span className="h-4 w-4 rounded-full" style={{ backgroundColor: selectedEvent.color }} />
+                    <span className="h-3 w-3 rounded-full" style={{ 
+                        backgroundColor: selectedEvent.type === 'holiday' 
+                            ? 'hsl(var(--chart-3))' 
+                            : 'hsl(var(--primary))' 
+                    }} />
                     {selectedEvent.title}
                   </DialogTitle>
                 </DialogHeader>
@@ -304,23 +222,23 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                   <div className="flex items-start gap-3">
                     <Clock className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
                     <p>
-                        <strong>Start:</strong> {format(new Date(selectedEvent.start), 'PPP p')}
-                        {selectedEvent.end && <> <br/> <strong>End:</strong> {format(new Date(selectedEvent.end), 'PPP p')}</>}
+                        <strong>Start:</strong> {format(selectedEvent.date, 'PPP p')}
+                        {selectedEvent.endDate && <> <br/> <strong>End:</strong> {format(selectedEvent.endDate, 'PPP p')}</>}
                     </p>
                   </div>
                    <div className="flex items-start gap-3">
                     <Tag className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
-                    <p className="capitalize">{selectedEvent.extendedProps.type.replace(/_/g, ' ')}</p>
+                    <p className="capitalize">{selectedEvent.type.replace(/_/g, ' ')}</p>
                   </div>
-                   {selectedEvent.extendedProps.audience && <div className="flex items-start gap-3">
+                   {selectedEvent.audience && <div className="flex items-start gap-3">
                     <Users className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
-                    <p className="capitalize">{selectedEvent.extendedProps.audience}</p>
+                    <p className="capitalize">{selectedEvent.audience}</p>
                   </div>}
                 </div>
               </DialogContent>
             </Dialog>
           )}
-
+          
           {isAdmin && (
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogContent>
@@ -362,10 +280,22 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                                 <SelectContent>
                                 <SelectItem value="school_event">School Event</SelectItem>
                                 <SelectItem value="exam">Exam</SelectItem>
-                                <SelectItem value="holiday">Holiday</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
+                    </div>
+                     <div>
+                        <Label htmlFor="audience">Audience</Label>
+                        <Select value={newEvent.audience} onValueChange={(value) => setNewEvent({ ...newEvent, audience: value })}>
+                            <SelectTrigger>
+                            <SelectValue placeholder="Select audience" />
+                            </SelectTrigger>
+                            <SelectContent>
+                            <SelectItem value="all">All</SelectItem>
+                            <SelectItem value="teachers">Teachers Only</SelectItem>
+                            <SelectItem value="students">Students Only</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                   </div>
                   <DialogFooter>
@@ -376,7 +306,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
               </DialogContent>
             </Dialog>
           )}
-        </Tabs>
+
       </CardContent>
     </Card>
   );
