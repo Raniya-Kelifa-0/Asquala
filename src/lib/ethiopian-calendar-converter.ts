@@ -1,3 +1,4 @@
+
 // src/lib/ethiopian-calendar-converter.ts
 
 export const ET_MONTHS = [
@@ -10,8 +11,8 @@ export const GREGORIAN_MONTHS = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Constants for conversion
-const JDN_OFFSET = 1723856; // Julian Day Number for Ethiopian epoch start (0001-01-01 ET)
+// Constants for conversion based on a known algorithm
+const JDN_OFFSET = 1723856; // Julian Day Number for 0001-01-01 ET (epoch)
 
 /**
  * Checks if a given Gregorian year is a leap year.
@@ -21,51 +22,56 @@ function isGregorianLeap(year: number): boolean {
 }
 
 /**
- * Converts a Gregorian date (UTC) to Julian Day Number (JDN).
- * JDN is the integer assigned to a whole solar day in the Julian day count.
+ * Converts a Gregorian date to Julian Day Number (JDN).
+ * JDN is a continuous count of days since the beginning of the Julian period.
  */
 function gregorianToJDN(year: number, month: number, day: number): number {
     const a = Math.floor((14 - month) / 12);
     const y = year + 4800 - a;
     const m = month + 12 * a - 3;
-    const jdn = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-    return jdn;
+    return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 }
 
 /**
  * Converts a Julian Day Number (JDN) to an Ethiopian date.
  */
 function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
-    const n = 4 * (jdn - JDN_OFFSET) + 3;
-    const year = Math.floor(n / 1461);
-    const dayOfYear = Math.floor((n % 1461) / 4);
+    const r = (jdn - JDN_OFFSET) % 1461;
+    const n = (Math.floor(r / 365) * 365) + (Math.floor(r % 365 / 30) * 30) + (r % 30);
+    const year = 4 * Math.floor((jdn - JDN_OFFSET) / 1461) + Math.floor(r / 365) - Math.floor(n / 1461);
+    const month = Math.floor(r % 365 / 30) + 1;
+    const day = (r % 30) + 1;
 
-    const month = Math.floor(dayOfYear / 30) + 1;
-    const day = (dayOfYear % 30) + 1;
-
-    return { year, month, day };
+    return { year: year + 1, month, day };
 }
 
 /**
  * Converts an Ethiopian date to Julian Day Number (JDN).
  */
 function ethiopianToJDN(year: number, month: number, day: number): number {
-    const jdn = JDN_OFFSET + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
-    return jdn;
+    return JDN_OFFSET + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day - 1;
 }
 
 /**
  * Converts a Julian Day Number (JDN) to a Gregorian date.
  */
 function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
-    let f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274277) / 146097) * 3) / 4) - 38;
-    let e = 4 * f + 3;
-    let g = Math.floor((e % 1461) / 4);
-    let h = 5 * g + 2;
-
-    const day = Math.floor((h % 153) / 5) + 1;
-    const month = ((Math.floor(h / 153) + 2) % 12) + 1;
-    const year = Math.floor(e / 1461) - 4716 + Math.floor((14 - month) / 12);
+    let j = jdn + 32044;
+    let g = Math.floor(j / 146097);
+    let dg = j % 146097;
+    let c = Math.floor((Math.floor(dg / 36524) + 1) * 3 / 4);
+    let dc = dg - c * 36524;
+    let b = Math.floor(dc / 1461);
+    let db = dc % 1461;
+    let a = Math.floor((Math.floor(db / 365) + 1) * 3 / 4);
+    let da = db - a * 365;
+    let y = g * 400 + c * 100 + b * 4 + a;
+    let m = Math.floor((da * 5 + 308) / 153) - 2;
+    let d = da - Math.floor((m + 4) * 153 / 5) + 122;
+    
+    const year = y - 4800 + Math.floor((m + 2) / 12);
+    const month = ((m + 2) % 12) + 1;
+    const day = d + 1;
 
     return { year, month, day };
 }
@@ -102,9 +108,8 @@ export function getDaysInEthiopianMonth(year: number, month: number): number {
         throw new Error("Invalid Ethiopian month");
     }
     if (month === 13) {
-        // The Ethiopian leap year follows the Julian rule.
-        // It's a leap year if the Ethiopian year is divisible by 4.
-        return (year + 1) % 4 === 0 ? 6 : 5;
+        // Ethiopian leap year is when the year number divided by 4 has a remainder of 3.
+        return year % 4 === 3 ? 6 : 5;
     }
     return 30;
 }
