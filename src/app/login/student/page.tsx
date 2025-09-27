@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -64,11 +65,11 @@ export default function StudentLoginPage() {
         <CardContent>
           <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="username">Email</Label>
+              <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
                 type="text"
-                placeholder="m@example.com"
+                placeholder="your-username"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -76,7 +77,7 @@ export default function StudentLoginPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <div className="relative">
+              <div className="relative flex items-center">
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -89,7 +90,7 @@ export default function StudentLoginPage() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute inset-y-0 right-0 flex items-center justify-center h-full w-10"
+                  className="absolute right-0"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
