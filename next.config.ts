@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
   },
   env: {
     SCHOOL_NAME: process.env.SCHOOL_NAME,
+    JWT_SECRET: process.env.JWT_SECRET,
   },
 };
 

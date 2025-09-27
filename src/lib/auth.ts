@@ -14,6 +14,9 @@ export const authenticate = async (req: Request): Promise<{ user: any | null, er
   if (!token) {
     return { user: null, error: "Authentication failed: Token missing from header." };
   }
+
+  // Log the token for debugging
+  console.log("Received token:", token);
   
   if (!SECRET_KEY) {
     console.error("Authentication failed: JWT_SECRET environment variable is not set.");
