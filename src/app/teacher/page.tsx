@@ -1,30 +1,144 @@
-
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { BookOpen, Users, ClipboardCheck, Activity } from "lucide-react";
-import { courses, users, user as currentUser } from "@/lib/data";
+import { BookOpen, Users, ClipboardCheck, Activity, AlertTriangle } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { User, Course } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import jwt from 'jsonwebtoken';
+
+const DashboardSkeleton = () => (
+    <div className="space-y-8">
+        <div>
+            <Skeleton className="h-12 w-1/2" />
+            <Skeleton className="h-4 w-3/4 mt-2" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="lg:col-span-2 space-y-4">
+                <Skeleton className="h-8 w-1/3" />
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <Skeleton className="h-64" />
+                    <Skeleton className="h-64" />
+                </div>
+            </section>
+            <aside className="space-y-4">
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-72" />
+            </aside>
+        </div>
+    </div>
+);
+
 
 export default function TeacherDashboard() {
-  const teacher = users.find(u => u.role === 'teacher'); // Mock: assuming first teacher
-  const teacherCourses = courses.slice(0, 4); // Mock data
-  const totalStudents = users.filter(u => u.role === 'student').length;
-  const assignmentsDue = 5; // Mock data
+  const [teacher, setTeacher] = useState<User | null>(null);
+  const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
+  const [totalStudents, setTotalStudents] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Mock data for assignments, as this is not in the user data model
+  const assignmentsDue = 5; 
+  const recentActivity = [];
 
-  const recentActivity = [
-    { student: users.find(u=>u.id==='user-3'), action: 'submitted an assignment for', course: 'Physics', time: '2 hours ago' },
-    { student: users.find(u=>u.id==='user-4'), action: 'completed a quiz in', course: 'Mathematics', time: '5 hours ago' },
-    { student: users.find(u=>u.id==='user-7'), action: 'submitted an assignment for', course: 'Chemistry', time: '1 day ago' },
-  ];
 
-  if (!teacher) {
-    return <div>Loading teacher data...</div>;
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        setError("Authentication token not found. Please log in.");
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        if (!decodedToken) throw new Error("Invalid token.");
+
+        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
+        if (!userIdentifier) throw new Error("Could not identify user from token.");
+
+        const [usersRes, coursesRes] = await Promise.all([
+          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        if (!usersRes.ok) {
+            const errorData = await usersRes.json();
+            throw new Error(errorData.error || 'Failed to fetch users');
+        }
+        if (!coursesRes.ok) {
+            const errorData = await coursesRes.json();
+            throw new Error(errorData.error || 'Failed to fetch courses');
+        }
+
+        const allUsers: User[] = await usersRes.json();
+        const allCourses: Course[] = (await coursesRes.json()).courses || [];
+        
+        const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+        if (!currentTeacher) {
+          throw new Error('Logged-in user is not a teacher or could not be found.');
+        }
+        setTeacher(currentTeacher);
+        
+        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+        const assignedCourses = allCourses.filter(course => teacherClassesTaught.includes(`Grade ${course.grade}`));
+        setTeacherCourses(assignedCourses);
+
+        // Calculate total students
+        const studentList = allUsers.filter(u => u.role === 'student');
+        const relevantStudents = studentList.filter(student => 
+            teacherClassesTaught.some(taughtClass => student.grade === taughtClass)
+        );
+        setTotalStudents(new Set(relevantStudents.map(s => s.id)).size);
+
+      } catch (err: any) {
+        setError(err.message);
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error) {
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+        </Alert>
+    );
   }
   
+  if (!teacher) {
+    return (
+      <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>No Data</AlertTitle>
+          <AlertDescription>Could not load teacher information.</AlertDescription>
+      </Alert>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -78,7 +192,7 @@ export default function TeacherDashboard() {
                 </div>
             ) : (
                 <Card className="flex items-center justify-center h-64">
-                    <CardContent className="text-center">
+                    <CardContent className="text-center p-6">
                         <p className="text-muted-foreground">You are not assigned to any classes yet.</p>
                     </CardContent>
                 </Card>
@@ -91,11 +205,11 @@ export default function TeacherDashboard() {
             <CardContent className="pt-6">
                 {recentActivity.length > 0 ? (
                     <div className="space-y-4">
-                    {recentActivity.map((activity, index) => (
+                    {recentActivity.map((activity: any, index) => (
                         <div key={index} className="flex items-center gap-4">
                             <Avatar>
                                 <AvatarImage src={activity.student?.avatarUrl || ''} alt={activity.student?.name} data-ai-hint="user avatar" />
-                                <AvatarFallback>{activity.student?.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                                <AvatarFallback>{activity.student?.name.split(' ').map((n:string) => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <div className="text-sm">
                                 <p>
