@@ -212,12 +212,18 @@ export default function GradebookPage() {
             setStudentsInClass(students);
 
             // Mock fetching grades for these students
-            const gradeData = students.map((student: User) => ({
-                studentId: student.id,
-                courseId: selectedCourseId,
-                grade: student.averagescore || null 
-            }));
+            // In a real app, you would fetch from /api/grades?courseId=...&quarter=...
+            const gradeData: GradebookEntry[] = students.map((student: User) => {
+                // This is a placeholder. You would find the actual grade from a grades API response.
+                const existingGrade = allUsers.find(g => g.id === student.id)?.averagescore;
+                return {
+                    studentId: student.id,
+                    courseId: selectedCourseId,
+                    grade: existingGrade || null,
+                };
+            });
             setGradebookData(gradeData);
+
         } catch (err: any) {
             setError(err.message);
         }
@@ -238,20 +244,17 @@ export default function GradebookPage() {
     setIsManageGradesOpen(true);
   };
   
-  const handleSaveChanges = async () => {
-    setIsSaving(true);
-    
-    console.log("Saving changes for course " + selectedCourseId + ":", gradebookData);
-
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const selectedCourseLabel = courseOptions.find(c => c.value === selectedCourseId)?.label;
-    toast({
-        title: "Grades Saved!",
-        description: `The student grades for ${selectedCourseLabel} have been updated.`,
-    });
-    setIsSaving(false);
+  const handleGradesSaved = (studentId: string, finalGrade: number) => {
+    setGradebookData(prevData =>
+        prevData.map(entry =>
+            entry.studentId === studentId && entry.courseId === selectedCourseId
+                ? { ...entry, grade: finalGrade }
+                : entry
+        )
+    );
+    toast({ title: "Grades updated locally!" });
   };
+
 
   const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
 
@@ -329,7 +332,7 @@ export default function GradebookPage() {
                     <TableHead>Student</TableHead>
                     <TableHead>Grade</TableHead>
                     <TableHead>Section</TableHead>
-                    <TableHead className="w-[150px]">Total Score</TableHead>
+                    <TableHead className="w-[150px]">Final Score</TableHead>
                     <TableHead className="w-[150px] text-right">Actions</TableHead>
                 </TableRow>
                 </TableHeader>
@@ -353,7 +356,9 @@ export default function GradebookPage() {
                             </TableCell>
                             <TableCell>{student.grade}</TableCell>
                             <TableCell>{student.section}</TableCell>
-                            <TableCell className="font-medium text-center">{gradeEntry?.grade ?? 'N/A'}</TableCell>
+                            <TableCell className="font-medium text-center">
+                                {gradeEntry?.grade !== null && gradeEntry?.grade !== undefined ? `${gradeEntry.grade}%` : 'N/A'}
+                            </TableCell>
                             <TableCell className="text-right">
                                <Button variant="outline" onClick={() => handleOpenManageGrades(student)}>Manage</Button>
                             </TableCell>
@@ -384,15 +389,9 @@ export default function GradebookPage() {
             student={selectedStudent}
             course={selectedCourse}
             quarter={selectedQuarter}
-            onGradesSaved={() => {
-                // Here you would refetch the grades for the student
-                toast({title: "Grades updated!"});
-            }}
+            onGradesSaved={handleGradesSaved}
         />
       )}
     </div>
   );
 }
-
-
-    

@@ -41,7 +41,7 @@ interface ManageGradesDialogProps {
   student: User;
   course: Course;
   quarter: string;
-  onGradesSaved: () => void;
+  onGradesSaved: (studentId: string, finalGrade: number) => void;
 }
 
 export function ManageGradesDialog({
@@ -68,6 +68,11 @@ export function ManageGradesDialog({
   const totalMaxScore = useMemo(() => {
     return assessments.reduce((sum, asm) => sum + asm.maxScore, 0);
   }, [assessments]);
+
+  const finalPercentage = useMemo(() => {
+    if (totalMaxScore === 0) return 0;
+    return Math.round((totalScore / totalMaxScore) * 100);
+  }, [totalScore, totalMaxScore]);
 
   const handleAssessmentChange = (index: number, field: keyof Assessment, value: any) => {
     const newAssessments = [...assessments];
@@ -96,14 +101,25 @@ export function ManageGradesDialog({
 
   const handleSave = async () => {
     setIsLoading(true);
-    // Here you would typically send the `assessments` data to your backend
-    console.log("Saving grades for student:", student.id, "course:", course.id, "quarter:", quarter, assessments);
+    // In a real app, you'd send the finalPercentage to your backend to save in the 'grades' table.
+    // The payload would look something like this:
+    const payload = {
+        userid: student.id,
+        courseid: course.id,
+        grade: finalPercentage,
+        quarter: quarter,
+    };
+    console.log("Saving to database:", payload);
+
+    // Simulating API call
     await new Promise(resolve => setTimeout(resolve, 1000));
+    
     toast({
         title: "Success",
         description: `Grades for ${student.name} have been saved.`,
     });
-    onGradesSaved();
+
+    onGradesSaved(student.id, finalPercentage);
     setIsLoading(false);
     onOpenChange(false);
   };
@@ -169,8 +185,8 @@ export function ManageGradesDialog({
                 </TableBody>
                  <TableFooter>
                     <TableRow>
-                        <TableCell colSpan={2} className="font-bold text-right">Total Score</TableCell>
-                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore}</TableCell>
+                        <TableCell colSpan={2} className="font-bold text-right">Total / Final</TableCell>
+                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore} ({finalPercentage}%)</TableCell>
                     </TableRow>
                 </TableFooter>
             </Table>
@@ -189,5 +205,3 @@ export function ManageGradesDialog({
     </Dialog>
   );
 }
-
-    
