@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -127,9 +126,9 @@ export default function GradebookPage() {
             
             const usersData = await usersRes.json();
             const coursesData = await coursesRes.json();
-
-            const allUsers = Array.isArray(usersData) ? usersData : usersData.users || [];
-            const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses || [];
+            
+            const allUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
+            const allCourses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
             
             setAllUsers(allUsers);
             
@@ -150,7 +149,9 @@ export default function GradebookPage() {
             
             if (assignedCourses.length > 0) {
                 setTeacherCourses(assignedCourses);
-                setSelectedCourseId(assignedCourses[0].id);
+                if (!selectedCourseId) {
+                  setSelectedCourseId(assignedCourses[0].id);
+                }
             } else {
                  setError("You are not assigned to any courses. Please contact an administrator.");
             }
@@ -183,13 +184,13 @@ export default function GradebookPage() {
     const relevantSections = taughtClasses
       .filter(c => c.startsWith(gradeStr))
       .map(c => c.replace(gradeStr, '').trim())
-      .filter(Boolean); // remove empty strings
+      .filter(Boolean);
 
     return [...new Set(relevantSections)].sort();
   }, [selectedCourseId, teacherCourses, currentTeacher]);
 
 
-  // Fetch students and grades when selected course changes
+  // Fetch students and grades when selected course or section changes
   useEffect(() => {
     if (!selectedCourseId || !allUsers.length) return;
 
@@ -222,6 +223,12 @@ export default function GradebookPage() {
 
     fetchClassData();
   }, [selectedCourseId, selectedSection, allUsers, teacherCourses]);
+  
+  useEffect(() => {
+    if (sectionOptions.length > 0 && !sectionOptions.includes(selectedSection) && selectedSection !== 'all') {
+        setSelectedSection('all');
+    }
+  }, [sectionOptions, selectedSection]);
 
 
   const handleGradeChange = (studentId: string, newGrade: string) => {
