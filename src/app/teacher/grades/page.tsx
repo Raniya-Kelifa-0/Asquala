@@ -377,6 +377,7 @@ export default function GradebookPage() {
 
       {selectedStudent && selectedCourse && (
         <ManageGradesDialog
+            key={`${selectedStudent.id}-${selectedQuarter}`}
             open={isManageGradesOpen}
             onOpenChange={setIsManageGradesOpen}
             student={selectedStudent}
