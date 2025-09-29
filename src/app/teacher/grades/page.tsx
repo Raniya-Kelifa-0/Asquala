@@ -99,6 +99,7 @@ export default function GradebookPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentTeacher, setCurrentTeacher] = useState<User | null>(null);
 
   // Fetch initial teacher and course data
   useEffect(() => {
@@ -125,15 +126,17 @@ export default function GradebookPage() {
             const coursesData = await coursesRes.json();
             const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : coursesData.courses || [];
             
-            const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-            if (!currentTeacher) throw new Error("Teacher profile not found.");
+            const teacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+            if (!teacher) throw new Error("Teacher profile not found.");
 
-            const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-            const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+            setCurrentTeacher(teacher);
+            
+            const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
+            const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
 
             const assignedCourses = allCourses.filter(course => {
                 const gradeStr = `Grade ${course.grade}`;
-                return teacherClassesTaught.includes(gradeStr) && teacherSubjects.includes(course.title);
+                return teacherClassesTaught.some(taughtClass => taughtClass.startsWith(gradeStr)) && teacherSubjects.includes(course.title);
             });
             
             if (assignedCourses.length > 0) {
@@ -154,7 +157,7 @@ export default function GradebookPage() {
 
   // Fetch students and grades when selected course changes
   useEffect(() => {
-    if (!selectedCourseId) return;
+    if (!selectedCourseId || !currentTeacher) return;
 
     const fetchClassData = async () => {
         const token = localStorage.getItem('authToken');
@@ -167,10 +170,17 @@ export default function GradebookPage() {
             const usersRes = await fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } });
             if (!usersRes.ok) throw new Error('Failed to fetch students.');
 
-            const allUsers = await usersRes.json();
+            const allUsersData = await usersRes.json();
+            const allUsers = Array.isArray(allUsersData) ? allUsersData : allUsersData.users || [];
             
-            const students = (Array.isArray(allUsers) ? allUsers : allUsers.users || [])
-                .filter((u: User) => u.role === 'student' && u.grade === `Grade ${course.grade}`);
+            const relevantClasses = (Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : []).filter(c => c.startsWith(`Grade ${course.grade}`));
+
+            const students = allUsers.filter((u: User) => {
+                if (u.role !== 'student') return false;
+                const studentClass = `${u.grade} ${u.section}`; // e.g. "Grade 7 A"
+                return relevantClasses.some(taughtClass => studentClass.startsWith(taughtClass));
+            });
+
             setStudentsInClass(students);
 
             // Mock fetching grades for these students
@@ -187,7 +197,29 @@ export default function GradebookPage() {
     };
 
     fetchClassData();
-  }, [selectedCourseId, teacherCourses]);
+  }, [selectedCourseId, teacherCourses, currentTeacher]);
+  
+  const courseOptions = useMemo(() => {
+    if (!currentTeacher || !teacherCourses.length) return [];
+    
+    const taughtClasses = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+    
+    return teacherCourses.flatMap(course => {
+      const gradeStr = `Grade ${course.grade}`;
+      const relevantTaughtClasses = taughtClasses.filter(c => c.startsWith(gradeStr));
+      
+      return relevantTaughtClasses.map(taughtClass => {
+        // taughtClass might be "Grade 7" or "Grade 7A"
+        const section = taughtClass.replace(gradeStr, '').trim() || 'All Sections';
+        return {
+          id: `${course.id}-${section}`,
+          value: course.id,
+          label: `${gradeStr} ${section} - ${course.title}`
+        };
+      });
+    });
+  }, [teacherCourses, currentTeacher]);
+
 
   const handleGradeChange = (studentId: string, newGrade: string) => {
     const gradeValue = newGrade === '' ? null : Number(newGrade);
@@ -248,12 +280,12 @@ export default function GradebookPage() {
         {teacherCourses.length > 0 && (
             <div className="flex items-center gap-4 w-full md:w-auto">
                 <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
-                    <SelectTrigger className="w-full md:w-[280px]">
+                    <SelectTrigger className="w-full md:w-[350px]">
                         <SelectValue placeholder="Select a course" />
                     </SelectTrigger>
                     <SelectContent>
-                        {teacherCourses.map(course => (
-                            <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
+                        {courseOptions.map(option => (
+                            <SelectItem key={option.id} value={option.value}>{option.label}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
@@ -321,7 +353,7 @@ export default function GradebookPage() {
             </Table>
             {studentsInClass.length === 0 && (
                     <div className="text-center py-16 text-muted-foreground">
-                        <p>No students enrolled in this course yet.</p>
+                        <p>No students found for this class and subject selection.</p>
                     </div>
                 )}
             </CardContent>
