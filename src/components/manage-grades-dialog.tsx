@@ -183,7 +183,7 @@ const handleSave = async () => {
         for (const asm of assessments) {
             let assessmentId = asm.assessment_id;
             
-            // Step 1: Handle new assessments first
+            // Step 1: Handle new or changed assessments first
             if (asm.assessment_id.startsWith('new-')) {
                 const createAsmRes = await fetch('/api/assessments', {
                     method: 'POST',
@@ -204,21 +204,21 @@ const handleSave = async () => {
             const scorePayload = { student_score: asm.student_score };
 
             if (asm.student_assessment_id) { // If a score record already exists
-                if (asm.student_score !== null) { // Update it
+                if (asm.student_score !== null && asm.student_score !== undefined) { // Update it
                     const updateRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                         body: JSON.stringify(scorePayload),
                     });
                      if (!updateRes.ok) throw new Error(`Failed to update score for ${asm.assessment_name}`);
-                } else { // Delete it because score is now null
+                } else { // Delete it because score is now null or undefined
                     const deleteRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
                         method: 'DELETE',
                         headers: { 'Authorization': `Bearer ${token}` },
                     });
                      if (!deleteRes.ok) throw new Error(`Failed to delete score for ${asm.assessment_name}`);
                 }
-            } else if (asm.student_score !== null) { // If no score record exists and a score has been entered, create it
+            } else if (asm.student_score !== null && asm.student_score !== undefined) { // If no score record exists and a score has been entered, create it
                 const createScorePayload = {
                     userid: student.id,
                     assessment_id: assessmentId,
@@ -242,6 +242,7 @@ const handleSave = async () => {
         onOpenChange(false);
 
     } catch (err: any) {
+        console.error("Error saving grades:", err);
         toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
     } finally {
         setIsSaving(false);
@@ -312,8 +313,10 @@ const handleSave = async () => {
                 </TableBody>
                  <TableFooter>
                     <TableRow>
-                        <TableCell colSpan={2} className="font-bold text-right">Total</TableCell>
-                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore}</TableCell>
+                        <TableCell colSpan={1} className="font-bold text-right">Total</TableCell>
+                        <TableCell className="font-bold">{totalMaxScore}</TableCell>
+                        <TableCell className="font-bold">{totalScore}</TableCell>
+                        <TableCell></TableCell>
                     </TableRow>
                 </TableFooter>
             </Table>
@@ -332,5 +335,3 @@ const handleSave = async () => {
     </Dialog>
   );
 }
-
-    
