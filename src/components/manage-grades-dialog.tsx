@@ -150,7 +150,7 @@ export function ManageGradesDialog({
 
   const removeAssessment = async (index: number) => {
     const assessmentToRemove = assessments[index];
-    if (assessmentToRemove.assessment_id.startsWith('new-')) {
+    if (String(assessmentToRemove.assessment_id).startsWith('new-')) {
         setAssessments(assessments.filter((_, i) => i !== index));
         return;
     }
@@ -184,7 +184,7 @@ const handleSave = async () => {
             let assessmentId = asm.assessment_id;
             
             // Step 1: Handle new or changed assessments first
-            if (asm.assessment_id.startsWith('new-')) {
+            if (String(asm.assessment_id).startsWith('new-')) {
                 const createAsmRes = await fetch('/api/assessments', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -335,3 +335,5 @@ const handleSave = async () => {
     </Dialog>
   );
 }
+
+    
