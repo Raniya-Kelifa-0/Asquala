@@ -63,7 +63,7 @@ export function ManageGradesDialog({
   }, [assessments]);
 
   const totalMaxScore = useMemo(() => {
-    return assessments.reduce((sum, asm) => sum + (asm.maxScore || 0), 0);
+    return assessments.reduce((sum, asm) => sum + asm.maxScore, 0);
   }, [assessments]);
 
   const handleAssessmentChange = (index: number, field: keyof Assessment, value: any) => {
@@ -166,10 +166,8 @@ export function ManageGradesDialog({
                 </TableBody>
                  <TableFooter>
                     <TableRow>
-                        <TableCell className="font-bold">Total</TableCell>
-                        <TableCell className="font-bold">{totalMaxScore}</TableCell>
-                        <TableCell className="font-bold">{totalScore}</TableCell>
-                        <TableCell />
+                        <TableCell colSpan={2} className="font-bold text-right">Total Score</TableCell>
+                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore}</TableCell>
                     </TableRow>
                 </TableFooter>
             </Table>
@@ -188,4 +186,3 @@ export function ManageGradesDialog({
     </Dialog>
   );
 }
-
