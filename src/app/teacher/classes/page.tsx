@@ -61,10 +61,14 @@ export default function TeacherClassesPage() {
         }
         
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-        
-        const assignedCourses = allCourses.filter(course => 
-            teacherClassesTaught.some(taughtClass => course.grade === taughtClass)
-        );
+        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+
+        const assignedCourses = allCourses.filter(course => {
+            const courseGradeString = `Grade ${course.grade}`;
+            const teachesGrade = teacherClassesTaught.includes(courseGradeString);
+            const teachesSubject = teacherSubjects.includes(course.title);
+            return teachesGrade && teachesSubject;
+        });
         
         setTeacherCourses(assignedCourses);
 
