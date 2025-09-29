@@ -62,6 +62,8 @@ const GradebookSkeleton = () => (
                     <TableHeader>
                         <TableRow>
                             <TableHead><Skeleton className="h-5 w-48" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                             <TableHead><Skeleton className="h-5 w-32" /></TableHead>
                             <TableHead><Skeleton className="h-5 w-32" /></TableHead>
                         </TableRow>
@@ -70,6 +72,8 @@ const GradebookSkeleton = () => (
                         {[...Array(3)].map((_, i) => (
                             <TableRow key={i}>
                                 <TableCell><Skeleton className="h-10 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-8 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-8 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-8 w-20" /></TableCell>
                                 <TableCell><Skeleton className="h-10 w-24" /></TableCell>
                             </TableRow>
@@ -159,24 +163,27 @@ export default function GradebookPage() {
         const course = teacherCourses.find(c => c.id === selectedCourseId);
         if (!course) return;
 
-        // In a real app, you would fetch students for this course and their grades
-        // For now, we simulate this by filtering from all users and mock grades
-        const usersRes = await fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } });
-        
-        const allUsers = await usersRes.json();
-        const students = Array.isArray(allUsers) 
-            ? allUsers.filter((u: User) => u.role === 'student' && u.grade === `Grade ${course.grade}`) 
-            : [];
-        setStudentsInClass(students);
+        try {
+            const usersRes = await fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } });
+            if (!usersRes.ok) throw new Error('Failed to fetch students.');
 
-        // Mock fetching grades for these students
-        const gradeData = students.map((student: User) => ({
-            studentId: student.id,
-            courseId: selectedCourseId,
-            // Find an existing grade or default to null
-            grade: student.averagescore || null 
-        }));
-        setGradebookData(gradeData);
+            const allUsers = await usersRes.json();
+            
+            const students = (Array.isArray(allUsers) ? allUsers : allUsers.users || [])
+                .filter((u: User) => u.role === 'student' && u.grade === `Grade ${course.grade}`);
+            setStudentsInClass(students);
+
+            // Mock fetching grades for these students
+            const gradeData = students.map((student: User) => ({
+                studentId: student.id,
+                courseId: selectedCourseId,
+                // Find an existing grade or default to null
+                grade: student.averagescore || null 
+            }));
+            setGradebookData(gradeData);
+        } catch (err: any) {
+            setError(err.message);
+        }
     };
 
     fetchClassData();
@@ -269,6 +276,8 @@ export default function GradebookPage() {
                 <TableHeader>
                 <TableRow>
                     <TableHead>Student</TableHead>
+                    <TableHead>Grade</TableHead>
+                    <TableHead>Section</TableHead>
                     <TableHead className="w-[150px]">Current Score</TableHead>
                     <TableHead className="w-[150px]">Update Score</TableHead>
                 </TableRow>
@@ -291,6 +300,8 @@ export default function GradebookPage() {
                                 </div>
                             </div>
                             </TableCell>
+                            <TableCell>{student.grade}</TableCell>
+                            <TableCell>{student.section}</TableCell>
                             <TableCell className="font-medium text-center">{gradeEntry?.grade ?? 'N/A'}</TableCell>
                             <TableCell>
                                 <Input 
