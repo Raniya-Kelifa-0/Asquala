@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -98,6 +99,7 @@ export default function GradebookPage() {
   // UI State
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
   const [selectedSection, setSelectedSection] = useState<string>('all');
+  const [selectedQuarter, setSelectedQuarter] = useState<string>('Quarter 1');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -277,7 +279,7 @@ export default function GradebookPage() {
           </p>
         </div>
         {courseOptions.length > 0 && (
-            <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
                 <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
                     <SelectTrigger className="w-full md:w-[250px]">
                         <SelectValue placeholder="Select a course" />
@@ -299,6 +301,17 @@ export default function GradebookPage() {
                         ))}
                     </SelectContent>
                 </Select>
+                 <Select value={selectedQuarter} onValueChange={setSelectedQuarter}>
+                    <SelectTrigger className="w-full md:w-[180px]">
+                        <SelectValue placeholder="Select quarter" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Quarter 1">Quarter 1</SelectItem>
+                        <SelectItem value="Quarter 2">Quarter 2</SelectItem>
+                        <SelectItem value="Quarter 3">Quarter 3</SelectItem>
+                        <SelectItem value="Quarter 4">Quarter 4</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
         )}
       </div>
@@ -307,7 +320,7 @@ export default function GradebookPage() {
         <Card>
             <CardHeader>
                 <CardTitle>{courseOptions.find(c=>c.value === selectedCourseId)?.label} - Section: {selectedSection === 'all' ? 'All' : selectedSection}</CardTitle>
-                <CardDescription>Enter and update student grades for this class.</CardDescription>
+                <CardDescription>Enter and update student grades for this class for {selectedQuarter}.</CardDescription>
             </CardHeader>
             <CardContent>
             <Table>
@@ -370,6 +383,7 @@ export default function GradebookPage() {
             onOpenChange={setIsManageGradesOpen}
             student={selectedStudent}
             course={selectedCourse}
+            quarter={selectedQuarter}
             onGradesSaved={() => {
                 // Here you would refetch the grades for the student
                 toast({title: "Grades updated!"});
@@ -380,3 +394,5 @@ export default function GradebookPage() {
   );
 }
 
+
+    

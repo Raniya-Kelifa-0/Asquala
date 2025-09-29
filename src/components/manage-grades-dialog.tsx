@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -39,6 +40,7 @@ interface ManageGradesDialogProps {
   onOpenChange: (open: boolean) => void;
   student: User;
   course: Course;
+  quarter: string;
   onGradesSaved: () => void;
 }
 
@@ -47,6 +49,7 @@ export function ManageGradesDialog({
   onOpenChange,
   student,
   course,
+  quarter,
   onGradesSaved,
 }: ManageGradesDialogProps) {
   const { toast } = useToast();
@@ -94,7 +97,7 @@ export function ManageGradesDialog({
   const handleSave = async () => {
     setIsLoading(true);
     // Here you would typically send the `assessments` data to your backend
-    console.log("Saving grades for student:", student.id, "course:", course.id, assessments);
+    console.log("Saving grades for student:", student.id, "course:", course.id, "quarter:", quarter, assessments);
     await new Promise(resolve => setTimeout(resolve, 1000));
     toast({
         title: "Success",
@@ -111,7 +114,7 @@ export function ManageGradesDialog({
         <DialogHeader>
           <DialogTitle>Manage Grades for {student.name}</DialogTitle>
           <DialogDescription>
-            Course: <strong>{course.title}</strong>
+            Course: <strong>{course.title}</strong> | Quarter: <strong>{quarter}</strong>
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
@@ -186,3 +189,5 @@ export function ManageGradesDialog({
     </Dialog>
   );
 }
+
+    
