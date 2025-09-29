@@ -24,7 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2, AlertTriangle } from "lucide-react";
 import jwt from 'jsonwebtoken';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ManageGradesDialog } from "@/components/manage-grades-dialog";
 
 interface GradebookEntry {
     studentId: string;
@@ -102,6 +102,8 @@ export default function GradebookPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentTeacher, setCurrentTeacher] = useState<User | null>(null);
+  const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
 
   // Fetch initial teacher and course data
   useEffect(() => {
@@ -229,18 +231,9 @@ export default function GradebookPage() {
     }
   }, [sectionOptions, selectedSection]);
 
-
-  const handleGradeChange = (studentId: string, newGrade: string) => {
-    const gradeValue = newGrade === '' ? null : Number(newGrade);
-    if (gradeValue !== null && (gradeValue < 0 || gradeValue > 100)) return;
-    
-    setGradebookData(prevData =>
-      prevData.map(entry =>
-        entry.studentId === studentId && entry.courseId === selectedCourseId
-          ? { ...entry, grade: gradeValue }
-          : entry
-      )
-    );
+  const handleOpenManageGrades = (student: User) => {
+    setSelectedStudent(student);
+    setIsManageGradesOpen(true);
   };
   
   const handleSaveChanges = async () => {
@@ -306,10 +299,6 @@ export default function GradebookPage() {
                         ))}
                     </SelectContent>
                 </Select>
-                <Button onClick={handleSaveChanges} disabled={isSaving} className="w-full md:w-auto">
-                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Changes
-                </Button>
             </div>
         )}
       </div>
@@ -327,8 +316,8 @@ export default function GradebookPage() {
                     <TableHead>Student</TableHead>
                     <TableHead>Grade</TableHead>
                     <TableHead>Section</TableHead>
-                    <TableHead className="w-[150px]">Current Score</TableHead>
-                    <TableHead className="w-[150px]">Update Score</TableHead>
+                    <TableHead className="w-[150px]">Total Score</TableHead>
+                    <TableHead className="w-[150px] text-right">Actions</TableHead>
                 </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -352,16 +341,8 @@ export default function GradebookPage() {
                             <TableCell>{student.grade}</TableCell>
                             <TableCell>{student.section}</TableCell>
                             <TableCell className="font-medium text-center">{gradeEntry?.grade ?? 'N/A'}</TableCell>
-                            <TableCell>
-                                <Input 
-                                    type="number" 
-                                    placeholder="e.g., 85"
-                                    value={gradeEntry?.grade ?? ''}
-                                    onChange={(e) => handleGradeChange(student.id, e.target.value)}
-                                    className="max-w-[100px]"
-                                    max="100"
-                                    min="0"
-                                />
+                            <TableCell className="text-right">
+                               <Button variant="outline" onClick={() => handleOpenManageGrades(student)}>Manage</Button>
                             </TableCell>
                         </TableRow>
                     );
@@ -382,6 +363,20 @@ export default function GradebookPage() {
             </CardContent>
         </Card>
       )}
+
+      {selectedStudent && selectedCourse && (
+        <ManageGradesDialog
+            open={isManageGradesOpen}
+            onOpenChange={setIsManageGradesOpen}
+            student={selectedStudent}
+            course={selectedCourse}
+            onGradesSaved={() => {
+                // Here you would refetch the grades for the student
+                toast({title: "Grades updated!"});
+            }}
+        />
+      )}
     </div>
   );
 }
+
