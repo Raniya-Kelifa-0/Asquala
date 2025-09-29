@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -62,14 +63,41 @@ export default function TeacherClassesPage() {
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
         const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
 
+        // Filter for subject-specific classes
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
             const teachesGrade = teacherClassesTaught.includes(courseGradeString);
             const teachesSubject = teacherSubjects.includes(course.title);
             return teachesGrade && teachesSubject;
         });
+
+        let finalCourses = [...assignedCourses];
         
-        setTeacherCourses(assignedCourses);
+        // Handle homeroom case
+        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
+            const homeroomGradeNumber = currentTeacher.homeroom_grade.replace('Grade ', '');
+            
+            // Find a representative course for the homeroom grade to create a card
+            let homeroomCourse = allCourses.find(c => String(c.grade) === homeroomGradeNumber);
+
+            if (homeroomCourse) {
+                 // Check if a similar card doesn't already exist to avoid duplicates
+                const homeroomCardExists = finalCourses.some(c => c.grade === homeroomCourse.grade)
+
+                if (!homeroomCardExists) {
+                    finalCourses.push({
+                        ...homeroomCourse,
+                        id: `homeroom-${currentTeacher.homeroom_grade}-${currentTeacher.homeroom_section}`,
+                        title: `Homeroom: ${currentTeacher.homeroom_grade} Section ${currentTeacher.homeroom_section}`,
+                        description: 'View all students in your homeroom class.',
+                        category: 'Homeroom',
+                    });
+                }
+            }
+        }
+        
+        setTeacherCourses(finalCourses);
+
 
       } catch (err: any) {
         setError(err.message);

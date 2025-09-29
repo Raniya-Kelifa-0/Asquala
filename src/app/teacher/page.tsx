@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -85,7 +86,8 @@ export default function TeacherDashboard() {
         }
 
         const allUsers: User[] = await usersRes.json();
-        const allCourses: Course[] = (await coursesRes.json()).courses || [];
+        const coursesData = await coursesRes.json();
+        const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : coursesData.courses;
         
         const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
         if (!currentTeacher) {
@@ -96,20 +98,67 @@ export default function TeacherDashboard() {
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
         const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
         
+        // Filter for subject-specific classes
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
             const teachesGrade = teacherClassesTaught.includes(courseGradeString);
             const teachesSubject = teacherSubjects.includes(course.title);
             return teachesGrade && teachesSubject;
         });
-        setTeacherCourses(assignedCourses);
+
+        let finalCourses = [...assignedCourses];
+        
+        // Handle homeroom case
+        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
+            const homeroomGradeNumber = currentTeacher.homeroom_grade.replace('Grade ', '');
+            
+            // Find a representative course for the homeroom grade to create a card
+            let homeroomCourse = allCourses.find(c => String(c.grade) === homeroomGradeNumber);
+
+            if (homeroomCourse) {
+                 // Check if a similar card doesn't already exist
+                const homeroomCardExists = finalCourses.some(c => c.grade === homeroomCourse.grade)
+
+                if (!homeroomCardExists) {
+                    finalCourses.push({
+                        ...homeroomCourse,
+                        id: `homeroom-${currentTeacher.homeroom_grade}-${currentTeacher.homeroom_section}`,
+                        title: `Homeroom: ${currentTeacher.homeroom_grade} Section ${currentTeacher.homeroom_section}`,
+                        description: 'View all students in your homeroom class.',
+                        category: 'Homeroom',
+                    });
+                }
+            }
+        }
+        
+        setTeacherCourses(finalCourses);
+        
 
         // Calculate total students
         const studentList = allUsers.filter(u => u.role === 'student');
-        const relevantStudents = studentList.filter(student => 
-            teacherClassesTaught.includes(student.grade!)
-        );
-        setTotalStudents(new Set(relevantStudents.map(s => s.id)).size);
+        const relevantStudentIds = new Set<string>();
+
+        // Add students from subject classes
+        studentList.forEach(student => {
+             const studentGradeStr = student.grade;
+             if (studentGradeStr && teacherClassesTaught.includes(studentGradeStr)) {
+                 const studentCourses = allCourses.filter(c => `Grade ${c.grade}` === studentGradeStr && teacherSubjects.includes(c.title));
+                 if (studentCourses.length > 0) {
+                     relevantStudentIds.add(student.id);
+                 }
+             }
+        });
+        
+        // Add students from homeroom
+        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
+            studentList.forEach(student => {
+                if (student.grade === currentTeacher.homeroom_grade && student.section === currentTeacher.homeroom_section) {
+                    relevantStudentIds.add(student.id);
+                }
+            });
+        }
+
+        setTotalStudents(relevantStudentIds.size);
 
       } catch (err: any) {
         setError(err.message);
