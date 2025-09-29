@@ -25,12 +25,12 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const response = await fetch('https://7be055933e70.ngrok-free.app/login', { // Use the local API route
+      const response = await fetch('/api/login', { // Use the local API route
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ us, password }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();
