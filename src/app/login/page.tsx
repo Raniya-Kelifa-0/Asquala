@@ -20,12 +20,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
+  const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     try {
-      const response = await fetch('/api/login', { // Use the local API route
+      const response = await fetch(`${backendApiUrl}/login`, { // Use the local API route
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

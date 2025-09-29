@@ -23,29 +23,33 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
 
+  const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     try {
-      const response = await fetch('/api/login', {
+      const response = await fetch(`${backendApiUrl}/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const data = await response.json();
         throw new Error(data.error || 'Failed to login');
       }
 
-      const { token } = await response.json();
-      localStorage.setItem('authToken', token);
-      router.push('/admin'); // Redirect to a page inside admin section
+      if (!data.token) {
+        throw new Error('No token received');
+      }
+
+      localStorage.setItem('authToken', data.token);
+      router.push('/admin');
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'Something went wrong');
     }
   };
 
@@ -100,7 +104,9 @@ export default function AdminLoginPage() {
                 </Button>
               </div>
             </div>
-            {error && <p className="text-destructive text-sm text-center">{error}</p>}
+            {error && (
+              <p className="text-destructive text-sm text-center">{error}</p>
+            )}
             <Button type="submit" className="w-full">
               Sign In
             </Button>
