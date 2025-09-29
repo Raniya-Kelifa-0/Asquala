@@ -170,67 +170,82 @@ export function ManageGradesDialog({
     }
   };
 
-  const handleSave = async () => {
+const handleSave = async () => {
     setIsSaving(true);
     const token = localStorage.getItem('authToken');
-
-    for (const asm of assessments) {
-      try {
-        let assessmentId = asm.assessment_id;
-        // 1. Create new assessments if needed
-        if (asm.assessment_id.startsWith('new-')) {
-          const createAsmRes = await fetch('/api/assessments', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({
-              courseid: asm.courseid,
-              assessment_name: asm.assessment_name,
-              max_score: asm.max_score,
-              quarter: asm.quarter,
-            }),
-          });
-          if (!createAsmRes.ok) throw new Error(`Failed to create assessment "${asm.assessment_name}"`);
-          const newAsm = await createAsmRes.json();
-          assessmentId = newAsm.assessment_id;
-        }
-
-        // 2. Create or Update student scores
-        if (asm.student_score !== null) {
-          const scorePayload = {
-            userid: student.id,
-            assessment_id: assessmentId,
-            student_score: asm.student_score,
-          };
-          
-          if (asm.student_assessment_id) { // Update existing score
-            await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ student_score: asm.student_score }),
-            });
-          } else { // Create new score
-             await fetch('/api/student-assessments', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify(scorePayload),
-            });
-          }
-        }
-      } catch (err: any) {
-        toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
+    if (!token) {
+        toast({ title: "Authentication Error", description: "Not logged in.", variant: "destructive" });
         setIsSaving(false);
         return;
-      }
     }
-    
-    toast({
-        title: "Success",
-        description: `Grades for ${student.name} have been saved.`,
-    });
 
-    onGradesSaved();
-    setIsSaving(false);
-    onOpenChange(false);
+    try {
+        for (const asm of assessments) {
+            let assessmentId = asm.assessment_id;
+            
+            // Step 1: Handle new assessments first
+            if (asm.assessment_id.startsWith('new-')) {
+                const createAsmRes = await fetch('/api/assessments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        courseid: asm.courseid,
+                        assessment_name: asm.assessment_name,
+                        max_score: asm.max_score,
+                        quarter: asm.quarter,
+                    }),
+                });
+                if (!createAsmRes.ok) throw new Error(`Failed to create assessment: ${asm.assessment_name}`);
+                const newAsm = await createAsmRes.json();
+                assessmentId = newAsm.assessment_id;
+            }
+
+            // Step 2: Handle student scores (Create, Update, or Delete)
+            const scorePayload = { student_score: asm.student_score };
+
+            if (asm.student_assessment_id) { // If a score record already exists
+                if (asm.student_score !== null) { // Update it
+                    const updateRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify(scorePayload),
+                    });
+                     if (!updateRes.ok) throw new Error(`Failed to update score for ${asm.assessment_name}`);
+                } else { // Delete it because score is now null
+                    const deleteRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                    });
+                     if (!deleteRes.ok) throw new Error(`Failed to delete score for ${asm.assessment_name}`);
+                }
+            } else if (asm.student_score !== null) { // If no score record exists and a score has been entered, create it
+                const createScorePayload = {
+                    userid: student.id,
+                    assessment_id: assessmentId,
+                    student_score: asm.student_score,
+                };
+                const createRes = await fetch('/api/student-assessments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(createScorePayload),
+                });
+                 if (!createRes.ok) throw new Error(`Failed to create score for ${asm.assessment_name}`);
+            }
+        }
+        
+        toast({
+            title: "Success",
+            description: `Grades for ${student.name} have been saved.`,
+        });
+
+        onGradesSaved();
+        onOpenChange(false);
+
+    } catch (err: any) {
+        toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
+    } finally {
+        setIsSaving(false);
+    }
   };
 
   return (
@@ -317,3 +332,5 @@ export function ManageGradesDialog({
     </Dialog>
   );
 }
+
+    
