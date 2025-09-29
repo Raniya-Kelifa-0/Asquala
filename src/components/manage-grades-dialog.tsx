@@ -172,6 +172,7 @@ export function ManageGradesDialog({
 
 const handleSave = async () => {
     setIsSaving(true);
+    setError(null);
     const token = localStorage.getItem('authToken');
     if (!token) {
         toast({ title: "Authentication Error", description: "Not logged in.", variant: "destructive" });
@@ -243,6 +244,7 @@ const handleSave = async () => {
 
     } catch (err: any) {
         console.error("Error saving grades:", err);
+        setError(err.message);
         toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
     } finally {
         setIsSaving(false);
