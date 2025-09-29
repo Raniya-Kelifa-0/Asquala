@@ -1,9 +1,80 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
 import { CourseCard } from "@/components/course-card";
-import { courses } from "@/lib/data";
+import type { Course, User } from "@/lib/types";
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
+import jwt from 'jsonwebtoken';
+
+const MyClassesSkeleton = () => (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-64" />
+        ))}
+    </div>
+);
 
 export default function TeacherClassesPage() {
-  // Mock: In a real app, you'd fetch courses assigned to the logged-in teacher.
-  const teacherCourses = courses.slice(0, 4); 
+  const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        setError("Authentication token not found. Please log in.");
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        if (!decodedToken) throw new Error("Invalid token.");
+
+        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
+        if (!userIdentifier) throw new Error("Could not identify user from token.");
+
+        const [usersRes, coursesRes] = await Promise.all([
+          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        if (!usersRes.ok) throw new Error('Failed to fetch users');
+        if (!coursesRes.ok) throw new Error('Failed to fetch courses');
+
+        const allUsers: User[] = await usersRes.json();
+        const allCourses: Course[] = (await coursesRes.json()).courses || [];
+        
+        const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+        
+        if (!currentTeacher) {
+          throw new Error('Logged-in user is not a teacher or could not be found.');
+        }
+
+        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+        
+        const assignedCourses = allCourses.filter(course => 
+            teacherClassesTaught.some(taughtClass => `Grade ${course.grade}` === taughtClass)
+        );
+
+        setTeacherCourses(assignedCourses);
+
+      } catch (err: any) {
+        setError(err.message);
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -14,12 +85,23 @@ export default function TeacherClassesPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {teacherCourses.map((course) => (
-          <CourseCard key={course.id} course={course} role="teacher" />
-        ))}
-      </div>
-       {teacherCourses.length === 0 && (
+       {isLoading && <MyClassesSkeleton />}
+       {error && (
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+       )}
+       {!isLoading && !error && (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {teacherCourses.map((course) => (
+                <CourseCard key={course.id} course={course} role="teacher" />
+                ))}
+            </div>
+       )}
+      
+       {!isLoading && !error && teacherCourses.length === 0 && (
           <div className="text-center py-16 bg-card rounded-lg">
             <h3 className="text-xl font-semibold">No Classes Assigned</h3>
             <p className="text-muted-foreground mt-2">Please contact an administrator to be assigned to a class.</p>
