@@ -94,13 +94,20 @@ export default function TeacherDashboard() {
         setTeacher(currentTeacher);
         
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-        const assignedCourses = allCourses.filter(course => teacherClassesTaught.includes(`Grade ${course.grade}`));
+        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+        
+        const assignedCourses = allCourses.filter(course => {
+            const courseGradeString = `Grade ${course.grade}`;
+            const teachesGrade = teacherClassesTaught.includes(courseGradeString);
+            const teachesSubject = teacherSubjects.includes(course.title);
+            return teachesGrade && teachesSubject;
+        });
         setTeacherCourses(assignedCourses);
 
         // Calculate total students
         const studentList = allUsers.filter(u => u.role === 'student');
         const relevantStudents = studentList.filter(student => 
-            teacherClassesTaught.some(taughtClass => student.grade === taughtClass)
+            teacherClassesTaught.includes(student.grade!)
         );
         setTotalStudents(new Set(relevantStudents.map(s => s.id)).size);
 
