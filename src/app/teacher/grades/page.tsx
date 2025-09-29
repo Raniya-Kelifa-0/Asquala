@@ -98,6 +98,7 @@ export default function GradebookPage() {
 
   // UI State
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [selectedSection, setSelectedSection] = useState<string>('all');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -149,8 +150,7 @@ export default function GradebookPage() {
             
             if (assignedCourses.length > 0) {
                 setTeacherCourses(assignedCourses);
-                const firstOption = courseOptions.find(opt => opt.value === assignedCourses[0].id)
-                setSelectedCourseId(firstOption?.id ?? `${assignedCourses[0].id}-All Sections`);
+                setSelectedCourseId(assignedCourses[0].id);
             } else {
                  setError("You are not assigned to any courses. Please contact an administrator.");
             }
@@ -165,34 +165,29 @@ export default function GradebookPage() {
   }, []);
 
   const courseOptions = useMemo(() => {
-    if (!currentTeacher || !teacherCourses.length) return [];
-    
-    const taughtClasses = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-    
-    return teacherCourses.flatMap(course => {
-      const gradeStr = `Grade ${course.grade}`;
-      const relevantTaughtClasses = taughtClasses.filter(c => c.startsWith(gradeStr));
-      
-      if (relevantTaughtClasses.length === 0) {
-        return {
-          id: `${course.id}-All Sections`,
-          value: course.id,
-          label: `${gradeStr} - ${course.title}`,
-          section: 'All Sections'
-        };
-      }
+    return teacherCourses.map(course => ({
+      value: course.id,
+      label: `Grade ${course.grade} - ${course.title}`
+    }));
+  }, [teacherCourses]);
 
-      return relevantTaughtClasses.map(taughtClass => {
-        const section = taughtClass.replace(gradeStr, '').trim() || 'All Sections';
-        return {
-          id: `${course.id}-${section}`,
-          value: course.id,
-          label: `${gradeStr}${section ? ` ${section}` : ''} - ${course.title}`,
-          section: section
-        };
-      });
-    });
-  }, [teacherCourses, currentTeacher]);
+  const sectionOptions = useMemo(() => {
+    if (!selectedCourseId || !currentTeacher) return [];
+    
+    const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
+    if (!selectedCourse) return [];
+    
+    const gradeStr = `Grade ${selectedCourse.grade}`;
+    const taughtClasses = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+
+    const relevantSections = taughtClasses
+      .filter(c => c.startsWith(gradeStr))
+      .map(c => c.replace(gradeStr, '').trim())
+      .filter(Boolean); // remove empty strings
+
+    return [...new Set(relevantSections)].sort();
+  }, [selectedCourseId, teacherCourses, currentTeacher]);
+
 
   // Fetch students and grades when selected course changes
   useEffect(() => {
@@ -200,16 +195,15 @@ export default function GradebookPage() {
 
     const fetchClassData = async () => {
         try {
-            const selectedOption = courseOptions.find(opt => opt.id === selectedCourseId);
-            if (!selectedOption) return;
+            const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
+            if (!selectedCourse) return;
 
-            const { value: courseId, section: courseSection, label } = selectedOption;
-            const courseGrade = label.split(' - ')[0].trim();
+            const courseGrade = `Grade ${selectedCourse.grade}`;
 
             const students = allUsers.filter((u: User) => {
                 if (u.role !== 'student' || u.grade !== courseGrade) return false;
-                if (courseSection === 'All Sections') return true;
-                return u.section === courseSection;
+                if (selectedSection === 'all') return true;
+                return u.section === selectedSection;
             });
 
             setStudentsInClass(students);
@@ -217,7 +211,7 @@ export default function GradebookPage() {
             // Mock fetching grades for these students
             const gradeData = students.map((student: User) => ({
                 studentId: student.id,
-                courseId: courseId,
+                courseId: selectedCourseId,
                 grade: student.averagescore || null 
             }));
             setGradebookData(gradeData);
@@ -227,19 +221,16 @@ export default function GradebookPage() {
     };
 
     fetchClassData();
-  }, [selectedCourseId, allUsers, courseOptions]);
+  }, [selectedCourseId, selectedSection, allUsers, teacherCourses]);
 
 
   const handleGradeChange = (studentId: string, newGrade: string) => {
     const gradeValue = newGrade === '' ? null : Number(newGrade);
     if (gradeValue !== null && (gradeValue < 0 || gradeValue > 100)) return;
     
-    const courseId = courseOptions.find(opt => opt.id === selectedCourseId)?.value;
-    if (!courseId) return;
-
     setGradebookData(prevData =>
       prevData.map(entry =>
-        entry.studentId === studentId && entry.courseId === courseId
+        entry.studentId === studentId && entry.courseId === selectedCourseId
           ? { ...entry, grade: gradeValue }
           : entry
       )
@@ -248,20 +239,20 @@ export default function GradebookPage() {
   
   const handleSaveChanges = async () => {
     setIsSaving(true);
-    const courseId = courseOptions.find(opt => opt.id === selectedCourseId)?.value;
     
-    console.log("Saving changes for course " + courseId + ":", gradebookData);
+    console.log("Saving changes for course " + selectedCourseId + ":", gradebookData);
 
     await new Promise(resolve => setTimeout(resolve, 1000));
     
+    const selectedCourseLabel = courseOptions.find(c => c.value === selectedCourseId)?.label;
     toast({
         title: "Grades Saved!",
-        description: `The student grades for ${courseOptions.find(c=>c.id === selectedCourseId)?.label} have been updated.`,
+        description: `The student grades for ${selectedCourseLabel} have been updated.`,
     });
     setIsSaving(false);
   };
 
-  const selectedCourse = courseOptions.find(opt => opt.id === selectedCourseId);
+  const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
 
   if (isLoading) {
     return <GradebookSkeleton />;
@@ -287,14 +278,25 @@ export default function GradebookPage() {
           </p>
         </div>
         {courseOptions.length > 0 && (
-            <div className="flex items-center gap-4 w-full md:w-auto">
+            <div className="flex items-center gap-2 w-full md:w-auto">
                 <Select value={selectedCourseId} onValueChange={setSelectedCourseId}>
-                    <SelectTrigger className="w-full md:w-[350px]">
+                    <SelectTrigger className="w-full md:w-[250px]">
                         <SelectValue placeholder="Select a course" />
                     </SelectTrigger>
                     <SelectContent>
                         {courseOptions.map(option => (
-                            <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                 <Select value={selectedSection} onValueChange={setSelectedSection} disabled={sectionOptions.length === 0}>
+                    <SelectTrigger className="w-full md:w-[150px]">
+                        <SelectValue placeholder="Select section" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Sections</SelectItem>
+                        {sectionOptions.map(section => (
+                            <SelectItem key={section} value={section}>{section}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
@@ -309,7 +311,7 @@ export default function GradebookPage() {
       {selectedCourse ? (
         <Card>
             <CardHeader>
-                <CardTitle>{selectedCourse.label}</CardTitle>
+                <CardTitle>{courseOptions.find(c=>c.value === selectedCourseId)?.label} - Section: {selectedSection === 'all' ? 'All' : selectedSection}</CardTitle>
                 <CardDescription>Enter and update student grades for this class.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -325,7 +327,7 @@ export default function GradebookPage() {
                 </TableHeader>
                 <TableBody>
                 {studentsInClass.map((student) => {
-                    const gradeEntry = gradebookData.find(g => g.studentId === student.id && g.courseId === selectedCourse.value);
+                    const gradeEntry = gradebookData.find(g => g.studentId === student.id && g.courseId === selectedCourseId);
 
                     return (
                         <TableRow key={student.id}>
