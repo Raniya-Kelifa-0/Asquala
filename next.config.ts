@@ -29,7 +29,6 @@ const nextConfig: NextConfig = {
     SCHOOL_NAME: process.env.SCHOOL_NAME,
     JWT_SECRET: process.env.JWT_SECRET,
     NEXT_PUBLIC_BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
-    BACKEND_API_URL: process.env.BACKEND_API_URL,
   },
 };
 
