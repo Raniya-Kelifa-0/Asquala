@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -34,12 +33,6 @@ import { Loader2, AlertTriangle } from "lucide-react";
 import jwt from 'jsonwebtoken';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ManageGradesDialog } from "@/components/manage-grades-dialog";
-
-interface GradebookEntry {
-    studentId: string;
-    courseId: string;
-    grade: number | null;
-}
 
 const GradebookSkeleton = () => (
     <div className="space-y-8">
@@ -93,7 +86,6 @@ export default function GradebookPage() {
   // Data state
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [studentsInClass, setStudentsInClass] = useState<User[]>([]);
   const [gradesData, setGradesData] = useState<Grade[]>([]);
 
   // UI State
@@ -101,7 +93,7 @@ export default function GradebookPage() {
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [selectedQuarter, setSelectedQuarter] = useState<string>('Quarter 1');
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isGradesLoading, setIsGradesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
@@ -162,7 +154,6 @@ export default function GradebookPage() {
         }
     };
   
-  // Fetch initial teacher and course data
   useEffect(() => {
     fetchInitialData();
   }, []);
@@ -174,13 +165,26 @@ export default function GradebookPage() {
     }));
   }, [teacherCourses]);
 
+  const selectedCourse = useMemo(() => teacherCourses.find(c => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
+
+  const studentsInClass = useMemo(() => {
+    if (!selectedCourse || !allUsers.length) return [];
+    const courseGrade = `Grade ${selectedCourse.grade}`;
+    return allUsers.filter((u: User) => {
+      if (u.role !== 'student' || u.grade !== courseGrade) return false;
+      if (selectedSection === 'all') return true;
+      return u.section === selectedSection;
+    });
+  }, [selectedCourse, allUsers, selectedSection]);
+
+
   const sectionOptions = useMemo(() => {
     if (!selectedCourseId || !allUsers.length) return [];
     
-    const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
-    if (!selectedCourse) return [];
+    const course = teacherCourses.find(c => c.id === selectedCourseId);
+    if (!course) return [];
     
-    const gradeStr = `Grade ${selectedCourse.grade}`;
+    const gradeStr = `Grade ${course.grade}`;
     
     const sections = allUsers
       .filter(u => u.role === 'student' && u.grade === gradeStr && u.section)
@@ -189,49 +193,37 @@ export default function GradebookPage() {
     return [...new Set(sections)].sort();
   }, [selectedCourseId, teacherCourses, allUsers]);
 
-  const fetchClassAndGradeData = async () => {
-    if (!selectedCourseId || !allUsers.length) return;
-
+  const fetchGradesForClass = useCallback(async () => {
+    if (studentsInClass.length === 0 || !selectedCourseId || !selectedQuarter) {
+      setGradesData([]);
+      return;
+    }
+    
+    setIsGradesLoading(true);
     try {
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error('Authentication required.');
 
-        const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
-        if (!selectedCourse) return;
-
-        const courseGrade = `Grade ${selectedCourse.grade}`;
-
-        const students = allUsers.filter((u: User) => {
-            if (u.role !== 'student' || u.grade !== courseGrade) return false;
-            if (selectedSection === 'all') return true;
-            return u.section === selectedSection;
-        });
-
-        setStudentsInClass(students);
-
-        const studentIds = students.map(s => s.id);
-        if (studentIds.length > 0) {
-            const gradePromises = studentIds.map(id => 
-                fetch(`/api/grades/${id}`, { headers: { 'Authorization': `Bearer ${token}` } })
-            );
-            const gradeResponses = await Promise.all(gradePromises);
-            const gradeJson = await Promise.all(gradeResponses.map(res => res.json()));
-            
-            const allGrades = gradeJson.flat().filter(g => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
-            setGradesData(allGrades);
-        } else {
-            setGradesData([]);
-        }
+        const gradePromises = studentsInClass.map(student => 
+            fetch(`/api/grades/${student.id}`, { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.json())
+        );
+        
+        const allStudentGrades = (await Promise.all(gradePromises)).flat();
+        
+        const relevantGrades = allStudentGrades.filter(g => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
+        setGradesData(relevantGrades);
 
     } catch (err: any) {
         setError(err.message);
+        toast({ title: "Error fetching grades", description: err.message, variant: "destructive" });
+    } finally {
+        setIsGradesLoading(false);
     }
-  };
+  }, [studentsInClass, selectedCourseId, selectedQuarter, toast]);
 
-  // Fetch students and grades when selected course, section or quarter changes
   useEffect(() => {
-    fetchClassAndGradeData();
-  }, [selectedCourseId, selectedSection, selectedQuarter, allUsers, teacherCourses]);
+    fetchGradesForClass();
+  }, [fetchGradesForClass]);
   
   useEffect(() => {
     if (sectionOptions.length > 0 && !sectionOptions.includes(selectedSection) && selectedSection !== 'all') {
@@ -246,17 +238,14 @@ export default function GradebookPage() {
   
   const handleGradesSaved = () => {
     toast({ title: "Grades updated." });
-    fetchClassAndGradeData(); // Refetch grades after saving
+    fetchGradesForClass();
   };
-
-
-  const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
 
   if (isLoading) {
     return <GradebookSkeleton />;
   }
 
-  if (error) {
+  if (error && !isLoading) {
     return (
       <Alert variant="destructive">
         <AlertTriangle className="h-4 w-4" />
@@ -350,7 +339,8 @@ export default function GradebookPage() {
                             <TableCell>{student.grade}</TableCell>
                             <TableCell>{student.section}</TableCell>
                             <TableCell className="font-medium text-center">
-                                {gradeEntry?.grade !== null && gradeEntry?.grade !== undefined ? `${gradeEntry.grade}%` : 'N/A'}
+                                {isGradesLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 
+                                (gradeEntry?.grade !== null && gradeEntry?.grade !== undefined ? `${gradeEntry.grade}%` : 'N/A')}
                             </TableCell>
                             <TableCell className="text-right">
                                <Button variant="outline" onClick={() => handleOpenManageGrades(student)}>Manage</Button>
