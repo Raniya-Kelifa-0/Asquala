@@ -173,21 +173,19 @@ export default function GradebookPage() {
   }, [teacherCourses]);
 
   const sectionOptions = useMemo(() => {
-    if (!selectedCourseId || !currentTeacher) return [];
+    if (!selectedCourseId || !allUsers.length) return [];
     
     const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
     if (!selectedCourse) return [];
     
     const gradeStr = `Grade ${selectedCourse.grade}`;
-    const taughtClasses = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-
-    const relevantSections = taughtClasses
-      .filter(c => c.startsWith(gradeStr))
-      .map(c => c.replace(gradeStr, '').trim())
-      .filter(Boolean);
-
-    return [...new Set(relevantSections)].sort();
-  }, [selectedCourseId, teacherCourses, currentTeacher]);
+    
+    const sections = allUsers
+      .filter(u => u.role === 'student' && u.grade === gradeStr && u.section)
+      .map(u => u.section!);
+      
+    return [...new Set(sections)].sort();
+  }, [selectedCourseId, teacherCourses, allUsers]);
 
 
   // Fetch students and grades when selected course or section changes
@@ -225,6 +223,7 @@ export default function GradebookPage() {
   }, [selectedCourseId, selectedSection, allUsers, teacherCourses]);
   
   useEffect(() => {
+    // Reset section if it becomes invalid for the new course
     if (sectionOptions.length > 0 && !sectionOptions.includes(selectedSection) && selectedSection !== 'all') {
         setSelectedSection('all');
     }
