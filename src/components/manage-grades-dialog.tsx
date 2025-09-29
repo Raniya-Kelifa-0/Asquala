@@ -283,7 +283,7 @@ const handleSave = async () => {
                         <TableRow key={asm.assessment_id}>
                             <TableCell>
                                 <Input 
-                                    value={asm.assessment_name}
+                                    value={asm.assessment_name || ''}
                                     onChange={(e) => handleAssessmentChange(index, 'assessment_name', e.target.value)}
                                     placeholder="e.g., Final Exam"
                                 />
@@ -291,7 +291,7 @@ const handleSave = async () => {
                             <TableCell>
                                  <Input 
                                     type="number"
-                                    value={asm.max_score}
+                                    value={asm.max_score ?? ''}
                                     onChange={(e) => handleAssessmentChange(index, 'max_score', e.target.value)}
                                 />
                             </TableCell>
@@ -335,5 +335,3 @@ const handleSave = async () => {
     </Dialog>
   );
 }
-
-    
