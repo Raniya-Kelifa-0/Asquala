@@ -49,20 +49,21 @@ export default function TeacherClassesPage() {
         if (!coursesRes.ok) throw new Error('Failed to fetch courses');
 
         const allUsers: User[] = await usersRes.json();
-        const allCourses: Course[] = (await coursesRes.json()).courses || [];
+        const coursesData = await coursesRes.json();
+        const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
         
         const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
         
         if (!currentTeacher) {
           throw new Error('Logged-in user is not a teacher or could not be found.');
         }
-
+        
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
         
         const assignedCourses = allCourses.filter(course => 
-            teacherClassesTaught.some(taughtClass => `Grade ${course.grade}` === taughtClass)
+            teacherClassesTaught.some(taughtClass => course.grade === taughtClass)
         );
-
+        
         setTeacherCourses(assignedCourses);
 
       } catch (err: any) {
