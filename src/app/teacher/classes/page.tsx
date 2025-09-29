@@ -48,7 +48,9 @@ export default function TeacherClassesPage() {
         if (!usersRes.ok) throw new Error('Failed to fetch users');
         if (!coursesRes.ok) throw new Error('Failed to fetch courses');
 
-        const allUsers: User[] = await usersRes.json();
+        const usersData = await usersRes.json();
+        const allUsers: User[] = Array.isArray(usersData) ? usersData : (usersData.users || []);
+        
         const coursesData = await coursesRes.json();
         const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
         
