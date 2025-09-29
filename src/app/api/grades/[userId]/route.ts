@@ -1,0 +1,27 @@
+
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function GET(req: NextRequest, { params }: { params: { userId: string } }) {
+  try {
+    const token = req.headers.get('Authorization');
+    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { userId } = params;
+
+    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const response = await fetch(`${backendApiUrl}/grades/${userId}`, {
+      headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      return NextResponse.json({ error: errorData.error || 'Failed to fetch grades view' }, { status: response.status });
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error: any) {
+    return NextResponse.json({ error: 'Internal Server Error: ' + error.message }, { status: 500 });
+  }
+}

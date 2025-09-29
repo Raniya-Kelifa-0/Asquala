@@ -94,7 +94,7 @@ export default function GradebookPage() {
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [studentsInClass, setStudentsInClass] = useState<User[]>([]);
-  const [gradebookData, setGradebookData] = useState<GradebookEntry[]>([]);
+  const [gradesData, setGradesData] = useState<Grade[]>([]);
 
   // UI State
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
@@ -103,13 +103,10 @@ export default function GradebookPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentTeacher, setCurrentTeacher] = useState<User | null>(null);
   const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
 
-  // Fetch initial teacher and course data
-  useEffect(() => {
-    const fetchInitialData = async () => {
+  const fetchInitialData = async () => {
         setIsLoading(true);
         setError(null);
         try {
@@ -138,8 +135,6 @@ export default function GradebookPage() {
             
             const teacher = allUsers.find((u: User) => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
             if (!teacher) throw new Error("Teacher profile not found.");
-
-            setCurrentTeacher(teacher);
             
             const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
             const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
@@ -166,6 +161,9 @@ export default function GradebookPage() {
             setIsLoading(false);
         }
     };
+  
+  // Fetch initial teacher and course data
+  useEffect(() => {
     fetchInitialData();
   }, []);
 
@@ -191,49 +189,51 @@ export default function GradebookPage() {
     return [...new Set(sections)].sort();
   }, [selectedCourseId, teacherCourses, allUsers]);
 
-
-  // Fetch students and grades when selected course or section changes
-  useEffect(() => {
+  const fetchClassAndGradeData = async () => {
     if (!selectedCourseId || !allUsers.length) return;
 
-    const fetchClassData = async () => {
-        try {
-            const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
-            if (!selectedCourse) return;
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) throw new Error('Authentication required.');
 
-            const courseGrade = `Grade ${selectedCourse.grade}`;
+        const selectedCourse = teacherCourses.find(c => c.id === selectedCourseId);
+        if (!selectedCourse) return;
 
-            const students = allUsers.filter((u: User) => {
-                if (u.role !== 'student' || u.grade !== courseGrade) return false;
-                if (selectedSection === 'all') return true;
-                return u.section === selectedSection;
-            });
+        const courseGrade = `Grade ${selectedCourse.grade}`;
 
-            setStudentsInClass(students);
+        const students = allUsers.filter((u: User) => {
+            if (u.role !== 'student' || u.grade !== courseGrade) return false;
+            if (selectedSection === 'all') return true;
+            return u.section === selectedSection;
+        });
 
-            // Mock fetching grades for these students
-            // In a real app, you would fetch from /api/grades?courseId=...&quarter=...
-            const gradeData: GradebookEntry[] = students.map((student: User) => {
-                // This is a placeholder. You would find the actual grade from a grades API response.
-                const existingGrade = allUsers.find(g => g.id === student.id)?.averagescore;
-                return {
-                    studentId: student.id,
-                    courseId: selectedCourseId,
-                    grade: existingGrade || null,
-                };
-            });
-            setGradebookData(gradeData);
+        setStudentsInClass(students);
 
-        } catch (err: any) {
-            setError(err.message);
+        const studentIds = students.map(s => s.id);
+        if (studentIds.length > 0) {
+            const gradePromises = studentIds.map(id => 
+                fetch(`/api/grades/${id}`, { headers: { 'Authorization': `Bearer ${token}` } })
+            );
+            const gradeResponses = await Promise.all(gradePromises);
+            const gradeJson = await Promise.all(gradeResponses.map(res => res.json()));
+            
+            const allGrades = gradeJson.flat().filter(g => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
+            setGradesData(allGrades);
+        } else {
+            setGradesData([]);
         }
-    };
 
-    fetchClassData();
-  }, [selectedCourseId, selectedSection, allUsers, teacherCourses]);
+    } catch (err: any) {
+        setError(err.message);
+    }
+  };
+
+  // Fetch students and grades when selected course, section or quarter changes
+  useEffect(() => {
+    fetchClassAndGradeData();
+  }, [selectedCourseId, selectedSection, selectedQuarter, allUsers, teacherCourses]);
   
   useEffect(() => {
-    // Reset section if it becomes invalid for the new course
     if (sectionOptions.length > 0 && !sectionOptions.includes(selectedSection) && selectedSection !== 'all') {
         setSelectedSection('all');
     }
@@ -244,15 +244,9 @@ export default function GradebookPage() {
     setIsManageGradesOpen(true);
   };
   
-  const handleGradesSaved = (studentId: string, finalGrade: number) => {
-    setGradebookData(prevData =>
-        prevData.map(entry =>
-            entry.studentId === studentId && entry.courseId === selectedCourseId
-                ? { ...entry, grade: finalGrade }
-                : entry
-        )
-    );
-    toast({ title: "Grades updated locally!" });
+  const handleGradesSaved = () => {
+    toast({ title: "Grades updated." });
+    fetchClassAndGradeData(); // Refetch grades after saving
   };
 
 
@@ -338,8 +332,7 @@ export default function GradebookPage() {
                 </TableHeader>
                 <TableBody>
                 {studentsInClass.map((student) => {
-                    const gradeEntry = gradebookData.find(g => g.studentId === student.id && g.courseId === selectedCourseId);
-
+                    const gradeEntry = gradesData.find(g => g.userid === student.id);
                     return (
                         <TableRow key={student.id}>
                             <TableCell>

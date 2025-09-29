@@ -1,8 +1,7 @@
 
-
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -13,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
 import { Loader2, PlusCircle, Trash2 } from "lucide-react";
@@ -26,13 +24,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Separator } from './ui/separator';
+import { Skeleton } from './ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { AlertTriangle } from 'lucide-react';
+
 
 interface Assessment {
-    id: string;
-    name: string;
-    maxScore: number;
-    studentScore?: number;
+    assessment_id: string;
+    assessment_name: string;
+    max_score: number;
+    courseid: string;
+    quarter: string;
+}
+
+interface StudentScore {
+    student_assessment_id?: string;
+    userid: string;
+    assessment_id: string;
+    student_score: number | null;
+}
+
+interface CombinedAssessment extends Assessment {
+    student_score: number | null;
+    student_assessment_id?: string;
 }
 
 interface ManageGradesDialogProps {
@@ -41,7 +55,7 @@ interface ManageGradesDialogProps {
   student: User;
   course: Course;
   quarter: string;
-  onGradesSaved: (studentId: string, finalGrade: number) => void;
+  onGradesSaved: () => void;
 }
 
 export function ManageGradesDialog({
@@ -53,74 +67,169 @@ export function ManageGradesDialog({
   onGradesSaved,
 }: ManageGradesDialogProps) {
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
-  const [assessments, setAssessments] = useState<Assessment[]>([
-      // Mock initial assessments for the course
-      { id: 'asm-1', name: 'Quiz 1', maxScore: 15, studentScore: 12 },
-      { id: 'asm-2', name: 'Homework 1', maxScore: 10, studentScore: 10 },
-      { id: 'asm-3', name: 'Midterm Exam', maxScore: 40, studentScore: 35 },
-  ]);
+  const [assessments, setAssessments] = useState<CombinedAssessment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAssessmentsAndScores = async () => {
+    if (!open) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) throw new Error("Authentication required.");
+
+        const [assessmentsRes, scoresRes] = await Promise.all([
+            fetch(`/api/assessments?courseId=${course.id}&quarter=${quarter}`, { headers: { 'Authorization': `Bearer ${token}` } }),
+            fetch(`/api/student-assessments?userId=${student.id}&courseId=${course.id}&quarter=${quarter}`, { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        if (!assessmentsRes.ok) throw new Error("Failed to fetch assessments.");
+        if (!scoresRes.ok) throw new Error("Failed to fetch student scores.");
+
+        const courseAssessments: Assessment[] = await assessmentsRes.json();
+        const studentScores: (StudentScore & Assessment)[] = await scoresRes.json();
+        
+        const combined = courseAssessments.map(asm => {
+            const score = studentScores.find(s => s.assessment_id === asm.assessment_id);
+            return {
+                ...asm,
+                student_score: score?.student_score ?? null,
+                student_assessment_id: score?.student_assessment_id,
+            };
+        });
+
+        setAssessments(combined);
+    } catch (err: any) {
+        setError(err.message);
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssessmentsAndScores();
+  }, [open, student, course, quarter]);
 
   const totalScore = useMemo(() => {
-    return assessments.reduce((sum, asm) => sum + (asm.studentScore || 0), 0);
+    return assessments.reduce((sum, asm) => sum + (asm.student_score || 0), 0);
   }, [assessments]);
 
   const totalMaxScore = useMemo(() => {
-    return assessments.reduce((sum, asm) => sum + asm.maxScore, 0);
+    return assessments.reduce((sum, asm) => sum + asm.max_score, 0);
   }, [assessments]);
 
-  const finalPercentage = useMemo(() => {
-    if (totalMaxScore === 0) return 0;
-    return Math.round((totalScore / totalMaxScore) * 100);
-  }, [totalScore, totalMaxScore]);
-
-  const handleAssessmentChange = (index: number, field: keyof Assessment, value: any) => {
+  const handleAssessmentChange = (index: number, field: keyof CombinedAssessment, value: any) => {
     const newAssessments = [...assessments];
     const numValue = Number(value);
 
-    if (field === 'studentScore' && (numValue < 0 || numValue > newAssessments[index].maxScore)) {
+    if (field === 'student_score' && (numValue < 0 || numValue > newAssessments[index].max_score)) {
         toast({
             title: "Invalid Score",
-            description: `Score cannot be greater than the max score of ${newAssessments[index].maxScore}.`,
+            description: `Score cannot be greater than the max score of ${newAssessments[index].max_score}.`,
             variant: "destructive"
         });
         return;
     }
     
-    newAssessments[index] = { ...newAssessments[index], [field]: field.includes('Score') ? numValue : value };
+    newAssessments[index] = { ...newAssessments[index], [field]: field.includes('score') ? (value === '' ? null : numValue) : value };
     setAssessments(newAssessments);
   };
 
-  const addAssessment = () => {
-    setAssessments([...assessments, { id: `asm-${Date.now()}`, name: '', maxScore: 10 }]);
+  const addAssessmentRow = () => {
+    setAssessments([...assessments, { 
+        assessment_id: `new-${Date.now()}`,
+        assessment_name: '', 
+        max_score: 10,
+        courseid: course.id,
+        quarter: quarter,
+        student_score: null,
+    }]);
   };
 
-  const removeAssessment = (index: number) => {
-    setAssessments(assessments.filter((_, i) => i !== index));
+  const removeAssessment = async (index: number) => {
+    const assessmentToRemove = assessments[index];
+    if (assessmentToRemove.assessment_id.startsWith('new-')) {
+        setAssessments(assessments.filter((_, i) => i !== index));
+        return;
+    }
+
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`/api/assessments/${assessmentToRemove.assessment_id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!response.ok) throw new Error("Failed to delete assessment.");
+        
+        toast({ title: 'Assessment Deleted', description: `"${assessmentToRemove.assessment_name}" was removed.` });
+        fetchAssessmentsAndScores();
+    } catch (err: any) {
+        toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
   };
 
   const handleSave = async () => {
-    setIsLoading(true);
-    // In a real app, you'd send the finalPercentage to your backend to save in the 'grades' table.
-    // The payload would look something like this:
-    const payload = {
-        userid: student.id,
-        courseid: course.id,
-        grade: finalPercentage,
-        quarter: quarter,
-    };
-    console.log("Saving to database:", payload);
+    setIsSaving(true);
+    const token = localStorage.getItem('authToken');
 
-    // Simulating API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    for (const asm of assessments) {
+      try {
+        let assessmentId = asm.assessment_id;
+        // 1. Create new assessments if needed
+        if (asm.assessment_id.startsWith('new-')) {
+          const createAsmRes = await fetch('/api/assessments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({
+              courseid: asm.courseid,
+              assessment_name: asm.assessment_name,
+              max_score: asm.max_score,
+              quarter: asm.quarter,
+            }),
+          });
+          if (!createAsmRes.ok) throw new Error(`Failed to create assessment "${asm.assessment_name}"`);
+          const newAsm = await createAsmRes.json();
+          assessmentId = newAsm.assessment_id;
+        }
+
+        // 2. Create or Update student scores
+        if (asm.student_score !== null) {
+          const scorePayload = {
+            userid: student.id,
+            assessment_id: assessmentId,
+            student_score: asm.student_score,
+          };
+          
+          if (asm.student_assessment_id) { // Update existing score
+            await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ student_score: asm.student_score }),
+            });
+          } else { // Create new score
+             await fetch('/api/student-assessments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(scorePayload),
+            });
+          }
+        }
+      } catch (err: any) {
+        toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
+        setIsSaving(false);
+        return;
+      }
+    }
     
     toast({
         title: "Success",
         description: `Grades for ${student.name} have been saved.`,
     });
 
-    onGradesSaved(student.id, finalPercentage);
-    setIsLoading(false);
+    onGradesSaved();
+    setIsSaving(false);
     onOpenChange(false);
   };
 
@@ -136,11 +245,13 @@ export function ManageGradesDialog({
         <div className="py-4">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-semibold">Assessments</h3>
-            <Button size="sm" variant="outline" onClick={addAssessment}>
+            <Button size="sm" variant="outline" onClick={addAssessmentRow}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Assessment
             </Button>
           </div>
+          {isLoading ? <Skeleton className="h-48 w-full" /> : 
+           error ? <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertTitle>Error</AlertTitle><AlertDescription>{error}</AlertDescription></Alert> :
           <div className="max-h-[400px] overflow-y-auto pr-2">
             <Table>
                 <TableHeader>
@@ -153,26 +264,27 @@ export function ManageGradesDialog({
                 </TableHeader>
                 <TableBody>
                     {assessments.map((asm, index) => (
-                        <TableRow key={asm.id}>
+                        <TableRow key={asm.assessment_id}>
                             <TableCell>
                                 <Input 
-                                    value={asm.name}
-                                    onChange={(e) => handleAssessmentChange(index, 'name', e.target.value)}
+                                    value={asm.assessment_name}
+                                    onChange={(e) => handleAssessmentChange(index, 'assessment_name', e.target.value)}
                                     placeholder="e.g., Final Exam"
                                 />
                             </TableCell>
                             <TableCell>
                                  <Input 
                                     type="number"
-                                    value={asm.maxScore}
-                                    onChange={(e) => handleAssessmentChange(index, 'maxScore', e.target.value)}
+                                    value={asm.max_score}
+                                    onChange={(e) => handleAssessmentChange(index, 'max_score', e.target.value)}
                                 />
                             </TableCell>
                             <TableCell>
                                  <Input 
                                     type="number"
-                                    value={asm.studentScore ?? ''}
-                                    onChange={(e) => handleAssessmentChange(index, 'studentScore', e.target.value)}
+                                    value={asm.student_score ?? ''}
+                                    onChange={(e) => handleAssessmentChange(index, 'student_score', e.target.value)}
+                                    placeholder="-"
                                 />
                             </TableCell>
                             <TableCell className="text-right">
@@ -185,19 +297,19 @@ export function ManageGradesDialog({
                 </TableBody>
                  <TableFooter>
                     <TableRow>
-                        <TableCell colSpan={2} className="font-bold text-right">Total / Final</TableCell>
-                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore} ({finalPercentage}%)</TableCell>
+                        <TableCell colSpan={2} className="font-bold text-right">Total</TableCell>
+                        <TableCell colSpan={2} className="font-bold text-left">{totalScore} / {totalMaxScore}</TableCell>
                     </TableRow>
                 </TableFooter>
             </Table>
-           </div>
+           </div>}
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button onClick={handleSave} disabled={isSaving || isLoading}>
+            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Grades
           </Button>
         </DialogFooter>

@@ -53,10 +53,12 @@ export type UserProgress = {
 }
 
 export type Grade = {
-  courseId: string;
-  courseTitle: string;
+  courseId?: string; // made optional
+  courseTitle?: string; // made optional
   grade: number;
   quarter: string;
+  userid?: string; // added from backend schema
+  courseid?: string; // added from backend schema
 };
 
 export type ReportCardStatus = {
@@ -152,6 +154,21 @@ export type CalendarEvent = {
   academic_year: string;
 };
 
+// Types for detailed grading
+export type Assessment = {
+    assessment_id: string;
+    courseid: string;
+    assessment_name: string;
+    max_score: number;
+    quarter: string;
+};
+
+export type StudentAssessment = {
+    student_assessment_id: string;
+    userid: string;
+    assessment_id: string;
+    student_score: number;
+};
     
 
     
