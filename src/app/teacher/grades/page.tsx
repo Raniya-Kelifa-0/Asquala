@@ -118,7 +118,8 @@ export default function GradebookPage() {
             if (!coursesRes.ok) throw new Error('Failed to fetch course data.');
             
             const allUsers: User[] = await usersRes.json();
-            const allCourses: Course[] = (await coursesRes.json()).courses;
+            const coursesData = await coursesRes.json();
+            const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : coursesData.courses || [];
             
             const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
             if (!currentTeacher) throw new Error("Teacher profile not found.");
@@ -160,14 +161,12 @@ export default function GradebookPage() {
 
         // In a real app, you would fetch students for this course and their grades
         // For now, we simulate this by filtering from all users and mock grades
-        const [usersRes, gradesRes] = await Promise.all([
-            fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-            // This API doesn't exist, so we will mock its behavior for now
-            // fetch(`/api/grades?courseId=${selectedCourseId}`, { headers: { 'Authorization': `Bearer ${token}` } })
-        ]);
+        const usersRes = await fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } });
         
         const allUsers = await usersRes.json();
-        const students = allUsers.filter((u: User) => u.role === 'student' && u.grade === `Grade ${course.grade}`);
+        const students = Array.isArray(allUsers) 
+            ? allUsers.filter((u: User) => u.role === 'student' && u.grade === `Grade ${course.grade}`) 
+            : [];
         setStudentsInClass(students);
 
         // Mock fetching grades for these students
@@ -175,7 +174,7 @@ export default function GradebookPage() {
             studentId: student.id,
             courseId: selectedCourseId,
             // Find an existing grade or default to null
-            grade: student.averageScore || null 
+            grade: student.averagescore || null 
         }));
         setGradebookData(gradeData);
     };
