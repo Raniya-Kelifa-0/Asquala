@@ -183,8 +183,10 @@ export default function GradebookPage() {
   }, [studentsInClass, toast]);
 
   useEffect(() => {
-    fetchGrades();
-  }, [fetchGrades]);
+    if(!isLoading){
+        fetchGrades();
+    }
+  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
@@ -300,14 +302,15 @@ export default function GradebookPage() {
                   </TableRow>
                 ) : studentsInClass.length > 0 ? (
                   studentsInClass.map((student) => {
-                    const gradeEntry = gradesData.find(g => 
-                      g.userid === student.id &&
-                      g.courseid === selectedCourseId &&
-                      g.quarter === selectedQuarter
+                    const gradeEntry = gradesData.find(
+                      (g) =>
+                        g.userid === student.id &&
+                        g.courseid === selectedCourseId &&
+                        g.quarter === selectedQuarter
                     );
                     const finalScore = gradeEntry ? `${gradeEntry.grade}%` : "N/A";
                     
-                    console.log(`Final score for ${student.name}: ${finalScore}`);
+                    console.log(`Student: ${student.name}, Found grade entry: `, gradeEntry, `Final Score: ${finalScore}`);
 
                     return (
                       <TableRow key={student.id}>
@@ -367,7 +370,7 @@ export default function GradebookPage() {
 
       {selectedStudent && selectedCourse && (
         <ManageGradesDialog
-          key={`${selectedStudent.id}-${selectedCourse.id}-${selectedQuarter}`}
+          key={`${selectedStudent.id}-${selectedCourseId}-${selectedQuarter}`}
           open={isManageGradesOpen}
           onOpenChange={setIsManageGradesOpen}
           student={selectedStudent}
