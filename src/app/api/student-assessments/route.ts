@@ -47,10 +47,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
 
+    // Sanitize the payload to only include fields the backend expects
+    const sanitizedPayload = {
+        userid: body.userid,
+        assessment_id: body.assessment_id,
+        student_score: body.student_score,
+    };
+
     const response = await fetch(`${backendApiUrl}/student-assessments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
-      body: JSON.stringify(body),
+      body: JSON.stringify(sanitizedPayload),
     });
 
     if (!response.ok) {
