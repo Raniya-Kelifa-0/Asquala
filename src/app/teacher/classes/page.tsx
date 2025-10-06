@@ -133,7 +133,7 @@ export default function TeacherClassesPage() {
       <div>
         <h1 className="text-3xl font-bold font-headline">My Classes</h1>
         <p className="text-muted-foreground">
-          View and manage your assigned classes for the current semester.
+          View your assigned classes for the current semester.
         </p>
       </div>
 
@@ -164,12 +164,6 @@ export default function TeacherClassesPage() {
                                                 <p className="text-sm text-muted-foreground">{course.description}</p>
                                             </div>
                                         </div>
-                                        <Button asChild variant="ghost" size="sm">
-                                            <Link href={`/teacher/classes/${course.id}`}>
-                                                View Class
-                                                <ChevronRight className="h-4 w-4 ml-2" />
-                                            </Link>
-                                        </Button>
                                     </div>
                                 ))}
                             </div>
