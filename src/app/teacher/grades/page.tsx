@@ -166,8 +166,8 @@ export default function GradebookPage() {
 
     try {
       const gradePromises = studentsInClass.map(student =>
-        fetch(`/api/grades/${student.id}`, { headers: { Authorization: `Bearer ${token}` } })
-          .then(res => res.ok ? res.json() : Promise.resolve([])) // Return empty array on error
+        fetch(`/api/grades/${student.id}?quarter=${selectedQuarter}`, { headers: { Authorization: `Bearer ${token}` } })
+          .then(res => res.ok ? res.json() : Promise.resolve([]))
       );
       const results = await Promise.all(gradePromises);
       setGradesData(results.flat());
@@ -176,17 +176,17 @@ export default function GradebookPage() {
     } finally {
       setIsGradesLoading(false);
     }
-  }, [studentsInClass, toast]);
+  }, [studentsInClass, toast, selectedQuarter]);
 
   useEffect(() => {
     fetchInitialData();
   }, [fetchInitialData]);
 
   useEffect(() => {
-    if(!isLoading && studentsInClass.length > 0){
+    if(!isLoading){
         fetchGrades();
     }
-  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter, studentsInClass.length]);
+  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
