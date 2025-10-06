@@ -109,8 +109,8 @@ export type Announcement = {
 
 export type Message = {
   id: string;
-  senderId: string;
-  recipientId: string;
+  senderid: string;
+  recipientid: string;
   text: string;
   timestamp: Date;
 };
@@ -174,4 +174,5 @@ export type StudentAssessment = {
     
 
     
+
 

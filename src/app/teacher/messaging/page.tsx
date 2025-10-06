@@ -1,55 +1,187 @@
 
 "use client";
 
-import { useState } from "react";
-import { messages as initialMessages, users, schoolStructure } from "@/lib/data";
+import { useState, useEffect, useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react";
+import { Send, Loader2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import type { Message, User } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import jwt from "jsonwebtoken";
+
+const MessagingSkeleton = () => (
+  <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </CardHeader>
+      <CardContent className="space-y-2 p-4 pt-0">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="flex items-center gap-3 rounded-lg p-2">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+    <Card className="flex items-center justify-center">
+      <p className="text-muted-foreground">Loading conversations...</p>
+    </Card>
+  </div>
+);
 
 export default function TeacherMessagingPage() {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [selectedConversation, setSelectedConversation] = useState<User | null>(null);
   const [newMessage, setNewMessage] = useState("");
 
-  const currentTeacherId = 'user-2'; 
-  const teacher = users.find(u => u.id === currentTeacherId);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const studentList = users.filter(u => u.role === 'student' && teacher?.classesTaught?.some(c => `${u.grade}${u.section}`.includes(c.replace(/\s/g, ''))));
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoading(true);
+      setError(null);
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        setError("Authentication token not found.");
+        setIsLoading(false);
+        return;
+      }
 
-  const handleSelectConversation = (user: User) => {
-    setSelectedConversation(user);
-  };
-  
-  const conversationMessages = selectedConversation 
-    ? messages.filter(
+      try {
+        const decoded = jwt.decode(token) as { id?: string, username?: string };
+        const userId = decoded?.id || decoded?.username;
+        if (!userId) throw new Error("Invalid token.");
+
+        const [usersRes, messagesRes] = await Promise.all([
+          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/messages', { headers: { 'Authorization': `Bearer ${token}` } }),
+        ]);
+
+        if (!usersRes.ok) throw new Error('Failed to fetch users.');
+        if (!messagesRes.ok) throw new Error('Failed to fetch messages.');
+
+        const usersData = await usersRes.json();
+        const messagesData = await messagesRes.json();
+        
+        const loadedUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
+        const loadedMessages = messagesData.map((msg: any) => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp)
+        }));
+
+        setAllUsers(loadedUsers);
+        setMessages(loadedMessages);
+
+        const foundUser = loadedUsers.find((u: User) => (u.id === userId || u.username === userId) && u.role === 'teacher');
+        if (foundUser) {
+          setCurrentUser(foundUser);
+        } else {
+          throw new Error("Could not identify current user as a teacher.");
+        }
+
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const conversationPartners = useMemo(() => {
+    if (!currentUser) return [];
+    
+    const partnerIds = new Set<string>();
+    messages.forEach(msg => {
+      if (msg.senderid === currentUser.id) partnerIds.add(msg.recipientid);
+      if (msg.recipientid === currentUser.id) partnerIds.add(msg.senderid);
+    });
+    
+    return allUsers.filter(user => user.role === 'student' && partnerIds.has(user.id));
+
+  }, [messages, currentUser, allUsers]);
+
+  const conversationMessages = useMemo(() => {
+    if (!selectedConversation || !currentUser) return [];
+    return messages.filter(
         (msg) =>
-          (msg.senderId === currentTeacherId && msg.recipientId === selectedConversation.id) ||
-          (msg.senderId === selectedConversation.id && msg.recipientId === currentTeacherId)
-      ).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
-    : [];
+          (msg.senderid === currentUser.id && msg.recipientid === selectedConversation.id) ||
+          (msg.senderid === selectedConversation.id && msg.recipientid === currentUser.id)
+      ).sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+  }, [messages, selectedConversation, currentUser]);
 
-  const handleSendMessage = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSendMessage = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!newMessage.trim() || !selectedConversation) return;
+    if (!newMessage.trim() || !selectedConversation || !currentUser) return;
 
-    const message: Message = {
-      id: `msg-${Date.now()}`,
-      senderId: currentTeacherId,
-      recipientId: selectedConversation.id,
+    setIsSending(true);
+    const token = localStorage.getItem("authToken");
+
+    const tempId = `msg-${Date.now()}`;
+    const optimisticMessage: Message = {
+      id: tempId,
+      senderid: currentUser.id,
+      recipientid: selectedConversation.id,
       text: newMessage,
       timestamp: new Date(),
     };
-
-    setMessages([...messages, message]);
+    
+    setMessages(prev => [...prev, optimisticMessage]);
     setNewMessage("");
+
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({
+            id: tempId,
+            senderid: currentUser.id,
+            recipientid: selectedConversation.id,
+            text: newMessage.trim(),
+            timestamp: new Date().toISOString()
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send message. Please try again.');
+      }
+      
+      const savedMessage = await response.json();
+      setMessages(prev => prev.map(msg => msg.id === tempId ? { ...savedMessage, timestamp: new Date(savedMessage.timestamp) } : msg));
+
+    } catch (error) {
+      console.error(error);
+      setError('Could not send message.');
+      setMessages(prev => prev.filter(msg => msg.id !== tempId));
+    } finally {
+      setIsSending(false);
+    }
   };
+
+  if (isLoading) return <MessagingSkeleton />;
+
+  if (error) return (
+    <Alert variant="destructive">
+        <AlertTriangle className="h-4 w-4" />
+        <AlertTitle>Error</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+    </Alert>
+  );
 
   return (
     <div className="space-y-8">
@@ -68,17 +200,17 @@ export default function TeacherMessagingPage() {
             </CardHeader>
           <ScrollArea>
             <div className="space-y-2 p-4 pt-0">
-              {studentList.map((student) => (
+              {conversationPartners.map((student) => (
                 <button
                   key={student.id}
-                  onClick={() => handleSelectConversation(student)}
+                  onClick={() => setSelectedConversation(student)}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors",
                     selectedConversation?.id === student.id ? "bg-accent text-accent-foreground" : "hover:bg-muted"
                   )}
                 >
                   <Avatar>
-                    <AvatarImage src={student.avatarUrl} alt={student.name} data-ai-hint="user avatar" />
+                    <AvatarImage src={student.avatarurl ?? undefined} alt={student.name} data-ai-hint="user avatar" />
                     <AvatarFallback>{student.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                   </Avatar>
                   <div>
@@ -87,16 +219,21 @@ export default function TeacherMessagingPage() {
                   </div>
                 </button>
               ))}
+              {conversationPartners.length === 0 && (
+                <div className="p-4 text-center text-sm text-muted-foreground">
+                  No conversations found.
+                </div>
+              )}
             </div>
           </ScrollArea>
         </Card>
 
         <Card className="flex flex-col">
-          {selectedConversation ? (
+          {selectedConversation && currentUser ? (
             <>
               <CardHeader className="flex flex-row items-center gap-4">
                 <Avatar>
-                  <AvatarImage src={selectedConversation.avatarUrl} alt={selectedConversation.name} data-ai-hint="user avatar" />
+                  <AvatarImage src={selectedConversation.avatarurl ?? undefined} alt={selectedConversation.name} data-ai-hint="user avatar" />
                   <AvatarFallback>{selectedConversation.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                 </Avatar>
                 <div>
@@ -112,19 +249,19 @@ export default function TeacherMessagingPage() {
                         key={message.id}
                         className={cn(
                           "flex items-end gap-2",
-                          message.senderId === currentTeacherId ? "justify-end" : "justify-start"
+                          message.senderid === currentUser.id ? "justify-end" : "justify-start"
                         )}
                       >
-                        {message.senderId !== currentTeacherId && (
+                        {message.senderid !== currentUser.id && (
                            <Avatar className="h-8 w-8">
-                             <AvatarImage src={selectedConversation.avatarUrl} data-ai-hint="user avatar" />
+                             <AvatarImage src={selectedConversation.avatarurl ?? undefined} data-ai-hint="user avatar" />
                              <AvatarFallback>{selectedConversation.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                            </Avatar>
                         )}
                         <div
                           className={cn(
                             "max-w-xs rounded-lg p-3",
-                            message.senderId === currentTeacherId
+                            message.senderid === currentUser.id
                               ? "bg-primary text-primary-foreground"
                               : "bg-muted"
                           )}
@@ -134,6 +271,11 @@ export default function TeacherMessagingPage() {
                         </div>
                       </div>
                     ))}
+                    {conversationMessages.length === 0 && (
+                        <div className="text-center text-muted-foreground py-16">
+                            <p>No messages in this conversation yet.</p>
+                        </div>
+                    )}
                   </div>
                 </ScrollArea>
                 <div className="mt-auto pt-4">
@@ -143,9 +285,10 @@ export default function TeacherMessagingPage() {
                       className="flex-grow"
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
+                      disabled={isSending}
                     />
-                    <Button type="submit" size="icon">
-                      <Send className="h-4 w-4" />
+                    <Button type="submit" size="icon" disabled={isSending}>
+                      {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                     </Button>
                   </form>
                 </div>
