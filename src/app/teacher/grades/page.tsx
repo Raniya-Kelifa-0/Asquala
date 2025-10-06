@@ -99,7 +99,7 @@ export default function GradebookPage() {
     );
   }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
   
-  const fetchInitialData = useCallback(async () => {
+ const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     const token = localStorage.getItem("authToken");
@@ -144,18 +144,20 @@ export default function GradebookPage() {
 
       setTeacherCourses(assignedCourses);
       if (assignedCourses.length > 0) {
-          setSelectedCourseId(assignedCourses[0].id);
+          if (!selectedCourseId) {
+            setSelectedCourseId(assignedCourses[0].id);
+          }
       }
     } catch (err: any) {
       setError(err.message);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [selectedCourseId]);
   
   useEffect(() => {
-    fetchInitialData();
-  }, [fetchInitialData]);
+    fetchData();
+  }, []);
 
   const fetchGrades = useCallback(async () => {
     if (!studentsInClass.length) {
@@ -310,7 +312,7 @@ export default function GradebookPage() {
                     );
                     const finalScore = gradeEntry ? `${gradeEntry.grade}%` : "N/A";
                     
-                    console.log(`Student: ${student.name}, Found grade entry: `, gradeEntry, `Final Score: ${finalScore}`);
+                    console.log(`Student: ${student.name}, Found grade: ${gradeEntry ? gradeEntry.grade : 'N/A'}, Final Score: ${finalScore}`);
 
                     return (
                       <TableRow key={student.id}>
