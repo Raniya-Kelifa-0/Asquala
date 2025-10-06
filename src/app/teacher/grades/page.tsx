@@ -99,7 +99,7 @@ export default function GradebookPage() {
     );
   }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
   
- const fetchData = useCallback(async () => {
+  const fetchInitialData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     const token = localStorage.getItem("authToken");
@@ -144,21 +144,15 @@ export default function GradebookPage() {
 
       setTeacherCourses(assignedCourses);
       if (assignedCourses.length > 0) {
-          if (!selectedCourseId) {
-            setSelectedCourseId(assignedCourses[0].id);
-          }
+          setSelectedCourseId(assignedCourses[0].id);
       }
     } catch (err: any) {
       setError(err.message);
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCourseId]);
-  
-  useEffect(() => {
-    fetchData();
   }, []);
-
+  
   const fetchGrades = useCallback(async () => {
     if (!studentsInClass.length) {
       setGradesData([]);
@@ -185,10 +179,14 @@ export default function GradebookPage() {
   }, [studentsInClass, toast]);
 
   useEffect(() => {
-    if(!isLoading){
+    fetchInitialData();
+  }, [fetchInitialData]);
+
+  useEffect(() => {
+    if(!isLoading && studentsInClass.length > 0){
         fetchGrades();
     }
-  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter]);
+  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter, studentsInClass.length]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
@@ -310,10 +308,8 @@ export default function GradebookPage() {
                         g.courseid === selectedCourseId &&
                         g.quarter === selectedQuarter
                     );
-                    const finalScore = gradeEntry ? `${gradeEntry.grade}%` : "N/A";
+                    const finalScore = gradeEntry ? `${parseFloat(gradeEntry.percentage).toFixed(1)}%` : "N/A";
                     
-                    console.log(`Student: ${student.name}, Found grade: ${gradeEntry ? gradeEntry.grade : 'N/A'}, Final Score: ${finalScore}`);
-
                     return (
                       <TableRow key={student.id}>
                         <TableCell>
@@ -372,7 +368,7 @@ export default function GradebookPage() {
 
       {selectedStudent && selectedCourse && (
         <ManageGradesDialog
-          key={`${selectedStudent.id}-${selectedCourseId}-${selectedQuarter}`}
+          key={`${selectedStudent.id}-${selectedCourse.id}-${selectedQuarter}`}
           open={isManageGradesOpen}
           onOpenChange={setIsManageGradesOpen}
           student={selectedStudent}
