@@ -98,7 +98,7 @@ export default function GradebookPage() {
         (selectedSection === "all" || u.section === selectedSection)
     );
   }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
-
+  
   const fetchInitialData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -119,12 +119,12 @@ export default function GradebookPage() {
         fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
-      if (!usersRes.ok || !coursesRes.ok) {
-          throw new Error("Failed to fetch initial course or user data.");
-      }
-
+      if (!usersRes.ok) throw new Error("Failed to fetch user data.");
+      if (!coursesRes.ok) throw new Error("Failed to fetch course data.");
+      
       const usersData = await usersRes.json();
       const coursesData = await coursesRes.json();
+      
       const users = Array.isArray(usersData) ? usersData : (usersData.users || []);
       const courses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
       
@@ -152,40 +152,39 @@ export default function GradebookPage() {
       setIsLoading(false);
     }
   }, []);
-
+  
   useEffect(() => {
     fetchInitialData();
   }, [fetchInitialData]);
 
-  const fetchGradesForStudents = useCallback(async () => {
+  const fetchGrades = useCallback(async () => {
     if (!studentsInClass.length) {
-        setGradesData([]);
-        return;
+      setGradesData([]);
+      return;
     }
-    
+
     setIsGradesLoading(true);
-    setGradesData([]); // Clear previous grades
+    setGradesData([]);
     const token = localStorage.getItem("authToken");
     if (!token) return;
 
     try {
-        const gradePromises = studentsInClass.map(student =>
-            fetch(`/api/grades/${student.id}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            }).then(res => res.ok ? res.json() : [])
-        );
-        const results = await Promise.all(gradePromises);
-        setGradesData(results.flat());
+      const gradePromises = studentsInClass.map(student =>
+        fetch(`/api/grades/${student.id}`, { headers: { Authorization: `Bearer ${token}` } })
+          .then(res => res.ok ? res.json() : Promise.resolve([])) // Return empty array on error
+      );
+      const results = await Promise.all(gradePromises);
+      setGradesData(results.flat());
     } catch (err: any) {
-        toast({ title: "Error fetching grades", description: err.message, variant: "destructive" });
+      toast({ title: "Error fetching grades", description: err.message, variant: "destructive" });
     } finally {
-        setIsGradesLoading(false);
+      setIsGradesLoading(false);
     }
   }, [studentsInClass, toast]);
 
   useEffect(() => {
-      fetchGradesForStudents();
-  }, [fetchGradesForStudents]);
+    fetchGrades();
+  }, [fetchGrades]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
@@ -210,8 +209,8 @@ export default function GradebookPage() {
 
   const handleGradesSaved = useCallback(() => {
     toast({ title: "Grades updated" });
-    fetchGradesForStudents();
-  }, [fetchGradesForStudents]);
+    fetchGrades();
+  }, [fetchGrades]);
   
   if (isLoading) return <GradebookSkeleton />;
 
@@ -293,63 +292,69 @@ export default function GradebookPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {studentsInClass.map((student) => {
-                  const gradeEntry = gradesData.find(g => 
-                    g.userid === student.id &&
-                    g.courseid === selectedCourseId &&
-                    g.quarter === selectedQuarter
-                  );
-                  const finalScore = gradeEntry ? `${gradeEntry.grade}%` : "N/A";
+                {isGradesLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+                    </TableCell>
+                  </TableRow>
+                ) : studentsInClass.length > 0 ? (
+                  studentsInClass.map((student) => {
+                    const gradeEntry = gradesData.find(g => 
+                      g.userid === student.id &&
+                      g.courseid === selectedCourseId &&
+                      g.quarter === selectedQuarter
+                    );
+                    const finalScore = gradeEntry ? `${gradeEntry.grade}%` : "N/A";
+                    
+                    console.log(`Final score for ${student.name}: ${finalScore}`);
 
-                  return (
-                    <TableRow key={student.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-9 w-9">
-                            <AvatarImage src={student.avatarurl || ""} />
-                            <AvatarFallback>
-                              {student.name
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{student.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {student.studentid}
-                            </p>
+                    return (
+                      <TableRow key={student.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-9 w-9">
+                              <AvatarImage src={student.avatarurl || ""} />
+                              <AvatarFallback>
+                                {student.name
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .join("")}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium">{student.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {student.studentid}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>{student.grade}</TableCell>
-                      <TableCell>{student.section}</TableCell>
-                      <TableCell className="text-center font-medium">
-                        {isGradesLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-                        ) : (
-                          finalScore
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          onClick={() => handleOpenManageGrades(student)}
-                        >
-                          Manage
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                        </TableCell>
+                        <TableCell>{student.grade}</TableCell>
+                        <TableCell>{student.section}</TableCell>
+                        <TableCell className="text-center font-medium">
+                           {finalScore}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            onClick={() => handleOpenManageGrades(student)}
+                          >
+                            Manage
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                ) : (
+                   <TableRow>
+                    <TableCell colSpan={5} className="py-16 text-center text-muted-foreground">
+                      No students found for this class and section.
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
-
-            {!studentsInClass.length && !isLoading && (
-              <div className="text-center py-16 text-muted-foreground">
-                <p>No students found for this class and section.</p>
-              </div>
-            )}
           </CardContent>
         </Card>
       ) : (
