@@ -1,24 +1,47 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { CourseCard } from "@/components/course-card";
+import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import type { Course, User } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BookOpen, ChevronRight } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import jwt from 'jsonwebtoken';
 
 const MyClassesSkeleton = () => (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {[...Array(3)].map((_, i) => (
-            <Skeleton key={i} className="h-64" />
+    <div className="space-y-6">
+        {[...Array(2)].map((_, i) => (
+            <Card key={i}>
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/3" />
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </div>
+                </CardContent>
+            </Card>
         ))}
     </div>
 );
 
+type GroupedCourses = {
+  [grade: string]: Course[];
+};
+
 export default function TeacherClassesPage() {
-  const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
+  const [groupedCourses, setGroupedCourses] = useState<GroupedCourses>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,41 +86,36 @@ export default function TeacherClassesPage() {
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
         const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
 
-        // Filter for subject-specific classes
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
-            const teachesGrade = teacherClassesTaught.includes(courseGradeString);
+            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
             const teachesSubject = teacherSubjects.includes(course.title);
             return teachesGrade && teachesSubject;
         });
 
-        let finalCourses = [...assignedCourses];
-        
-        // Handle homeroom case
-        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
-            const homeroomGradeNumber = currentTeacher.homeroom_grade.replace('Grade ', '');
-            
-            // Find a representative course for the homeroom grade to create a card
-            let homeroomCourse = allCourses.find(c => String(c.grade) === homeroomGradeNumber);
-
-            if (homeroomCourse) {
-                 // Check if a similar card doesn't already exist to avoid duplicates
-                const homeroomCardExists = finalCourses.some(c => c.grade === homeroomCourse.grade)
-
-                if (!homeroomCardExists) {
-                    finalCourses.push({
-                        ...homeroomCourse,
-                        id: `homeroom-${currentTeacher.homeroom_grade}-${currentTeacher.homeroom_section}`,
-                        title: `Homeroom: ${currentTeacher.homeroom_grade} Section ${currentTeacher.homeroom_section}`,
-                        description: 'View all students in your homeroom class.',
-                        category: 'Homeroom',
-                    });
-                }
+        // Group courses by grade
+        const grouped = assignedCourses.reduce((acc: GroupedCourses, course: Course) => {
+            const gradeKey = `Grade ${course.grade}`;
+            if (!acc[gradeKey]) {
+                acc[gradeKey] = [];
             }
-        }
+            // Avoid adding duplicate courses (by title) within the same grade
+            if (!acc[gradeKey].some(c => c.title === course.title)) {
+              acc[gradeKey].push(course);
+            }
+            return acc;
+        }, {});
         
-        setTeacherCourses(finalCourses);
+        const sortedGroupedCourses: GroupedCourses = {};
+        Object.keys(grouped).sort((a, b) => {
+            const gradeA = parseInt(a.replace('Grade ', ''));
+            const gradeB = parseInt(b.replace('Grade ', ''));
+            return gradeA - gradeB;
+        }).forEach(key => {
+            sortedGroupedCourses[key] = grouped[key];
+        });
 
+        setGroupedCourses(sortedGroupedCourses);
 
       } catch (err: any) {
         setError(err.message);
@@ -127,15 +145,41 @@ export default function TeacherClassesPage() {
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
        )}
-       {!isLoading && !error && (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {teacherCourses.map((course) => (
-                <CourseCard key={course.id} course={course} role="teacher" />
+       {!isLoading && !error && Object.keys(groupedCourses).length > 0 && (
+            <div className="space-y-6">
+                {Object.entries(groupedCourses).map(([grade, courses]) => (
+                    <Card key={grade}>
+                        <CardHeader>
+                            <CardTitle>{grade}</CardTitle>
+                            <CardDescription>You are assigned to the following subjects in this grade level.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                {courses.map(course => (
+                                    <div key={course.id} className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
+                                        <div className="flex items-center gap-4">
+                                            <BookOpen className="h-6 w-6 text-primary" />
+                                            <div>
+                                                <h3 className="font-semibold">{course.title}</h3>
+                                                <p className="text-sm text-muted-foreground">{course.description}</p>
+                                            </div>
+                                        </div>
+                                        <Button asChild variant="ghost" size="sm">
+                                            <Link href={`/teacher/classes/${course.id}`}>
+                                                View Class
+                                                <ChevronRight className="h-4 w-4 ml-2" />
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
                 ))}
             </div>
        )}
       
-       {!isLoading && !error && teacherCourses.length === 0 && (
+       {!isLoading && !error && Object.keys(groupedCourses).length === 0 && (
           <div className="text-center py-16 bg-card rounded-lg">
             <h3 className="text-xl font-semibold">No Classes Assigned</h3>
             <p className="text-muted-foreground mt-2">Please contact an administrator to be assigned to a class.</p>
