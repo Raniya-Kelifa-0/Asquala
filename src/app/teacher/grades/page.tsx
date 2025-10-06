@@ -101,95 +101,116 @@ export default function GradebookPage() {
   const selectedCourse = useMemo(() => teacherCourses.find(c => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
 
   const studentsInClass = useMemo(() => {
-    if (!selectedCourse || !allUsers.length) return [];
-    const courseGrade = `Grade ${selectedCourse.grade}`;
+    if (!selectedCourseId || !allUsers.length) return [];
+    
+    const course = teacherCourses.find(c => c.id === selectedCourseId);
+    if (!course) return [];
+
+    const courseGrade = `Grade ${course.grade}`;
+    
     return allUsers.filter((u: User) => {
       if (u.role !== 'student' || u.grade !== courseGrade) return false;
       if (selectedSection === 'all') return true;
       return u.section === selectedSection;
     });
-  }, [selectedCourse, allUsers, selectedSection]);
+  }, [selectedCourseId, teacherCourses, allUsers, selectedSection]);
+
 
   const fetchData = useCallback(async () => {
-    setIsGradesLoading(true);
+    setIsLoading(true);
     setError(null);
-    setGradesData([]); // Clear previous grades
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+        setError("Authentication failed. Please log in.");
+        setIsLoading(false);
+        return;
+    }
     
     try {
-        const token = localStorage.getItem('authToken');
-        if (!token) throw new Error("Authentication failed. Please log in.");
+        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        const userIdentifier = decodedToken?.id || decodedToken?.userId || decodedToken?.username;
+        if (!userIdentifier) throw new Error("Invalid token.");
+
+        const [usersRes, coursesRes] = await Promise.all([
+            fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+            fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+
+        if (!usersRes.ok) throw new Error('Failed to fetch user data.');
+        if (!coursesRes.ok) throw new Error('Failed to fetch course data.');
         
-        // Fetch teacher's courses and all users if not already loaded
-        if (teacherCourses.length === 0 || allUsers.length === 0) {
-            setIsLoading(true);
-            const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
-            const userIdentifier = decodedToken?.id || decodedToken?.userId || decodedToken?.username;
-            if (!userIdentifier) throw new Error("Invalid token.");
+        const usersData = await usersRes.json();
+        const coursesData = await coursesRes.json();
+        
+        const fetchedAllUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
+        const allCourses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
+        
+        setAllUsers(fetchedAllUsers);
+        
+        const teacher = fetchedAllUsers.find((u: User) => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+        if (!teacher) throw new Error("Teacher profile not found.");
+        
+        const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
+        const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
 
-            const [usersRes, coursesRes] = await Promise.all([
-                fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-                fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-            ]);
-
-            if (!usersRes.ok) throw new Error('Failed to fetch user data.');
-            if (!coursesRes.ok) throw new Error('Failed to fetch course data.');
-            
-            const usersData = await usersRes.json();
-            const coursesData = await coursesRes.json();
-            
-            const fetchedAllUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
-            const allCourses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
-            
-            setAllUsers(fetchedAllUsers);
-            
-            const teacher = fetchedAllUsers.find((u: User) => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-            if (!teacher) throw new Error("Teacher profile not found.");
-            
-            const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
-            const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
-
-            const assignedCourses = allCourses.filter((course: Course) => {
-                const gradeStr = `Grade ${course.grade}`;
-                const teachesSubject = teacherSubjects.includes(course.title);
-                const teachesGrade = teacherClassesTaught.some(c => c.startsWith(gradeStr));
-                return teachesSubject && teachesGrade;
-            });
-            
-            if (assignedCourses.length > 0) {
-                setTeacherCourses(assignedCourses);
-                if (!selectedCourseId) {
-                  setSelectedCourseId(assignedCourses[0].id);
-                }
-            } else {
-                 setError("You are not assigned to any courses. Please contact an administrator.");
+        const assignedCourses = allCourses.filter((course: Course) => {
+            const gradeStr = `Grade ${course.grade}`;
+            const teachesSubject = teacherSubjects.includes(course.title);
+            const teachesGrade = teacherClassesTaught.some(c => c.startsWith(gradeStr));
+            return teachesSubject && teachesGrade;
+        });
+        
+        if (assignedCourses.length > 0) {
+            setTeacherCourses(assignedCourses);
+            if (!selectedCourseId) {
+              setSelectedCourseId(assignedCourses[0].id);
             }
-            setIsLoading(false);
-        }
-
-        // Fetch grades for the currently selected class, section, and quarter
-        if (studentsInClass.length > 0 && selectedCourseId && selectedQuarter) {
-            const gradePromises = studentsInClass.map(student => 
-                fetch(`/api/grades/${student.id}`, { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.json())
-            );
-            
-            const allStudentGradesResults = await Promise.all(gradePromises);
-            const allStudentGrades = allStudentGradesResults.flat();
-            
-            const relevantGrades = allStudentGrades.filter((g: Grade) => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
-            setGradesData(relevantGrades);
+        } else {
+             setError("You are not assigned to any courses. Please contact an administrator.");
         }
 
     } catch (err: any) {
         setError(err.message);
     } finally {
         setIsLoading(false);
-        setIsGradesLoading(false);
     }
-  }, [selectedCourseId, selectedSection, selectedQuarter, studentsInClass.length]); // Dependencies that trigger refetch
+  }, []);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const fetchGrades = useCallback(async () => {
+    if (!studentsInClass.length) {
+      setGradesData([]);
+      return;
+    };
+    
+    setIsGradesLoading(true);
+    setGradesData([]);
+    const token = localStorage.getItem('authToken');
+    if (!token) return;
+
+    try {
+        const gradePromises = studentsInClass.map(student => 
+            fetch(`/api/grades/${student.id}`, { headers: { 'Authorization': `Bearer ${token}` } })
+                .then(res => res.ok ? res.json() : Promise.reject(`Failed to fetch grades for ${student.name}`))
+        );
+        
+        const allStudentGradesResults = await Promise.all(gradePromises);
+        const allGrades = allStudentGradesResults.flat();
+        setGradesData(allGrades);
+
+    } catch (err: any) {
+        toast({ title: "Error fetching grades", description: err.message, variant: "destructive"});
+    } finally {
+        setIsGradesLoading(false);
+    }
+  }, [studentsInClass, toast]);
+
+  useEffect(() => {
+    fetchGrades();
+  }, [fetchGrades]);
 
 
   const courseOptions = useMemo(() => {
@@ -227,7 +248,7 @@ export default function GradebookPage() {
   
   const handleGradesSaved = () => {
     toast({ title: "Grades updated." });
-    fetchData(); // Refetch grades after saving
+    fetchGrades();
   };
 
   if (isLoading) {
@@ -310,7 +331,11 @@ export default function GradebookPage() {
                 </TableHeader>
                 <TableBody>
                 {studentsInClass.map((student) => {
-                    const gradeEntry = gradesData.find(g => g.userid === student.id);
+                    const gradeEntry = gradesData.find(g => 
+                      g.userid === student.id && 
+                      g.courseid === selectedCourseId && 
+                      g.quarter === selectedQuarter
+                    );
                     return (
                         <TableRow key={student.id}>
                             <TableCell>
@@ -328,7 +353,7 @@ export default function GradebookPage() {
                             <TableCell>{student.grade}</TableCell>
                             <TableCell>{student.section}</TableCell>
                             <TableCell className="font-medium text-center">
-                                {isGradesLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 
+                                {isGradesLoading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : 
                                 (gradeEntry?.grade !== null && gradeEntry?.grade !== undefined ? `${gradeEntry.grade}%` : 'N/A')}
                             </TableCell>
                             <TableCell className="text-right">
@@ -339,9 +364,9 @@ export default function GradebookPage() {
                 })}
                 </TableBody>
             </Table>
-            {studentsInClass.length === 0 && (
+            {studentsInClass.length === 0 && !isLoading && (
                     <div className="text-center py-16 text-muted-foreground">
-                        <p>No students found for this class and subject selection.</p>
+                        <p>No students found for this class and section.</p>
                     </div>
                 )}
             </CardContent>
@@ -356,7 +381,7 @@ export default function GradebookPage() {
 
       {selectedStudent && selectedCourse && (
         <ManageGradesDialog
-            key={`${selectedStudent.id}-${selectedQuarter}`}
+            key={`${selectedStudent.id}-${selectedCourse.id}-${selectedQuarter}`}
             open={isManageGradesOpen}
             onOpenChange={setIsManageGradesOpen}
             student={selectedStudent}
