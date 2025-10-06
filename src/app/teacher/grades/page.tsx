@@ -86,10 +86,9 @@ export default function GradebookPage() {
   const selectedCourse = useMemo(() => teacherCourses.find((c) => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
 
   const studentsInClass = useMemo(() => {
-    if (!selectedCourseId || !allUsers.length) return [];
+    if (!selectedCourseId || !allUsers.length || !selectedCourse) return [];
     
-    const gradeStr = `Grade ${selectedCourse?.grade}`;
-    if (!gradeStr) return [];
+    const gradeStr = `Grade ${selectedCourse.grade}`;
 
     return allUsers.filter(
       (u) =>
@@ -99,58 +98,62 @@ export default function GradebookPage() {
     );
   }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
   
-  const fetchInitialData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    const token = localStorage.getItem("authToken");
-    if (!token) {
+  // Effect for fetching initial, non-changing data
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      setIsLoading(true);
+      setError(null);
+      const token = localStorage.getItem("authToken");
+      if (!token) {
         setError("Authentication failed. Please log in.");
         setIsLoading(false);
         return;
-    }
-
-    try {
-      const decoded = jwt.decode(token) as { id?: string; username?: string };
-      const userId = decoded?.id || decoded?.username;
-      if (!userId) throw new Error("Invalid token");
-
-      const [usersRes, coursesRes] = await Promise.all([
-        fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } }),
-      ]);
-
-      if (!usersRes.ok) throw new Error("Failed to fetch user data.");
-      if (!coursesRes.ok) throw new Error("Failed to fetch course data.");
-      
-      const usersData = await usersRes.json();
-      const coursesData = await coursesRes.json();
-      
-      const users = Array.isArray(usersData) ? usersData : (usersData.users || []);
-      const courses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
-      
-      setAllUsers(users);
-      const teacher = users.find((u: User) => (u.id === userId || u.username === userId) && u.role === "teacher");
-      if (!teacher) throw new Error("Teacher not found");
-      
-      const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
-      const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
-
-      const assignedCourses = courses.filter((c: Course) => {
-          const courseGradeString = `Grade ${c.grade}`;
-          const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
-          const teachesSubject = teacherSubjects.includes(c.title);
-          return teachesGrade && teachesSubject;
-      });
-
-      setTeacherCourses(assignedCourses);
-      if (assignedCourses.length > 0) {
-          setSelectedCourseId(assignedCourses[0].id);
       }
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
-    }
+
+      try {
+        const decoded = jwt.decode(token) as { id?: string; username?: string };
+        const userId = decoded?.id || decoded?.username;
+        if (!userId) throw new Error("Invalid token");
+
+        const [usersRes, coursesRes] = await Promise.all([
+          fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } }),
+          fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } }),
+        ]);
+
+        if (!usersRes.ok) throw new Error("Failed to fetch user data.");
+        if (!coursesRes.ok) throw new Error("Failed to fetch course data.");
+        
+        const usersData = await usersRes.json();
+        const coursesData = await coursesRes.json();
+        
+        const users = Array.isArray(usersData) ? usersData : (usersData.users || []);
+        const courses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
+        
+        setAllUsers(users);
+        const teacher = users.find((u: User) => (u.id === userId || u.username === userId) && u.role === "teacher");
+        if (!teacher) throw new Error("Teacher not found");
+        
+        const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
+        const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
+
+        const assignedCourses = courses.filter((c: Course) => {
+            const courseGradeString = `Grade ${c.grade}`;
+            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
+            const teachesSubject = teacherSubjects.includes(c.title);
+            return teachesGrade && teachesSubject;
+        });
+
+        setTeacherCourses(assignedCourses);
+        if (assignedCourses.length > 0) {
+            setSelectedCourseId(assignedCourses[0].id);
+        }
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchInitialData();
   }, []);
   
   const fetchGrades = useCallback(async () => {
@@ -178,15 +181,13 @@ export default function GradebookPage() {
     }
   }, [studentsInClass, toast, selectedQuarter]);
 
-  useEffect(() => {
-    fetchInitialData();
-  }, [fetchInitialData]);
 
+  // Effect for fetching grades whenever filters change
   useEffect(() => {
-    if(!isLoading){
+    if(!isLoading && selectedCourseId){
         fetchGrades();
     }
-  }, [fetchGrades, isLoading, selectedCourseId, selectedSection, selectedQuarter]);
+  }, [isLoading, selectedCourseId, selectedSection, selectedQuarter, fetchGrades]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
