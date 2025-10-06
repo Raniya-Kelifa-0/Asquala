@@ -224,6 +224,8 @@ const handleSave = async () => {
                     userid: student.id,
                     assessment_id: assessmentId,
                     student_score: asm.student_score,
+                    courseid: asm.courseid,
+                    quarter: asm.quarter,
                 };
                 const createRes = await fetch('/api/student-assessments', {
                     method: 'POST',
