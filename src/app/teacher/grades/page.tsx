@@ -98,13 +98,30 @@ export default function GradebookPage() {
   const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
 
-  const fetchInitialData = async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const token = localStorage.getItem('authToken');
-            if (!token) throw new Error("Authentication failed. Please log in.");
-            
+  const selectedCourse = useMemo(() => teacherCourses.find(c => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
+
+  const studentsInClass = useMemo(() => {
+    if (!selectedCourse || !allUsers.length) return [];
+    const courseGrade = `Grade ${selectedCourse.grade}`;
+    return allUsers.filter((u: User) => {
+      if (u.role !== 'student' || u.grade !== courseGrade) return false;
+      if (selectedSection === 'all') return true;
+      return u.section === selectedSection;
+    });
+  }, [selectedCourse, allUsers, selectedSection]);
+
+  const fetchData = useCallback(async () => {
+    setIsGradesLoading(true);
+    setError(null);
+    setGradesData([]); // Clear previous grades
+    
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) throw new Error("Authentication failed. Please log in.");
+        
+        // Fetch teacher's courses and all users if not already loaded
+        if (teacherCourses.length === 0 || allUsers.length === 0) {
+            setIsLoading(true);
             const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
             const userIdentifier = decodedToken?.id || decodedToken?.userId || decodedToken?.username;
             if (!userIdentifier) throw new Error("Invalid token.");
@@ -120,12 +137,12 @@ export default function GradebookPage() {
             const usersData = await usersRes.json();
             const coursesData = await coursesRes.json();
             
-            const allUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
+            const fetchedAllUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
             const allCourses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
             
-            setAllUsers(allUsers);
+            setAllUsers(fetchedAllUsers);
             
-            const teacher = allUsers.find((u: User) => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+            const teacher = fetchedAllUsers.find((u: User) => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
             if (!teacher) throw new Error("Teacher profile not found.");
             
             const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
@@ -146,17 +163,34 @@ export default function GradebookPage() {
             } else {
                  setError("You are not assigned to any courses. Please contact an administrator.");
             }
-
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
             setIsLoading(false);
         }
-    };
-  
+
+        // Fetch grades for the currently selected class, section, and quarter
+        if (studentsInClass.length > 0 && selectedCourseId && selectedQuarter) {
+            const gradePromises = studentsInClass.map(student => 
+                fetch(`/api/grades/${student.id}`, { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.json())
+            );
+            
+            const allStudentGradesResults = await Promise.all(gradePromises);
+            const allStudentGrades = allStudentGradesResults.flat();
+            
+            const relevantGrades = allStudentGrades.filter((g: Grade) => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
+            setGradesData(relevantGrades);
+        }
+
+    } catch (err: any) {
+        setError(err.message);
+    } finally {
+        setIsLoading(false);
+        setIsGradesLoading(false);
+    }
+  }, [selectedCourseId, selectedSection, selectedQuarter, studentsInClass.length]); // Dependencies that trigger refetch
+
   useEffect(() => {
-    fetchInitialData();
-  }, []);
+    fetchData();
+  }, [fetchData]);
+
 
   const courseOptions = useMemo(() => {
     return teacherCourses.map(course => ({
@@ -164,20 +198,7 @@ export default function GradebookPage() {
       label: `Grade ${course.grade} - ${course.title}`
     }));
   }, [teacherCourses]);
-
-  const selectedCourse = useMemo(() => teacherCourses.find(c => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
-
-  const studentsInClass = useMemo(() => {
-    if (!selectedCourse || !allUsers.length) return [];
-    const courseGrade = `Grade ${selectedCourse.grade}`;
-    return allUsers.filter((u: User) => {
-      if (u.role !== 'student' || u.grade !== courseGrade) return false;
-      if (selectedSection === 'all') return true;
-      return u.section === selectedSection;
-    });
-  }, [selectedCourse, allUsers, selectedSection]);
-
-
+  
   const sectionOptions = useMemo(() => {
     if (!selectedCourseId || !allUsers.length) return [];
     
@@ -193,38 +214,6 @@ export default function GradebookPage() {
     return [...new Set(sections)].sort();
   }, [selectedCourseId, teacherCourses, allUsers]);
 
-  const fetchGradesForClass = useCallback(async () => {
-    if (studentsInClass.length === 0 || !selectedCourseId || !selectedQuarter) {
-      setGradesData([]);
-      return;
-    }
-    
-    setIsGradesLoading(true);
-    try {
-        const token = localStorage.getItem('authToken');
-        if (!token) throw new Error('Authentication required.');
-
-        const gradePromises = studentsInClass.map(student => 
-            fetch(`/api/grades/${student.id}`, { headers: { 'Authorization': `Bearer ${token}` } }).then(res => res.json())
-        );
-        
-        const allStudentGrades = (await Promise.all(gradePromises)).flat();
-        
-        const relevantGrades = allStudentGrades.filter(g => g.courseid === selectedCourseId && g.quarter === selectedQuarter);
-        setGradesData(relevantGrades);
-
-    } catch (err: any) {
-        setError(err.message);
-        toast({ title: "Error fetching grades", description: err.message, variant: "destructive" });
-    } finally {
-        setIsGradesLoading(false);
-    }
-  }, [studentsInClass, selectedCourseId, selectedQuarter, toast]);
-
-  useEffect(() => {
-    fetchGradesForClass();
-  }, [fetchGradesForClass]);
-  
   useEffect(() => {
     if (sectionOptions.length > 0 && !sectionOptions.includes(selectedSection) && selectedSection !== 'all') {
         setSelectedSection('all');
@@ -238,7 +227,7 @@ export default function GradebookPage() {
   
   const handleGradesSaved = () => {
     toast({ title: "Grades updated." });
-    fetchGradesForClass();
+    fetchData(); // Refetch grades after saving
   };
 
   if (isLoading) {
