@@ -4,7 +4,7 @@ export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
 
 // --- USERS ---
 const admin: User = { 
-  id: 'user-5', 
+  id: 'user-admin', 
   name: 'Admin User', 
   email: 'admin@asquala.edu',
   username: 'admin',
@@ -15,10 +15,10 @@ const admin: User = {
 
 const teachers: User[] = [
   { 
-    id: 'user-1', 
+    id: 'user-teacher-1', 
     name: 'Eyob Tesfaye', 
     email: 'e.tesfaye@asquala.edu',
-    username: 'eyob',
+    username: 'eyob.t',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Eyob%20Tesfaye', 
     role: 'teacher',
     teacherid: 'T-004',
@@ -30,12 +30,11 @@ const teachers: User[] = [
     registrationDate: '2024-09-01T08:00:00Z',
   },
   { 
-    id: 'user-2', 
+    id: 'user-teacher-2', 
     name: 'Abebe Tsegaye', 
     email: 'a.tsegaye@asquala.edu',
     username: 'a.tsegaye',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Abebe%20Tsegaye', 
-    role: 'teacher',
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Abebe%20Tsegaye', _role: 'teacher',
     teacherid: 'T-001',
     subjects: ['Physics', 'Chemistry', 'General Science'],
     classestaught: ['Grade 9', 'Grade 10'],
@@ -45,7 +44,7 @@ const teachers: User[] = [
     registrationDate: '2024-03-15T11:30:00Z',
   },
   { 
-    id: 'user-6', 
+    id: 'user-teacher-3', 
     name: 'Solomon Girma', 
     email: 's.girma@asquala.edu', 
     username: 's.girma',
@@ -56,11 +55,11 @@ const teachers: User[] = [
     classestaught: ['Grade 11', 'Grade 12'],
     phone_number: '0922334455',
     homeroom_grade: 'Grade 11',
-    homeroom_section: 'Natural Science',
+    homeroom_section: 'Natural',
     registrationDate: '2024-02-20T09:00:00Z',
   },
   {
-    id: 'user-9',
+    id: 'user-teacher-4',
     name: 'Fatuma Ahmed',
     email: 'f.ahmed@asquala.edu',
     username: 'f.ahmed',
@@ -79,7 +78,7 @@ const teachers: User[] = [
 const students: User[] = [
   // Grade 6
   { 
-    id: 'user-10', 
+    id: 'user-student-1', 
     name: 'Lensa Mohammed', 
     email: 'l.mohammed@asquala.edu', 
     username: 'lensa',
@@ -93,12 +92,27 @@ const students: User[] = [
     guardian_phone_number: ['0911112233'],
     registrationDate: '2024-09-06T09:00:00Z',
   },
+   { 
+    id: 'user-student-2', 
+    name: 'Samuel Alemu', 
+    email: 's.alemu@asquala.edu', 
+    username: 'samuel.a',
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Samuel%20Alemu', 
+    role: 'student',
+    studentid: 'ASQ-010',
+    grade: 'Grade 6',
+    section: 'A',
+    averagescore: 92,
+    homeroomteacher: 'Fatuma Ahmed',
+    guardian_phone_number: ['0912987654'],
+    registrationDate: '2024-09-06T09:01:00Z',
+  },
   // Grade 7
   { 
-    id: 'user-11', 
+    id: 'user-student-3', 
     name: 'Yonas Getachew', 
     email: 'y.getachew@asquala.edu', 
-    username: 'yonas',
+    username: 'yonas.g',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Yonas%20Getachew', 
     role: 'student',
     studentid: 'ASQ-007',
@@ -110,10 +124,10 @@ const students: User[] = [
     registrationDate: '2024-09-06T09:05:00Z',
   },
   { 
-    id: 'user-12', 
+    id: 'user-student-4', 
     name: 'Sara Belay', 
     email: 's.belay@asquala.edu', 
-    username: 'sara',
+    username: 'sara.b',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Sara%20Belay', 
     role: 'student',
     studentid: 'ASQ-008',
@@ -126,10 +140,10 @@ const students: User[] = [
   },
   // Grade 8
   { 
-    id: 'user-3', 
+    id: 'user-student-5', 
     name: 'Genet Kebede', 
     email: 'g.kebede@asquala.edu', 
-    username: 'genet',
+    username: 'genet.k',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Genet%20Kebede', 
     role: 'student',
     studentid: 'ASQ-002',
@@ -141,10 +155,10 @@ const students: User[] = [
     registrationDate: '2024-09-02T09:15:00Z',
   },
   {
-    id: 'user-7',
+    id: 'user-student-6',
     name: 'Dawit Lemma',
     email: 'd.lemma@asquala.edu',
-    username: 'dawit',
+    username: 'dawit.l',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Dawit%20Lemma',
     role: 'student',
     studentid: 'ASQ-004',
@@ -157,10 +171,10 @@ const students: User[] = [
   },
   // Grade 9
   { 
-    id: 'user-13', 
+    id: 'user-student-7', 
     name: 'Mekdes Hailu', 
     email: 'm.hailu@asquala.edu', 
-    username: 'mekdes',
+    username: 'mekdes.h',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Mekdes%20Hailu', 
     role: 'student',
     studentid: 'ASQ-009',
@@ -171,17 +185,32 @@ const students: User[] = [
     guardian_phone_number: ['0944445566'],
     registrationDate: '2024-09-06T09:15:00Z',
   },
+   { 
+    id: 'user-student-8', 
+    name: 'Abel Cheru', 
+    email: 'a.cheru@asquala.edu', 
+    username: 'abel.c',
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Abel%20Cheru', 
+    role: 'student',
+    studentid: 'ASQ-011',
+    grade: 'Grade 9',
+    section: 'A',
+    averagescore: 78,
+    homeroomteacher: 'Abebe Tsegaye',
+    guardian_phone_number: ['0911876543'],
+    registrationDate: '2024-09-06T09:16:00Z',
+  },
   // Grade 11
   { 
-    id: 'user-4', 
+    id: 'user-student-9', 
     name: 'Liya Tadesse', 
     email: 'l.tadesse@asquala.edu', 
-    username: 'liya',
+    username: 'liya.t',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Liya%20Tadesse', 
     role: 'student',
     studentid: 'ASQ-003',
     grade: 'Grade 11',
-    section: 'Natural Science',
+    section: 'Natural',
     averagescore: 92,
     homeroomteacher: 'Solomon Girma',
     guardian_phone_number: ['0912345680'],
@@ -189,15 +218,15 @@ const students: User[] = [
   },
   // Grade 12
   {
-    id: 'user-8',
+    id: 'user-student-10',
     name: 'Hanna Berhanu',
     email: 'h.berhanu@asquala.edu',
-    username: 'hanna',
+    username: 'hanna.b',
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Hanna%20Berhanu',
     role: 'student',
     studentid: 'ASQ-005',
     grade: 'Grade 12',
-    section: 'Social Science',
+    section: 'Social',
     averagescore: 68,
     homeroomteacher: 'Solomon Girma',
     guardian_phone_number: ['0912345682'],
@@ -1402,9 +1431,9 @@ export let announcements: Announcement[] = [
 
 // --- MESSAGES ---
 export let messages: Message[] = [
-  { id: 'msg-1', senderid: 'user-2', recipientid: 'user-3', text: "Hi Genet, just a reminder about the upcoming physics test on Friday.", timestamp: new Date('2024-10-22T10:00:00Z') },
-  { id: 'msg-2', senderid: 'user-3', recipientid: 'user-2', text: "Thanks, Dr. Abebe. I was wondering if we could go over the chapter on optics again?", timestamp: new Date('2024-10-22T10:05:00Z') },
-  { id: 'msg-3', senderid: 'user-9', recipientid: 'user-1', text: "Hello Eyob, I've reviewed your latest essay. Excellent work!", timestamp: new Date('2024-10-21T14:30:00Z') },
+  { id: 'msg-1', senderid: 'user-teacher-2', recipientid: 'user-student-5', text: "Hi Genet, just a reminder about the upcoming physics test on Friday.", timestamp: new Date('2024-10-22T10:00:00Z') },
+  { id: 'msg-2', senderid: 'user-student-5', recipientid: 'user-teacher-2', text: "Thanks, Dr. Abebe. I was wondering if we could go over the chapter on optics again?", timestamp: new Date('2024-10-22T10:05:00Z') },
+  { id: 'msg-3', senderid: 'user-teacher-4', recipientid: 'user-teacher-1', text: "Hello Eyob, can we sync up on the Grade 7 curriculum planning tomorrow?", timestamp: new Date('2024-10-21T14:30:00Z') },
 ];
 
 // --- HELPERS ---
