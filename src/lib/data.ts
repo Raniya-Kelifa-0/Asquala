@@ -9,7 +9,8 @@ const admin: User = {
   email: 'admin@asquala.edu',
   username: 'admin',
   avatarurl: 'https://picsum.photos/seed/admin/100/100', 
-  role: 'admin' 
+  role: 'admin',
+  registrationDate: '2024-01-01T10:00:00Z',
 };
 
 const teachers: User[] = [
@@ -25,7 +26,8 @@ const teachers: User[] = [
     classestaught: ['Grade 8', 'Grade 9'],
     phone_number: '0911223344',
     homeroom_grade: 'Grade 8',
-    homeroom_section: 'A'
+    homeroom_section: 'A',
+    registrationDate: '2024-03-15T11:30:00Z',
   },
   { 
     id: 'user-6', 
@@ -39,7 +41,8 @@ const teachers: User[] = [
     classestaught: ['Grade 11', 'Grade 12'],
     phone_number: '0922334455',
     homeroom_grade: 'Grade 11',
-    homeroom_section: 'Natural Science'
+    homeroom_section: 'Natural Science',
+    registrationDate: '2024-02-20T09:00:00Z',
   },
   {
     id: 'user-9',
@@ -53,7 +56,8 @@ const teachers: User[] = [
     classestaught: ['Grade 6', 'Grade 7'],
     phone_number: '0933445566',
     homeroom_grade: 'Grade 6',
-    homeroom_section: 'A'
+    homeroom_section: 'A',
+    registrationDate: '2024-04-01T14:00:00Z',
   }
 ];
 
@@ -71,6 +75,7 @@ const students: User[] = [
     averagescore: 88,
     homeroomteacher: 'Mrs. Fatuma Ahmed',
     guardian_phone_number: ['0912345678'],
+    registrationDate: '2024-09-01T08:00:00Z',
   },
   { 
     id: 'user-3', 
@@ -85,6 +90,7 @@ const students: User[] = [
     averagescore: 76,
     homeroomteacher: 'Dr. Abebe Tsegaye',
     guardian_phone_number: ['0912345679'],
+    registrationDate: '2024-09-02T09:15:00Z',
   },
   { 
     id: 'user-4', 
@@ -99,6 +105,7 @@ const students: User[] = [
     averagescore: 92,
     homeroomteacher: 'Mr. Solomon Girma',
     guardian_phone_number: ['0912345680'],
+    registrationDate: '2024-09-03T10:00:00Z',
   },
   {
     id: 'user-7',
@@ -113,6 +120,7 @@ const students: User[] = [
     averagescore: 85,
     homeroomteacher: 'Dr. Abebe Tsegaye',
     guardian_phone_number: ['0912345681'],
+    registrationDate: '2024-09-04T11:00:00Z',
   },
   {
     id: 'user-8',
@@ -127,6 +135,7 @@ const students: User[] = [
     averagescore: 68,
     homeroomteacher: 'Mr. Solomon Girma',
     guardian_phone_number: ['0912345682'],
+    registrationDate: '2024-09-05T13:45:00Z',
   },
 ];
 
@@ -176,10 +185,10 @@ export const userProgress: UserProgress = {
 
 // --- GRADES & QUIZZES ---
 export let grades: Grade[] = [
-  { userid: 'user-1', courseid: 'eng6', quarter: 'Quarter 1', grade: 92, courseTitle: 'English' },
-  { userid: 'user-1', courseid: 'math6', quarter: 'Quarter 1', grade: 88, courseTitle: 'Mathematics' },
-  { userid: 'user-3', courseid: 'phy8', quarter: 'Quarter 1', grade: 78, courseTitle: 'Physics' },
-  { userid: 'user-3', courseid: 'chem8', quarter: 'Quarter 1', grade: 82, courseTitle: 'Chemistry' },
+  { courseId: 'eng6', courseTitle: 'English', grade: 92, quarter: 'Quarter 1' },
+  { courseId: 'math6', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1' },
+  { courseId: 'phy8', courseTitle: 'Physics', grade: 78, quarter: 'Quarter 1' },
+  { courseId: 'chem8', courseTitle: 'Chemistry', grade: 82, quarter: 'Quarter 1' },
 ];
 
 export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };

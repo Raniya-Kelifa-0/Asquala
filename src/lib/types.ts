@@ -21,6 +21,7 @@ export type User = {
   username?: string;
   avatarurl: string | null;
   role: 'student' | 'teacher' | 'admin';
+  registrationDate?: string; // Added for recent activity feed
   // Student-specific fields
   studentid?: string;
   grade?: string;
