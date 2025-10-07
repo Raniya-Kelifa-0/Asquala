@@ -168,7 +168,7 @@ export const tourData: Record<string, any[]> = {
   ],
   "/admin": [
     {
-      id: 'step1',
+      id: 'admin-welcome',
       title: 'Welcome to the Admin Dashboard!',
       text: 'This is your command center. You can see a quick overview of your school here.',
       attachTo: { element: 'h1', on: 'bottom' },
@@ -180,14 +180,28 @@ export const tourData: Record<string, any[]> = {
       ],
     },
     {
-      id: 'step2',
+      id: 'admin-stats',
       title: 'Key Statistics',
-      text: 'These cards show vital statistics like student and teacher counts.',
+      text: 'These cards show vital statistics like student and teacher counts, active courses, and upcoming exams.',
       attachTo: { element: '.grid.gap-4.md\\:grid-cols-2.lg\\:grid-cols-4', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
-      id: 'step3',
+        id: 'admin-activity',
+        title: 'Recent Activity',
+        text: 'This feed shows the newest students and teachers who have been registered in the system.',
+        attachTo: { element: '.lg\\:col-span-2', on: 'bottom' },
+        buttons: defaultButtons,
+    },
+    {
+        id: 'admin-announcements',
+        title: 'Latest Announcements',
+        text: 'Quickly review the most recent school-wide announcements here. You can manage all announcements from the sidebar.',
+        attachTo: { element: '.lg\\:col-span-2 + .bg-card', on: 'left' },
+        buttons: defaultButtons,
+    },
+    {
+      id: 'admin-sidebar',
       title: 'Navigation Menu',
       text: 'Use the sidebar to navigate to different management sections like Students, Teachers, and Courses.',
       attachTo: { element: '[data-sidebar="sidebar"]', on: 'right' },
