@@ -169,7 +169,7 @@ export const tourData: Record<string, any[]> = {
   "/admin": [
     {
       id: 'admin-welcome',
-      title: 'Welcome to the Admin Dashboard!',
+      title: "Administrator's Dashboard",
       text: 'This is your command center. You can see a quick overview of your school here.',
       attachTo: { element: 'h1', on: 'bottom' },
       buttons: [
