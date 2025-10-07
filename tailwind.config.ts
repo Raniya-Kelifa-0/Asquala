@@ -102,22 +102,12 @@ export default {
             boxShadow: '0 0 0 10px hsl(var(--primary) / 0)',
           },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        blink: {
-          '0%, 100%': { transform: 'scale(1, 1)' },
-          '50%': { transform: 'scale(1, 0.1)' },
-        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         gradient: 'gradient 6s ease infinite',
         pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        float: 'float 3s ease-in-out infinite',
-        blink: 'blink 2.5s ease-in-out infinite'
       },
     },
   },
