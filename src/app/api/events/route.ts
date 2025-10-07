@@ -1,32 +1,25 @@
-
 import { NextResponse } from 'next/server';
+import { announcements } from '@/lib/data'; // Using announcements as a stand-in for events
+import type { Announcement } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 // GET all events
 export async function GET(request: Request) {
   try {
-    const token = request.headers.get('Authorization');
-    if (!token) {
-        return NextResponse.json({ error: 'Authorization header missing' }, { status: 401 });
-    }
-    
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    // For demo purposes, we will return the mock announcements as calendar events
+    const events = announcements.map(announcement => ({
+      id: announcement.id,
+      title: announcement.title,
+      start_date: announcement.date.toISOString(),
+      end_date: announcement.date.toISOString(),
+      description: announcement.content,
+      type: 'school_event',
+      audience: 'all',
+      is_all_day: true,
+      academic_year: '2024-2025'
+    }));
 
-    const response = await fetch(`${backendApiUrl}/events`, {
-        headers: {
-            'Authorization': token,
-            'ngrok-skip-browser-warning': 'true',
-        },
-        cache: 'no-store',
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({error: `Backend error: ${response.status}`}));
-        return NextResponse.json({ error: errorData.error || 'Failed to fetch events from backend' }, { status: response.status });
-    }
-    
-    const events = await response.json();
     return NextResponse.json(events);
 
   } catch (err: any) {
@@ -38,31 +31,23 @@ export async function GET(request: Request) {
 // POST a new event
 export async function POST(request: Request) {
     try {
-        const token = request.headers.get('Authorization');
-         if (!token) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
-
         const body = await request.json();
         
-        const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+        const newAnnouncement: Announcement = {
+          id: body.id || `evt-${Date.now()}`,
+          title: body.title,
+          content: body.description,
+          date: new Date(body.start_date),
+        };
+        
+        // Add to the in-memory array
+        announcements.unshift(newAnnouncement);
 
-        const response = await fetch(`${backendApiUrl}/events`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': token,
-                'ngrok-skip-browser-warning': 'true',
-            },
-            body: JSON.stringify(body),
-        });
+        const newEvent = {
+            ...body,
+            id: newAnnouncement.id
+        };
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({error: `Backend error: ${response.status}`}));
-            return NextResponse.json({ error: errorData.error }, { status: response.status });
-        }
-
-        const newEvent = await response.json();
         return NextResponse.json(newEvent, { status: 201 });
 
     } catch (err: any) {

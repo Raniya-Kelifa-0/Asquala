@@ -14,23 +14,25 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminLoginPage() {
-  const [username, setUsername] = useState('administrator542');
-  const [password, setPassword] = useState('User123!');
+  const [username, setUsername] = useState('admin');
+  const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
-
-  const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+  const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
 
     try {
-      const response = await fetch(`${backendApiUrl}/login`, {
+      const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -42,14 +44,20 @@ export default function AdminLoginPage() {
         throw new Error(data.error || 'Failed to login');
       }
 
-      if (!data.token) {
-        throw new Error('No token received');
+      if (data.user.role !== 'admin') {
+        throw new Error('Access Denied: Not an administrator account.');
       }
 
       localStorage.setItem('authToken', data.token);
+      toast({
+        title: "Login Successful",
+        description: `Welcome, ${data.user.name}!`,
+      });
       router.push('/admin');
     } catch (err: any) {
       setError(err.message || 'Something went wrong');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -93,7 +101,7 @@ export default function AdminLoginPage() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute inset-y-0 right-0"
+                  className="absolute inset-y-0 right-0 h-full"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -107,7 +115,8 @@ export default function AdminLoginPage() {
             {error && (
               <p className="text-destructive text-sm text-center">{error}</p>
             )}
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>
           </form>

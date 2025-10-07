@@ -1,21 +1,13 @@
-
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import type { Course, User } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { AlertTriangle, BookOpen, ChevronRight } from 'lucide-react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import jwt from 'jsonwebtoken';
 
 const MyClassesSkeleton = () => (
@@ -57,10 +49,10 @@ export default function TeacherClassesPage() {
       }
       
       try {
-        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        const decodedToken = jwt.decode(token) as { id?: string; username?: string };
         if (!decodedToken) throw new Error("Invalid token.");
 
-        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
+        const userIdentifier = decodedToken.id || decodedToken.username;
         if (!userIdentifier) throw new Error("Could not identify user from token.");
 
         const [usersRes, coursesRes] = await Promise.all([
@@ -71,11 +63,8 @@ export default function TeacherClassesPage() {
         if (!usersRes.ok) throw new Error('Failed to fetch users');
         if (!coursesRes.ok) throw new Error('Failed to fetch courses');
 
-        const usersData = await usersRes.json();
-        const allUsers: User[] = Array.isArray(usersData) ? usersData : (usersData.users || []);
-        
-        const coursesData = await coursesRes.json();
-        const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
+        const allUsers: User[] = await usersRes.json();
+        const allCourses: Course[] = await coursesRes.json();
         
         const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
         
@@ -99,7 +88,6 @@ export default function TeacherClassesPage() {
             if (!acc[gradeKey]) {
                 acc[gradeKey] = [];
             }
-            // Avoid adding duplicate courses (by title) within the same grade
             if (!acc[gradeKey].some(c => c.title === course.title)) {
               acc[gradeKey].push(course);
             }
@@ -156,15 +144,18 @@ export default function TeacherClassesPage() {
                         <CardContent>
                             <div className="space-y-4">
                                 {courses.map(course => (
-                                    <div key={course.id} className="flex items-center justify-between p-4 border rounded-lg bg-muted/50">
-                                        <div className="flex items-center gap-4">
-                                            <BookOpen className="h-6 w-6 text-primary" />
-                                            <div>
-                                                <h3 className="font-semibold">{course.title}</h3>
-                                                <p className="text-sm text-muted-foreground">{course.description}</p>
+                                    <Link key={course.id} href={`/teacher/classes/${course.id}`} className="block">
+                                        <div className="flex items-center justify-between p-4 border rounded-lg bg-background hover:bg-muted transition-colors">
+                                            <div className="flex items-center gap-4">
+                                                <BookOpen className="h-6 w-6 text-primary" />
+                                                <div>
+                                                    <h3 className="font-semibold">{course.title}</h3>
+                                                    <p className="text-sm text-muted-foreground">{course.description}</p>
+                                                </div>
                                             </div>
+                                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
                                         </div>
-                                    </div>
+                                    </Link>
                                 ))}
                             </div>
                         </CardContent>

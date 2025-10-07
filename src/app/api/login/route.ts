@@ -1,31 +1,34 @@
 import { NextResponse } from 'next/server';
+import jwt from 'jsonwebtoken';
+import { users } from '@/lib/data';
+
+const SECRET_KEY = process.env.JWT_SECRET || 'your-fallback-secret-key-for-demo';
 
 export async function POST(request: Request) {
   try {
     const { username, password } = await request.json();
 
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-    if (!backendApiUrl) {
-      console.error('Backend API URL is not defined in environment variables.');
-      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
+    // Find user in mock data
+    const user = users.find(u => u.username === username || u.email === username);
+
+    // In a real app, you'd compare a hashed password. For demo, we accept any password if user exists.
+    if (!user) {
+      return NextResponse.json({ error: 'Invalid username or password' }, { status: 401 });
     }
+    
+    // For the demo, let's assume the password is correct if the user is found.
+    // The credentials can be pre-filled in the UI for ease of use.
 
-    const response = await fetch(`${backendApiUrl}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
-      },
-      body: JSON.stringify({ username, password }),
-    });
+    const payload = {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+    };
 
-    const data = await response.json();
+    const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '1h' });
 
-    if (!response.ok) {
-      return NextResponse.json({ error: data.error || 'Login failed' }, { status: response.status });
-    }
-
-    return NextResponse.json(data, { status: response.status });
+    return NextResponse.json({ token, user }, { status: 200 });
 
   } catch (error: any) {
     console.error('Error in login API route:', error);

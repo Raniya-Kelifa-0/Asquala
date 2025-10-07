@@ -1,82 +1,52 @@
+import { NextResponse, NextRequest } from 'next/server';
+import jwt from 'jsonwebtoken';
+import { users, messages } from '@/lib/data';
+import type { Message, User } from '@/lib/types';
 
-import { NextRequest, NextResponse } from 'next/server';
-import { authenticate } from '@/lib/auth';
+const SECRET_KEY = process.env.JWT_SECRET || 'your-fallback-secret-key-for-demo';
 
-const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-
-// GET all messages for the authenticated user
 export async function GET(req: NextRequest) {
-  const authResult = await authenticate(req);
-  if (authResult.error) {
-    return NextResponse.json({ error: authResult.error }, { status: 401 });
-  }
-  const { user } = authResult;
-
-  if (!backendApiUrl) {
-    return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-  }
-
   try {
-    const response = await fetch(`${backendApiUrl}/messages`, {
-      headers: {
-        'ngrok-skip-browser-warning': 'true',
-      },
-      cache: 'no-store'
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        return NextResponse.json({ error: errorData.error || 'Failed to fetch messages' }, { status: response.status });
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, SECRET_KEY) as { id: string };
+    const userId = decoded.id;
 
-    const allMessages = await response.json();
-    
-    // Filter messages where the current user is either sender or recipient
-    const userMessages = allMessages.filter(
-        (msg: any) => msg.senderid === user.id || msg.recipientid === user.id
+    const userMessages = messages.filter(
+      msg => msg.senderid === userId || msg.recipientid === userId
     );
 
     return NextResponse.json(userMessages);
 
-  } catch (error: any) {
-    console.error('Error fetching messages:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid token or server error" }, { status: 500 });
   }
 }
 
-// POST a new message
 export async function POST(req: NextRequest) {
-  const authResult = await authenticate(req);
-  if (authResult.error) {
-    return NextResponse.json({ error: authResult.error }, { status: 401 });
-  }
-
-  if (!backendApiUrl) {
-    return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-  }
-
   try {
-    const body = await req.json();
-
-    const response = await fetch(`${backendApiUrl}/messages`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        return NextResponse.json({ error: errorData.error || 'Failed to send message' }, { status: response.status });
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const token = authHeader.split(' ')[1];
+    jwt.verify(token, SECRET_KEY);
 
-    const newMessage = await response.json();
+    const body: Message = await req.json();
+
+    const newMessage: Message = {
+      ...body,
+      id: body.id || `msg-${Date.now()}`,
+      timestamp: new Date(body.timestamp)
+    };
+    
+    messages.push(newMessage);
+
     return NextResponse.json(newMessage, { status: 201 });
-
-  } catch (error: any) {
-    console.error('Error sending message:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid token or server error" }, { status: 500 });
   }
 }

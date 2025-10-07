@@ -1,323 +1,217 @@
-
-import type { Course, User, UserProgress, Grade, Quiz, ScheduleEvent, GradebookEntry, SchoolGrade, Exam, Announcement, ReportCardStatus, Message } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message } from './types';
 
 export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
 
-export const user: User = {
-  id: 'user-1',
-  name: 'Mohammed',
-  email: 'learner@example.com',
-  avatarUrl: '/asq.png',
-  role: 'student',
-  studentId: 'ASQ-001',
-  grade: 'Grade 6',
-  section: 'A',
-  averageScore: 88,
-  homeroomTeacher: 'Dr. Evelyn Reed',
+// --- USERS ---
+const admin: User = { 
+  id: 'user-5', 
+  name: 'Admin User', 
+  email: 'admin@asquala.edu',
+  username: 'admin',
+  avatarurl: 'https://picsum.photos/seed/admin/100/100', 
+  role: 'admin' 
 };
 
 const teachers: User[] = [
   { 
     id: 'user-2', 
     name: 'Dr. Evelyn Reed', 
-    email: 'e.reed@example.com', 
-    avatarUrl: 'https://placehold.co/100x100.png', 
+    email: 'e.reed@asquala.edu',
+    username: 'e.reed',
+    avatarurl: 'https://picsum.photos/seed/teacher1/100/100', 
     role: 'teacher',
-    teacherId: 'T-001',
-    subjects: ['Physics', 'Chemistry'],
-    classesTaught: ['Grade 8A', 'Grade 8B', 'Grade 9A'],
+    teacherid: 'T-001',
+    subjects: ['Physics', 'Chemistry', 'General Science'],
+    classestaught: ['Grade 8', 'Grade 9'],
+    phone_number: '0911223344',
+    homeroom_grade: 'Grade 8',
+    homeroom_section: 'A'
   },
   { 
     id: 'user-6', 
     name: 'Mr. David Chen', 
-    email: 'd.chen@example.com', 
-    avatarUrl: 'https://placehold.co/100x100.png', 
+    email: 'd.chen@asquala.edu', 
+    username: 'd.chen',
+    avatarurl: 'https://picsum.photos/seed/teacher2/100/100', 
     role: 'teacher',
-    teacherId: 'T-002',
+    teacherid: 'T-002',
     subjects: ['Computer Science', 'Mathematics'],
-    classesTaught: ['Grade 11 Natural Science', 'Grade 12 Natural Science'],
+    classestaught: ['Grade 11', 'Grade 12'],
+    phone_number: '0922334455',
+    homeroom_grade: 'Grade 11',
+    homeroom_section: 'Natural Science'
   },
+  {
+    id: 'user-9',
+    name: 'Mrs. Aisha Abebe',
+    email: 'a.abebe@asquala.edu',
+    username: 'a.abebe',
+    avatarurl: 'https://picsum.photos/seed/teacher3/100/100',
+    role: 'teacher',
+    teacherid: 'T-003',
+    subjects: ['English', 'Social Studies', 'History'],
+    classestaught: ['Grade 6', 'Grade 7'],
+    phone_number: '0933445566',
+    homeroom_grade: 'Grade 6',
+    homeroom_section: 'A'
+  }
 ];
 
 const students: User[] = [
-  user,
+  { 
+    id: 'user-1',
+    name: 'Mohammed Ali',
+    email: 'm.ali@asquala.edu',
+    username: 'mohammed',
+    avatarurl: 'https://picsum.photos/seed/student1/100/100',
+    role: 'student',
+    studentid: 'ASQ-001',
+    grade: 'Grade 6',
+    section: 'A',
+    averagescore: 88,
+    homeroomteacher: 'Mrs. Aisha Abebe',
+    guardian_phone_number: ['0912345678'],
+  },
   { 
     id: 'user-3', 
     name: 'Samuel Green', 
-    email: 's.green@example.com', 
-    avatarUrl: 'https://placehold.co/100x100.png', 
+    email: 's.green@asquala.edu', 
+    username: 'samuel',
+    avatarurl: 'https://picsum.photos/seed/student2/100/100', 
     role: 'student',
-    studentId: 'ASQ-002',
+    studentid: 'ASQ-002',
     grade: 'Grade 8',
     section: 'A',
-    averageScore: 76,
-    homeroomTeacher: 'Dr. Evelyn Reed',
+    averagescore: 76,
+    homeroomteacher: 'Dr. Evelyn Reed',
+    guardian_phone_number: ['0912345679'],
   },
   { 
     id: 'user-4', 
     name: 'Maria Garcia', 
-    email: 'm.garcia@example.com', 
-    avatarUrl: 'https://placehold.co/100x100.png', 
+    email: 'm.garcia@asquala.edu', 
+    username: 'maria',
+    avatarurl: 'https://picsum.photos/seed/student3/100/100', 
     role: 'student',
-    studentId: 'ASQ-003',
+    studentid: 'ASQ-003',
     grade: 'Grade 11',
     section: 'Natural Science',
-    averageScore: 92,
-    homeroomTeacher: 'Mr. David Chen',
+    averagescore: 92,
+    homeroomteacher: 'Mr. David Chen',
+    guardian_phone_number: ['0912345680'],
   },
   {
     id: 'user-7',
     name: 'Chinwe Okoro',
-    email: 'c.okoro@example.com',
-    avatarUrl: 'https://placehold.co/100x100.png',
+    email: 'c.okoro@asquala.edu',
+    username: 'chinwe',
+    avatarurl: 'https://picsum.photos/seed/student4/100/100',
     role: 'student',
-    studentId: 'ASQ-004',
+    studentid: 'ASQ-004',
     grade: 'Grade 8',
     section: 'B',
-    averageScore: 85,
-    homeroomTeacher: 'Dr. Evelyn Reed',
+    averagescore: 85,
+    homeroomteacher: 'Dr. Evelyn Reed',
+    guardian_phone_number: ['0912345681'],
   },
   {
     id: 'user-8',
     name: 'Liam Smith',
-    email: 'l.smith@example.com',
-    avatarUrl: 'https://placehold.co/100x100.png',
+    email: 'l.smith@asquala.edu',
+    username: 'liam',
+    avatarurl: 'https://picsum.photos/seed/student5/100/100',
     role: 'student',
-    studentId: 'ASQ-005',
+    studentid: 'ASQ-005',
     grade: 'Grade 12',
     section: 'Social Science',
-    averageScore: 68,
-    homeroomTeacher: 'Mr. David Chen',
+    averagescore: 68,
+    homeroomteacher: 'Mr. David Chen',
+    guardian_phone_number: ['0912345682'],
   },
 ];
 
-export const users: User[] = [
-  ...teachers,
-  ...students,
-  { 
-    id: 'user-5', 
-    name: 'Admin User', 
-    email: 'admin@example.com', 
-    avatarUrl: 'https://placehold.co/100x100.png', 
-    role: 'admin' 
+export let users: User[] = [...teachers, ...students, admin];
+export let user = users.find(u => u.role === 'student')!; // Default user for some components
+
+// --- COURSES & PROGRESS ---
+export const courses: Course[] = [
+  {
+    id: 'eng6', grade: 6, title: 'English', description: 'Develop English skills.', category: 'Languages', image: 'https://picsum.photos/seed/eng6/600/400',
+    lessons: [{ id: 'eng6-1', title: 'Reading Comprehension', content: '...' }, { id: 'eng6-2', title: 'Grammar', content: '...' }],
+  },
+  {
+    id: 'math6', grade: 6, title: 'Mathematics', description: 'Key mathematical concepts.', category: 'Mathematics', image: 'https://picsum.photos/seed/math6/600/400',
+    lessons: [{ id: 'math6-1', title: 'Arithmetic', content: '...' }, { id: 'math6-2', title: 'Geometry', content: '...' }],
+  },
+  {
+    id: 'sci6', grade: 6, title: 'General Science', description: 'Explore the natural world.', category: 'Science', image: 'https://picsum.photos/seed/sci6/600/400',
+    lessons: [{ id: 'sci6-1', title: 'Ecosystems', content: '...' }],
+  },
+  {
+    id: 'ss6', grade: 6, title: 'Social Studies', description: 'Learn about societies.', category: 'Social Studies', image: 'https://picsum.photos/seed/ss6/600/400',
+    lessons: [{ id: 'ss6-1', title: 'Ancient Civilizations', content: '...' }],
+  },
+  {
+    id: 'phy8', grade: 8, title: 'Physics', description: 'Fundamentals of physics.', category: 'Science', image: 'https://picsum.photos/seed/phy8/600/400',
+    lessons: [{ id: 'phy8-1', title: 'Newton\'s Laws', content: '...' }],
+  },
+  {
+    id: 'chem8', grade: 8, title: 'Chemistry', description: 'Intro to chemical reactions.', category: 'Science', image: 'https://picsum.photos/seed/chem8/600/400',
+    lessons: [{ id: 'chem8-1', title: 'The Periodic Table', content: '...' }],
+  },
+  {
+    id: 'cs11', grade: 11, title: 'Computer Science', description: 'Intro to programming.', category: 'Computer Science', image: 'https://picsum.photos/seed/cs11/600/400',
+    lessons: [{ id: 'cs11-1', title: 'Algorithms', content: '...' }],
+  },
+  {
+    id: 'econ12', grade: 12, title: 'Economics', description: 'Macro and microeconomics.', category: 'Social Studies', image: 'https://picsum.photos/seed/econ12/600/400',
+    lessons: [{ id: 'econ12-1', title: 'Supply and Demand', content: '...' }],
   },
 ];
 
 export const userProgress: UserProgress = {
-    enrolledCourseIds: ['eng6', 'math6', 'envsci6', 'amh6', 'cs101'],
-    completedLessonIds: {
-        'eng6': ['eng6-1'],
-        'math6': ['math6-1', 'math6-2'],
-    },
+    enrolledCourseIds: courses.map(c => c.id),
+    completedLessonIds: { 'eng6': ['eng6-1'], 'math6': ['math6-1', 'math6-2'] },
 };
 
-export const courses: Course[] = [
-  {
-    id: 'eng6',
-    title: 'English for Grade 6',
-    description: 'Develop your English language skills, including reading, writing, and comprehension, as per the Grade 6 curriculum.',
-    category: 'Languages',
-    image: 'https://picsum.photos/600/400',
-    grade: 'Grade 6',
-    lessons: [
-      { id: 'eng6-1', title: 'Reading Comprehension', content: 'Learn to analyze texts and understand their meaning...' },
-      { id: 'eng6-2', title: 'Grammar and Punctuation', content: 'Master the rules of English grammar...' },
-      { id: 'eng6-3', title: 'Creative Writing', content: 'Express your ideas through stories and poems...' },
-    ],
-  },
-  {
-    id: 'math6',
-    title: 'Mathematics for Grade 6',
-    description: 'Covering key mathematical concepts for Grade 6, including arithmetic, geometry, and basic algebra.',
-    category: 'Mathematics',
-    image: 'https://picsum.photos/600/400',
-    grade: 'Grade 6',
-    lessons: [
-      { id: 'math6-1', title: 'Advanced Arithmetic', content: 'Working with fractions, decimals, and percentages...' },
-      { id: 'math6-2', title: 'Introduction to Geometry', content: 'Learn about shapes, angles, and measurements...' },
-      { id: 'math6-3', title: 'Problem Solving', content: 'Apply mathematical concepts to solve real-world problems...' },
-    ],
-  },
-  {
-    id: 'envsci6',
-    title: 'Environmental Science for Grade 6',
-    description: 'Explore the natural world, ecosystems, and the importance of environmental conservation.',
-    category: 'Science',
-    image: 'https://picsum.photos/600/400',
-    grade: 'Grade 6',
-    lessons: [
-        { id: 'envsci6-1', title: 'Ecosystems and Biomes', content: 'Learn about different types of ecosystems...' },
-        { id: 'envsci6-2', title: 'The Water Cycle', content: 'Understand the process of evaporation, condensation, and precipitation...' },
-        { id: 'envsci6-3', title: 'Conservation', content: 'Learn why it is important to protect our planet...' },
-    ],
-  },
-  {
-    id: 'amh6',
-    title: 'Amharic for Grade 6',
-    description: 'Enhance your Amharic language proficiency through reading, writing, and grammar exercises.',
-    category: 'Languages',
-    image: 'https://picsum.photos/600/400',
-    grade: 'Grade 6',
-    lessons: [
-        { id: 'amh6-1', title: 'Advanced Reading', content: 'Analyze complex Amharic texts...' },
-        { id: 'amh6-2', title: 'Writing Skills', content: 'Practice writing essays and formal letters...' },
-    ],
-  },
-  {
-    id: 'cs101',
-    title: 'Introduction to Computer Science',
-    description: 'Learn the fundamentals of programming and computer science. This course covers algorithms, data structures, and more.',
-    category: 'Computer Science',
-    image: 'https://picsum.photos/600/400',
-    grade: 'Grade 8',
-    lessons: [
-      { id: 'cs101-1', title: 'Welcome to CS101', content: 'This is the introductory lesson...' },
-      { id: 'cs101-2', title: 'Variables and Data Types', content: 'Learn about different data types like integers, strings, and booleans...' },
-    ],
-  },
+// --- GRADES & QUIZZES ---
+export let grades: Grade[] = [
+  { userid: 'user-1', courseid: 'eng6', quarter: 'Quarter 1', percentage: '92', total_score: '92', total_max_score: '100'},
+  { userid: 'user-1', courseid: 'math6', quarter: 'Quarter 1', percentage: '88', total_score: '88', total_max_score: '100'},
+  { userid: 'user-3', courseid: 'phy8', quarter: 'Quarter 1', percentage: '78', total_score: '78', total_max_score: '100'},
+  { userid: 'user-3', courseid: 'chem8', quarter: 'Quarter 1', percentage: '82', total_score: '82', total_max_score: '100'},
 ];
 
-const curriculum = {
-  "Grade 1": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
-  "Grade 2": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
-  "Grade 3": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
-  "Grade 4": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Environmental Science", "Social Studies", "Art & Music", "Health & Physical Education"] },
-  "Grade 5": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 6": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 7": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 8": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "General Science", "Social Studies", "Citizenship & Ethics", "Information Technology", "Art & Music", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 9": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Geography", "History", "Civics & Ethical Education", "Economics", "Information Technology", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 10": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Geography", "History", "Civics & Ethical Education", "Economics", "Information Technology", "Health & Physical Education", "Vocational & Technical Education"] },
-  "Grade 11 (Natural Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Information Technology", "Health & Physical Education"] },
-  "Grade 11 (Social Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Geography", "History", "Economics", "Civics & Ethical Education", "Information Technology", "Health & Physical Education"] },
-  "Grade 12 (Natural Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Physics", "Chemistry", "Biology", "Information Technology", "Health & Physical Education"] },
-  "Grade 12 (Social Science Stream)": { subjects: ["Afaan Oromo", "Amharic", "English", "Mathematics", "Geography", "History", "Economics", "Civics & Ethical Education", "Information Technology", "Health & Physical Education"] }
-};
-
-const transformCurriculumToSchoolStructure = (curriculumData: typeof curriculum): SchoolGrade[] => {
-  const gradeMap: { [grade: string]: SchoolGrade } = {};
-
-  Object.entries(curriculumData).forEach(([gradeName, { subjects }]) => {
-    const gradeMatch = gradeName.match(/Grade (\d+)/);
-    if (!gradeMatch) return;
-    const gradeNumber = gradeMatch[1];
-    const gradeId = `grade-${gradeNumber}`;
-    const gradeKey = `Grade ${gradeNumber}`;
-    const sectionName = gradeName.includes("Stream") ? gradeName.split('(')[1].replace(')', '') : 'A';
-    const sectionId = `sec-${gradeNumber}-${sectionName.toLowerCase().replace(/\s/g, '-')}`;
-
-    if (!gradeMap[gradeKey]) {
-      gradeMap[gradeKey] = {
-        id: gradeId,
-        name: gradeKey,
-        sections: [],
-      };
-    }
-
-    gradeMap[gradeKey].sections.push({
-      id: sectionId,
-      name: sectionName,
-      homeroomTeacher: 'Not Assigned',
-      subjects: subjects.map(subjectName => ({
-        id: subjectName.slice(0, 4).toUpperCase() + `-${gradeNumber}`,
-        name: subjectName,
-        teacher: 'Not Assigned',
-      })),
-    });
-  });
-
-  return Object.values(gradeMap);
-};
-
-
-export const schoolStructure: SchoolGrade[] = transformCurriculumToSchoolStructure(curriculum);
-
-export const grades: Grade[] = [
-  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 92, quarter: 'Quarter 1' },
-  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 88, quarter: 'Quarter 1' },
-  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 95, quarter: 'Quarter 1' },
-  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 91, quarter: 'Quarter 1' },
-
-  { courseId: 'eng6', courseTitle: 'English for Grade 6', grade: 89, quarter: 'Quarter 2' },
-  { courseId: 'math6', courseTitle: 'Mathematics for Grade 6', grade: 91, quarter: 'Quarter 2' },
-  { courseId: 'envsci6', courseTitle: 'Environmental Science for Grade 6', grade: 94, quarter: 'Quarter 2' },
-  { courseId: 'amh6', courseTitle: 'Amharic for Grade 6', grade: 88, quarter: 'Quarter 2' },
-];
-
-export const reportCardStatus: ReportCardStatus = {
-  'Quarter 1': true, // Approved by teacher
-  'Quarter 2': false, // Pending approval
-};
+export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };
 
 export const quizzes: Quiz[] = [
-  // Quarter 1
-  { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
-  { id: 'q7', title: 'Fractions Practice', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-09-28'), questions: 10, quarter: 'Quarter 1', type: 'Practice Test' },
-  { id: 'q2', title: 'Grammar Practice', courseTitle: 'English for Grade 6', dueDate: new Date('2024-09-20'), questions: 20, quarter: 'Quarter 1', type: 'Practice Test' },
-  { id: 'q3', title: 'Mid-term Exam Prep', courseTitle: 'Environmental Science for Grade 6', dueDate: new Date('2024-10-01'), questions: 30, quarter: 'Quarter 1', type: 'Practice Test' },
-  
-  // Quarter 2
-  { id: 'q4', title: 'Verb Conjugation', courseTitle: 'Amharic for Grade 6', dueDate: new Date('2024-11-10'), questions: 15, quarter: 'Quarter 2', type: 'Quiz' },
-  { id: 'q5', title: 'Geometry Basics', courseTitle: 'Mathematics for Grade 6', dueDate: new Date('2024-11-25'), questions: 10, quarter: 'Quarter 2', type: 'Quiz' },
-  { id: 'q6', title: 'End of Quarter Review', courseTitle: 'English for Grade 6', dueDate: new Date('2024-12-05'), questions: 40, quarter: 'Quarter 2', type: 'Practice Test' },
+  { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
+  { id: 'q2', title: 'Grammar Practice', courseTitle: 'English', dueDate: new Date('2024-09-20'), questions: 20, quarter: 'Quarter 1', type: 'Practice Test' },
+  { id: 'q4', title: 'Verb Conjugation', courseTitle: 'Amharic', dueDate: new Date('2024-11-10'), questions: 15, quarter: 'Quarter 2', type: 'Quiz' },
 ];
 
-export const exams: Exam[] = [
-  { id: 'exam-nat-6', name: 'Grade 6 National Exam', grade: 'Grade 6', section: 'All', subject: '', startDate: new Date('2025-06-10'), endDate: new Date('2025-06-12'), status: 'Scheduled' },
-  { id: 'exam-nat-8', name: 'Grade 8 Regional Exam', grade: 'Grade 8', section: 'All', subject: '', startDate: new Date('2025-06-15'), endDate: new Date('2025-06-16'), status: 'Scheduled' },
-  { id: 'exam-nat-12', name: 'ESSLE (Grade 12 National Exam)', grade: 'Grade 12', section: 'All', subject: '', startDate: new Date('2025-07-10'), endDate: new Date('2025-07-12'), status: 'Scheduled' },
-  { id: 'exam-4', name: 'Quarter 1 Test', grade: 'Grade 9', section: 'A', subject: 'Chemistry', startDate: new Date('2024-09-20'), endDate: new Date('2024-09-20'), status: 'Completed' },
-];
-
-export const gradebookData: GradebookEntry[] = [
-    { studentId: 'user-1', courseId: 'eng6', grade: 92 },
-    { studentId: 'user-1', courseId: 'math6', grade: 88 },
+// --- EXAMS & ANNOUNCEMENTS ---
+export let exams: Exam[] = [
+  { id: 'exam-q1-g6', name: 'Quarter 1 Final', grade: 'Grade 6', section: 'A', subject: ['English', 'Mathematics'], startDate: new Date('2024-10-25'), endDate: new Date('2024-10-25'), status: 'Completed' },
+  { id: 'exam-q1-g8', name: 'Quarter 1 Midterm', grade: 'Grade 8', section: 'All', subject: ['Physics'], startDate: new Date('2024-10-15'), endDate: new Date('2024-10-15'), status: 'Scheduled' },
 ];
 
 export let announcements: Announcement[] = [
   {
-    id: 'ann-1',
-    title: 'Parent-Teacher Conference',
-    content: 'The quarterly parent-teacher conference will be held next Saturday. Please sign up for a time slot with your child\'s homeroom teacher.',
-    date: new Date('2024-10-20'),
+    id: 'ann-1', title: 'Parent-Teacher Conference', content: 'The quarterly parent-teacher conference will be held next Saturday.', date: new Date('2024-10-20'),
   },
   {
-    id: 'ann-2',
-    title: 'School Holiday Announcement',
-    content: 'The school will be closed this coming Friday for a national holiday. Classes will resume on Monday.',
-    date: new Date('2024-10-15'),
+    id: 'ann-2', title: 'School Holiday Announcement', content: 'The school will be closed this coming Friday for a national holiday.', date: new Date('2024-10-15'),
   }
 ];
 
-export const messages: Message[] = [
-  {
-    id: 'msg-1',
-    senderId: 'user-2', // Dr. Evelyn Reed
-    recipientId: 'user-3', // Samuel Green
-    text: "Hi Samuel, just a reminder about the upcoming physics test on Friday. Let me know if you have any questions!",
-    timestamp: new Date('2024-10-22T10:00:00Z'),
-  },
-  {
-    id: 'msg-2',
-    senderId: 'user-3', // Samuel Green
-    recipientId: 'user-2', // Dr. Evelyn Reed
-    text: "Thanks, Dr. Reed. I was wondering if we could go over the chapter on optics again?",
-    timestamp: new Date('2024-10-22T10:05:00Z'),
-  },
-   {
-    id: 'msg-3',
-    senderId: 'user-2', // Dr. Evelyn Reed
-    recipientId: 'user-1', // Mohammed
-    text: "Hello Mohammed, I've reviewed your latest essay. Excellent work on the introduction, it really captures the reader's attention. Let's work on developing the conclusion a bit more.",
-    timestamp: new Date('2024-10-21T14:30:00Z'),
-  },
+// --- MESSAGES ---
+export let messages: Message[] = [
+  { id: 'msg-1', senderid: 'user-2', recipientid: 'user-3', text: "Hi Samuel, just a reminder about the upcoming physics test on Friday.", timestamp: new Date('2024-10-22T10:00:00Z') },
+  { id: 'msg-2', senderid: 'user-3', recipientid: 'user-2', text: "Thanks, Dr. Reed. I was wondering if we could go over the chapter on optics again?", timestamp: new Date('2024-10-22T10:05:00Z') },
+  { id: 'msg-3', senderid: 'user-2', recipientid: 'user-1', text: "Hello Mohammed, I've reviewed your latest essay. Excellent work!", timestamp: new Date('2024-10-21T14:30:00Z') },
 ];
 
-
+// --- HELPERS ---
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
-
-    
-
-
-

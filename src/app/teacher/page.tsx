@@ -1,11 +1,9 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { BookOpen, Users, ClipboardCheck, Activity, AlertTriangle } from "lucide-react";
+import { BookOpen, Users, ClipboardCheck, Activity, AlertTriangle, Loader2 } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { User, Course } from '@/lib/types';
@@ -52,7 +50,6 @@ export default function TeacherDashboard() {
   const assignmentsDue = 5; 
   const recentActivity = [];
 
-
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
@@ -65,10 +62,10 @@ export default function TeacherDashboard() {
       }
       
       try {
-        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
+        const decodedToken = jwt.decode(token) as { id?: string; username?: string };
         if (!decodedToken) throw new Error("Invalid token.");
 
-        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
+        const userIdentifier = decodedToken.id || decodedToken.username;
         if (!userIdentifier) throw new Error("Could not identify user from token.");
 
         const [usersRes, coursesRes] = await Promise.all([
@@ -76,87 +73,37 @@ export default function TeacherDashboard() {
           fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
 
-        if (!usersRes.ok) {
-            const errorData = await usersRes.json();
-            throw new Error(errorData.error || 'Failed to fetch users');
-        }
-        if (!coursesRes.ok) {
-            const errorData = await coursesRes.json();
-            throw new Error(errorData.error || 'Failed to fetch courses');
-        }
+        if (!usersRes.ok) throw new Error((await usersRes.json()).error || 'Failed to fetch users');
+        if (!coursesRes.ok) throw new Error((await coursesRes.json()).error || 'Failed to fetch courses');
 
         const allUsers: User[] = await usersRes.json();
-        const coursesData = await coursesRes.json();
-        const allCourses: Course[] = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+        const allCourses: Course[] = await coursesRes.json();
         
         const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-        if (!currentTeacher) {
-          throw new Error('Logged-in user is not a teacher or could not be found.');
-        }
+        if (!currentTeacher) throw new Error('Logged-in user is not a teacher or could not be found.');
         setTeacher(currentTeacher);
         
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
         const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
         
-        // Filter for subject-specific classes
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
-            const teachesGrade = teacherClassesTaught.includes(courseGradeString);
+            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
             const teachesSubject = teacherSubjects.includes(course.title);
             return teachesGrade && teachesSubject;
         });
 
-        let finalCourses = [...assignedCourses];
-        
-        // Handle homeroom case
-        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
-            const homeroomGradeNumber = currentTeacher.homeroom_grade.replace('Grade ', '');
-            
-            // Find a representative course for the homeroom grade to create a card
-            let homeroomCourse = allCourses.find(c => String(c.grade) === homeroomGradeNumber);
+        setTeacherCourses(assignedCourses);
 
-            if (homeroomCourse) {
-                 // Check if a similar card doesn't already exist
-                const homeroomCardExists = finalCourses.some(c => c.grade === homeroomCourse.grade)
-
-                if (!homeroomCardExists) {
-                    finalCourses.push({
-                        ...homeroomCourse,
-                        id: `homeroom-${currentTeacher.homeroom_grade}-${currentTeacher.homeroom_section}`,
-                        title: `Homeroom: ${currentTeacher.homeroom_grade} Section ${currentTeacher.homeroom_section}`,
-                        description: 'View all students in your homeroom class.',
-                        category: 'Homeroom',
-                    });
-                }
-            }
-        }
-        
-        setTeacherCourses(finalCourses);
-        
-
-        // Calculate total students
         const studentList = allUsers.filter(u => u.role === 'student');
         const relevantStudentIds = new Set<string>();
 
-        // Add students from subject classes
         studentList.forEach(student => {
              const studentGradeStr = student.grade;
-             if (studentGradeStr && teacherClassesTaught.includes(studentGradeStr)) {
-                 const studentCourses = allCourses.filter(c => `Grade ${c.grade}` === studentGradeStr && teacherSubjects.includes(c.title));
-                 if (studentCourses.length > 0) {
-                     relevantStudentIds.add(student.id);
-                 }
+             if (studentGradeStr && teacherClassesTaught.some(c => c.startsWith(studentGradeStr!))) {
+                 relevantStudentIds.add(student.id);
              }
         });
-        
-        // Add students from homeroom
-        if (currentTeacher.homeroom_grade && currentTeacher.homeroom_section) {
-            studentList.forEach(student => {
-                if (student.grade === currentTeacher.homeroom_grade && student.section === currentTeacher.homeroom_section) {
-                    relevantStudentIds.add(student.id);
-                }
-            });
-        }
 
         setTotalStudents(relevantStudentIds.size);
 
@@ -187,11 +134,13 @@ export default function TeacherDashboard() {
   
   if (!teacher) {
     return (
-      <Alert>
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>No Data</AlertTitle>
-          <AlertDescription>Could not load teacher information.</AlertDescription>
-      </Alert>
+      <div className="flex items-center justify-center h-full">
+         <Alert>
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>No Data</AlertTitle>
+            <AlertDescription>Could not load teacher information.</AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
@@ -263,10 +212,7 @@ export default function TeacherDashboard() {
                     <div className="space-y-4">
                     {recentActivity.map((activity: any, index) => (
                         <div key={index} className="flex items-center gap-4">
-                            <Avatar>
-                                <AvatarImage src={activity.student?.avatarUrl || ''} alt={activity.student?.name} data-ai-hint="user avatar" />
-                                <AvatarFallback>{activity.student?.name.split(' ').map((n:string) => n[0]).join('')}</AvatarFallback>
-                            </Avatar>
+                            {/* Avatar logic */}
                             <div className="text-sm">
                                 <p>
                                     <span className="font-semibold">{activity.student?.name}</span> {activity.action} <span className="font-semibold">{activity.course}</span>.

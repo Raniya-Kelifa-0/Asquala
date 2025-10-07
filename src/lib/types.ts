@@ -1,5 +1,3 @@
-
-
 export type Lesson = {
   id: string;
   title: string;
@@ -16,15 +14,11 @@ export type Course = {
   grade?: string | number;
 };
 
-export type ClassDetails = Course & {
-    students: User[];
-    schedule: ScheduleEvent[];
-};
-
 export type User = {
   id: string;
   name: string;
   email: string | null;
+  username?: string;
   avatarurl: string | null;
   role: 'student' | 'teacher' | 'admin';
   // Student-specific fields
@@ -34,10 +28,8 @@ export type User = {
   attendancepercentage?: number;
   averagescore?: number;
   feestatus?: string;
-  parentContact?: string;
-  homeroomteacher?: string | boolean;
-  guardian_phone_number?: string | string[];
-  username?: string;
+  homeroomteacher?: string;
+  guardian_phone_number?: string[];
   // Teacher-specific fields
   teacherid?: string;
   subjects?: string[] | string;
@@ -79,14 +71,9 @@ export type ScheduleEvent = {
   id: string;
   title: string;
   date: Date;
-  type: 'lecture' | 'exam' | 'holiday' | 'event';
+  endDate?: Date;
+  type: 'lecture' | 'exam' | 'holiday' | 'school_event' | 'event';
   description?: string;
-};
-
-export type GradebookEntry = {
-    studentId: string;
-    courseId: string;
-    grade: number | null;
 };
 
 export type Exam = {
@@ -113,26 +100,6 @@ export type Message = {
   recipientid: string;
   text: string;
   timestamp: Date;
-};
-
-// Types for School Structure
-export type Subject = {
-  id: string;
-  name: string;
-  teacher: string;
-};
-
-export type Section = {
-  id: string;
-  name: string;
-  homeroomTeacher: string;
-  subjects: Subject[];
-};
-
-export type SchoolGrade = {
-  id:string;
-  name: string;
-  sections: Section[];
 };
 
 // Types for Calendar
@@ -169,10 +136,3 @@ export type StudentAssessment = {
     assessment_id: string;
     student_score: number;
 };
-    
-
-    
-
-    
-
-

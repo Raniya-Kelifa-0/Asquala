@@ -1,35 +1,11 @@
-
 import { NextResponse } from 'next/server';
+import { exams } from '@/lib/data';
+import type { Exam } from '@/lib/types';
 
 export async function GET(request: Request) {
   try {
-    const authorization = request.headers.get('Authorization');
-    if (!authorization) {
-      return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
-    }
-
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-    if (!backendApiUrl) {
-      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-    }
-
-    const response = await fetch(`${backendApiUrl}/exams`, {
-      headers: {
-        'ngrok-skip-browser-warning': 'true',
-        'Authorization': authorization,
-      },
-      cache: 'no-store'
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorJson = { error: `Failed to fetch exams: ${errorText}` };
-      try { errorJson = JSON.parse(errorText); } catch (e) {}
-      return NextResponse.json(errorJson, { status: response.status });
-    }
-
-    const data = await response.json();
-    return NextResponse.json(data);
+    // Simply return the mock data
+    return NextResponse.json(exams);
   } catch (error) {
     console.error('Error in GET exams API route:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -38,37 +14,22 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const authorization = request.headers.get('Authorization');
-        if (!authorization) {
-            return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
-        }
-
         const body = await request.json();
+
+        const newExam: Exam = {
+          id: `exam-${Date.now()}`,
+          name: body.name,
+          grade: body.grade,
+          section: body.section,
+          subject: body.subject.split(',').map((s:string) => s.trim()),
+          startDate: new Date(body.startdate),
+          endDate: new Date(body.enddate),
+          status: body.status,
+        };
+
+        exams.push(newExam);
         
-        const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-        if (!backendApiUrl) {
-            return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-        }
-
-        const response = await fetch(`${backendApiUrl}/exams`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true',
-                'Authorization': authorization,
-            },
-            body: JSON.stringify(body),
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            let errorJson = { error: `Failed to create exam: ${errorText}` };
-            try { errorJson = JSON.parse(errorText); } catch (e) {}
-            return NextResponse.json(errorJson, { status: response.status });
-        }
-
-        const data = await response.json();
-        return NextResponse.json(data, { status: 201 });
+        return NextResponse.json(newExam, { status: 201 });
 
     } catch (error) {
         console.error('Error in POST exams API route:', error);

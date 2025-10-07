@@ -1,44 +1,23 @@
-
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { users } from '@/lib/data';
+import type { User } from '@/lib/types';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
     const body = await req.json();
-    const authorization = req.headers.get('Authorization');
 
-    if (!authorization) {
-      return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
+    const userIndex = users.findIndex(u => u.id === id);
+
+    if (userIndex === -1) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-    if (!backendApiUrl) {
-      console.error('Backend API URL is not defined in environment variables.');
-      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-    }
-
-    const response = await fetch(`${backendApiUrl}/users/${id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': authorization,
-        'ngrok-skip-browser-warning': 'true',
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorJson = { error: `Failed to update user: ${errorText}` };
-      try {
-        errorJson = JSON.parse(errorText);
-      } catch (e) {}
-      return NextResponse.json(errorJson, { status: response.status });
-    }
-
-    const data = await response.json();
-    return NextResponse.json(data);
+    // Update the user in the mock data array
+    users[userIndex] = { ...users[userIndex], ...body };
+    
+    return NextResponse.json(users[userIndex]);
   } catch (error: any) {
     console.error('Error in PUT user API route:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -48,41 +27,17 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const { id } = params;
-    const authorization = req.headers.get('Authorization');
 
-    if (!authorization) {
-      return NextResponse.json({ error: 'Authorization header is missing' }, { status: 401 });
+    const userIndex = users.findIndex(u => u.id === id);
+
+    if (userIndex === -1) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-    if (!backendApiUrl) {
-      console.error('Backend API URL is not defined in environment variables.');
-      return NextResponse.json({ error: 'Internal Server Configuration Error' }, { status: 500 });
-    }
-
-    const response = await fetch(`${backendApiUrl}/users/${id}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': authorization,
-        'ngrok-skip-browser-warning': 'true',
-      },
-    });
+    // Remove the user from the mock data array
+    users.splice(userIndex, 1);
     
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorJson = { error: `Failed to delete user: ${errorText}` };
-      try {
-        errorJson = JSON.parse(errorText);
-      } catch (e) {}
-      return NextResponse.json(errorJson, { status: response.status });
-    }
-
-    if (response.status === 204 || response.headers.get('content-length') === '0') {
-        return new NextResponse(null, { status: 204 });
-    }
-    
-    const data = await response.json();
-    return NextResponse.json(data);
+    return new NextResponse(null, { status: 204 }); // 204 No Content is appropriate for a successful deletion
   } catch (error: any) {
     console.error('Error in DELETE user API route:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

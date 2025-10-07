@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -15,18 +14,22 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TeacherLoginPage() {
-  const [username, setUsername] = useState('e.reed@example.com');
+  const [username, setUsername] = useState('e.reed');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
 
     try {
       const response = await fetch('/api/login', {
@@ -36,17 +39,27 @@ export default function TeacherLoginPage() {
         },
         body: JSON.stringify({ username, password }),
       });
+      
+      const data = await response.json();
 
       if (!response.ok) {
-        const data = await response.json();
         throw new Error(data.error || 'Failed to login');
       }
 
-      const { token } = await response.json();
-      localStorage.setItem('authToken', token);
-      router.push('/teacher-dashboard');
+      if (data.user.role !== 'teacher') {
+        throw new Error('Access Denied: Not a teacher account.');
+      }
+
+      localStorage.setItem('authToken', data.token);
+      toast({
+        title: "Login Successful",
+        description: `Welcome, ${data.user.name}!`,
+      });
+      router.push('/teacher');
     } catch (err: any) {
       setError(err.message);
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -90,7 +103,7 @@ export default function TeacherLoginPage() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute right-0"
+                  className="absolute right-0 h-full"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -102,7 +115,8 @@ export default function TeacherLoginPage() {
               </div>
             </div>
             {error && <p className="text-destructive text-sm text-center">{error}</p>}
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>
           </form>
