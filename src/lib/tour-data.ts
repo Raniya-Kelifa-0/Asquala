@@ -75,13 +75,6 @@ export const tourData: Record<string, any[]> = {
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
-      id: 'admin-login-fields',
-      title: 'Enter Credentials',
-      text: 'Enter your assigned username and password here.',
-      attachTo: { element: '#username-field', on: 'bottom' },
-      buttons: defaultButtons,
-    },
-    {
       id: 'admin-login-submit',
       title: 'Sign In',
       text: 'Click here to access the dashboard after entering your credentials.',
