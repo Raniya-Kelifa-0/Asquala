@@ -7,7 +7,7 @@ import { CourseCard } from "@/components/course-card";
 import { announcements } from "@/lib/data"; // announcements can still come from mock data
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, UserPlus } from "lucide-react";
+import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, UserPlus, Users, ClipboardCheck } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, Exam, Announcement } from '@/lib/types';
@@ -65,7 +65,7 @@ export default function AdminDashboard() {
         const users: User[] = await usersRes.json();
         const courses: Course[] = await coursesRes.json();
         const exams: Exam[] = await examsRes.json();
-        const announcements: Announcement[] = await announcementsRes.json();
+        const announcementsData: Announcement[] = await announcementsRes.json();
         
         setStats({
           totalStudents: users.filter(u => u.role === 'student').length,
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
         setRecentUsers(sortedUsers.slice(0, 5));
 
         // Get the 3 latest announcements
-        setLatestAnnouncements(announcements.slice(0, 3));
+        setLatestAnnouncements(announcementsData.slice(0, 3));
 
       } catch (err: any) {
         setError(err.message);
