@@ -15,6 +15,19 @@ const admin: User = {
 
 const teachers: User[] = [
   { 
+    id: 'user-1', 
+    name: 'Eyob Tesfaye', 
+    email: 'e.tesfaye@asquala.edu',
+    username: 'eyob',
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Eyob%20Tesfaye', 
+    role: 'teacher',
+    teacherid: 'T-004',
+    subjects: ['Mathematics', 'Social Studies'],
+    classestaught: ['Grade 6', 'Grade 7'],
+    phone_number: '0912345678',
+    registrationDate: '2024-09-01T08:00:00Z',
+  },
+  { 
     id: 'user-2', 
     name: 'Abebe Tsegaye', 
     email: 'a.tsegaye@asquala.edu',
@@ -62,21 +75,6 @@ const teachers: User[] = [
 ];
 
 const students: User[] = [
-  { 
-    id: 'user-1',
-    name: 'Eyob Tesfaye',
-    email: 'e.tesfaye@asquala.edu',
-    username: 'eyob',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Eyob%20Tesfaye',
-    role: 'student',
-    studentid: 'ASQ-001',
-    grade: 'Grade 6',
-    section: 'A',
-    averagescore: 88,
-    homeroomteacher: 'Fatuma Ahmed',
-    guardian_phone_number: ['0912345678'],
-    registrationDate: '2024-09-01T08:00:00Z',
-  },
   { 
     id: 'user-3', 
     name: 'Genet Kebede', 

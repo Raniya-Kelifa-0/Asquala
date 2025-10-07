@@ -3,15 +3,18 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { CourseCard } from "@/components/course-card";
+import { announcements } from "@/lib/data"; // announcements can still come from mock data
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Users, BookOpen, ClipboardCheck, UserCheck, Activity, Bell, ArrowRight, UserPlus } from "lucide-react";
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, UserPlus } from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, Exam, Announcement } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { format, formatDistanceToNow } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 const StatCard = ({ title, value, icon: Icon, changeText }: { title: string, value: string | number, icon: React.ElementType, changeText?: string }) => (
     <Card>
@@ -114,7 +117,7 @@ export default function AdminDashboard() {
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <StatCard title="Total Students" value={stats.totalStudents} icon={Users} changeText="+5 from last month" />
-            <StatCard title="Total Teachers" value={stats.totalTeachers} icon={UserCheck} changeText="+1 from last month" />
+            <StatCard title="Total Teachers" value={stats.totalTeachers} icon={UserPlus} changeText="+1 from last month" />
             <StatCard title="Active Courses" value={stats.activeCourses} icon={BookOpen} changeText="+2 from last semester" />
             <StatCard title="Exams Scheduled" value={stats.examsScheduled} icon={ClipboardCheck} changeText="+3 this quarter" />
           </div>
