@@ -204,7 +204,7 @@ export default function AdminStudentsPage() {
         for (const grade in grouped) {
             for (const section in grouped[grade]) {
                 const sectionData = grouped[grade][section];
-                const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
+                const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averagescore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
                 
@@ -525,7 +525,7 @@ export default function AdminStudentsPage() {
                                       <TableRow key={student.id}>
                                         <TableCell>
                                           <div className="font-medium">{student.name}</div>
-                                          <div className="text-xs text-muted-foreground">{student.averageScore || 'N/A'}%</div>
+                                          <div className="text-xs text-muted-foreground">{student.averagescore || 'N/A'}%</div>
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell">
                                           <ProtectedText text={
