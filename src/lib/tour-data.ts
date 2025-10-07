@@ -77,7 +77,7 @@ export const tourData: Record<string, any[]> = {
     {
       id: 'admin-login-submit',
       title: 'Sign In',
-      text: 'Click here to access the dashboard after entering your credentials.',
+      text: 'Click here to sign in.',
       attachTo: { element: '#signin-button', on: 'bottom' },
       buttons: finalButton,
     }
