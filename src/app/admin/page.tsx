@@ -33,7 +33,6 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalStudents: 0,
     totalTeachers: 0,
-    activeCourses: 0,
     examsScheduled: 0,
   });
   const [recentUsers, setRecentUsers] = useState<User[]>([]);
@@ -49,28 +48,25 @@ export default function AdminDashboard() {
         const token = localStorage.getItem('authToken');
         if (!token) throw new Error("Not authenticated");
 
-        const [usersRes, coursesRes, examsRes, announcementsRes] = await Promise.all([
+        const [usersRes, examsRes, announcementsRes] = await Promise.all([
           fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } }),
           fetch('/api/exams', { headers: { 'Authorization': `Bearer ${token}` } }),
           // Assuming an API route for announcements exists or could be created.
           // For now, we'll fetch from mock data source.
           Promise.resolve({ ok: true, json: () => import('@/lib/data').then(mod => mod.announcements) }),
         ]);
 
-        if (!usersRes.ok || !coursesRes.ok || !examsRes.ok || !announcementsRes.ok) {
+        if (!usersRes.ok || !examsRes.ok || !announcementsRes.ok) {
           throw new Error("Failed to fetch dashboard data");
         }
 
         const users: User[] = await usersRes.json();
-        const courses: Course[] = await coursesRes.json();
         const exams: Exam[] = await examsRes.json();
         const announcementsData: Announcement[] = await announcementsRes.json();
         
         setStats({
           totalStudents: users.filter(u => u.role === 'student').length,
           totalTeachers: users.filter(u => u.role === 'teacher').length,
-          activeCourses: courses.length,
           examsScheduled: exams.filter(e => e.status === 'Scheduled').length,
         });
 
@@ -115,10 +111,9 @@ export default function AdminDashboard() {
         </Alert>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <StatCard title="Total Students" value={stats.totalStudents} icon={Users} changeText="+5 from last month" />
             <StatCard title="Total Teachers" value={stats.totalTeachers} icon={UserPlus} changeText="+1 from last month" />
-            <StatCard title="Active Courses" value={stats.activeCourses} icon={BookOpen} changeText="+2 from last semester" />
             <StatCard title="Exams Scheduled" value={stats.examsScheduled} icon={ClipboardCheck} changeText="+3 this quarter" />
           </div>
 
