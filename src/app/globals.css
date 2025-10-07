@@ -101,7 +101,7 @@ body {
 }
 
 .shepherd-title {
-  color: hsl(var(--card-foreground));
+  color: hsl(var(--primary));
   font-weight: 600;
 }
 
