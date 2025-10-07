@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { HelpGuider } from '@/components/help-guider';
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('admin');
@@ -63,19 +65,19 @@ export default function AdminLoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="mx-auto w-full max-w-sm shadow-lg">
+      <Card id="login-card" className="mx-auto w-full max-w-sm shadow-lg">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Logo />
           </div>
-          <CardTitle className="text-2xl font-headline">Admin Panel</CardTitle>
+          <CardTitle className="text-2xl font-headline">Administration Login</CardTitle>
           <CardDescription>
             Enter your credentials to access the admin dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="grid gap-4">
-            <div className="grid gap-2">
+            <div id="username-field" className="grid gap-2">
               <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
@@ -86,7 +88,7 @@ export default function AdminLoginPage() {
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
-            <div className="grid gap-2">
+            <div id="password-field" className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
@@ -115,7 +117,7 @@ export default function AdminLoginPage() {
             {error && (
               <p className="text-destructive text-sm text-center">{error}</p>
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button id="signin-button" type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>
@@ -127,6 +129,7 @@ export default function AdminLoginPage() {
           </div>
         </CardContent>
       </Card>
+      <HelpGuider />
     </div>
   );
 }

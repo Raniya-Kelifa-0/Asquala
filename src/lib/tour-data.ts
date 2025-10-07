@@ -66,6 +66,29 @@ export const tourData: Record<string, any[]> = {
       buttons: finalButton,
     }
   ],
+  "/login/admin": [
+    {
+      id: 'admin-login-welcome',
+      title: 'Admin Login',
+      text: 'This is the secure login for the administration panel. For this demo, credentials have been pre-filled for you.',
+      attachTo: { element: '#login-card', on: 'top' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'admin-login-fields',
+      title: 'Enter Credentials',
+      text: 'Enter your assigned username and password here. The demo password is "password".',
+      attachTo: { element: '#username-field', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'admin-login-submit',
+      title: 'Sign In',
+      text: 'Click here to access the dashboard after entering your credentials.',
+      attachTo: { element: '#signin-button', on: 'bottom' },
+      buttons: finalButton,
+    }
+  ],
   // --- Admin Tours ---
   "/admin/students": [
     {

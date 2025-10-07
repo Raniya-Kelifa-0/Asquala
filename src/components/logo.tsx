@@ -14,8 +14,8 @@ export default function Logo({ className }: { className?: string }) {
       <Image
         src="/asq.png"
         alt="Asquala Logo"
-        width={60}
-        height={60}
+        width={40}
+        height={40}
         className={cn("object-contain transition-all duration-300", className)}
         priority
       />
