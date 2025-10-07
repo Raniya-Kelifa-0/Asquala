@@ -102,12 +102,17 @@ export default {
             boxShadow: '0 0 0 10px hsl(var(--primary) / 0)',
           },
         },
+        'fade-out': {
+          '0%': { opacity: '1' },
+          '100%': { opacity: '0' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         gradient: 'gradient 6s ease infinite',
         pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'fade-out': 'fade-out 1s ease-out forwards',
       },
     },
   },

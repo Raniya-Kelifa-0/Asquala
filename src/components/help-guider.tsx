@@ -12,14 +12,14 @@ import { cn } from "@/lib/utils";
 export function HelpGuider() {
   const pathname = usePathname();
   const activeTourRef = useRef<Shepherd.Tour | null>(null);
+  const [showBubble, setShowBubble] = useState(false);
+  const [isBubbleVisible, setIsBubbleVisible] = useState(false);
 
   const startTour = (isAutomatic = false) => {
-    // If a tour is already active, don't start a new one
     if (activeTourRef.current && activeTourRef.current.isActive()) {
       activeTourRef.current.cancel();
     }
 
-    // Find the most specific tour for the current path
     const matchingPath = Object.keys(tourData)
       .filter(path => pathname.startsWith(path))
       .sort((a, b) => b.length - a.length)[0];
@@ -27,11 +27,9 @@ export function HelpGuider() {
     const tourSteps = tourData[matchingPath];
 
     if (!tourSteps) {
-      // No tour for this page, so do nothing.
       return;
     }
     
-    // For automatic tours, check if it has been seen before
     const tourKey = `tour-seen-${matchingPath}`;
     if (isAutomatic) {
         const hasTourBeenSeen = localStorage.getItem(tourKey);
@@ -69,10 +67,8 @@ export function HelpGuider() {
       activeTourRef.current = null;
     });
     
-    // Check if all elements for the tour are present on the page
     const allElementsExist = tourSteps.every(step => document.querySelector(step.attachTo.element));
     if (allElementsExist) {
-        // A small delay to ensure the DOM is fully ready, especially on initial load
         setTimeout(() => tour.start(), 500);
     } else {
         console.warn("Shepherd tour could not start because some tour elements were not found on the page.");
@@ -80,19 +76,31 @@ export function HelpGuider() {
     }
   };
 
-  // Effect for handling tour lifecycle on path changes
   useEffect(() => {
-    // When path changes, cancel any active tour
+    setIsBubbleVisible(true);
+    const bubbleTimer = setTimeout(() => {
+      setShowBubble(true);
+    }, 1000);
+
+    const fadeTimer = setTimeout(() => {
+      setShowBubble(false);
+    }, 7000);
+
+    const visibilityTimer = setTimeout(() => {
+      setIsBubbleVisible(false);
+    }, 8000);
+
     if (activeTourRef.current && activeTourRef.current.isActive()) {
       activeTourRef.current.cancel();
     }
 
-    // Start the new tour automatically after a short delay
-    const timeoutId = setTimeout(() => startTour(true), 500);
+    const tourTimeoutId = setTimeout(() => startTour(true), 500);
 
     return () => {
-      clearTimeout(timeoutId);
-      // Final cleanup when the component unmounts
+      clearTimeout(tourTimeoutId);
+      clearTimeout(bubbleTimer);
+      clearTimeout(fadeTimer);
+      clearTimeout(visibilityTimer);
       if (activeTourRef.current && activeTourRef.current.isActive()) {
         activeTourRef.current.cancel();
       }
@@ -100,17 +108,26 @@ export function HelpGuider() {
   }, [pathname]);
 
   return (
-    <Button
-      variant="outline"
-      size="icon"
-      className={cn(
-        "fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50",
-        "animate-pulse" // Apply the pulse animation
+    <div className="fixed bottom-6 right-6 z-50 flex items-end gap-2">
+      {isBubbleVisible && (
+        <div
+          className={cn(
+            "p-3 rounded-lg shadow-lg bg-card border text-sm text-foreground transition-opacity duration-500",
+            showBubble ? "opacity-100" : "opacity-0 animate-fade-out"
+          )}
+        >
+          <p>Need a tour? <span className="font-semibold text-primary">Click me!</span></p>
+        </div>
       )}
-      onClick={() => startTour(false)}
-      aria-label="Start interactive tour"
-    >
-      <HelpCircle className="h-7 w-7 text-primary" />
-    </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className="h-14 w-14 rounded-full shadow-lg animate-pulse"
+        onClick={() => startTour(false)}
+        aria-label="Start interactive tour"
+      >
+        <HelpCircle className="h-7 w-7 text-primary" />
+      </Button>
+    </div>
   );
 }
