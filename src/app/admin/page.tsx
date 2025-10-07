@@ -121,14 +121,11 @@ export default function AdminDashboard() {
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card className="lg:col-span-2">
-                <CardHeader className="flex flex-row items-center justify-between">
+                <CardHeader>
                     <div>
                         <CardTitle>Recent Activity</CardTitle>
                         <CardDescription>Newest members of the school community.</CardDescription>
                     </div>
-                     <Button variant="ghost" asChild>
-                        <Link href="/admin/students">View All <ArrowRight className="ml-2 h-4 w-4"/></Link>
-                    </Button>
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
