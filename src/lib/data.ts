@@ -144,38 +144,1158 @@ export let user = users.find(u => u.role === 'student')!; // Default user for so
 
 // --- COURSES & PROGRESS ---
 export const courses: Course[] = [
-  {
-    id: 'eng6', grade: 6, title: 'English', description: 'Develop English skills.', category: 'Languages', image: 'https://picsum.photos/seed/eng6/600/400',
-    lessons: [{ id: 'eng6-1', title: 'Reading Comprehension', content: '...' }, { id: 'eng6-2', title: 'Grammar', content: '...' }],
-  },
-  {
-    id: 'math6', grade: 6, title: 'Mathematics', description: 'Key mathematical concepts.', category: 'Mathematics', image: 'https://picsum.photos/seed/math6/600/400',
-    lessons: [{ id: 'math6-1', title: 'Arithmetic', content: '...' }, { id: 'math6-2', title: 'Geometry', content: '...' }],
-  },
-  {
-    id: 'sci6', grade: 6, title: 'General Science', description: 'Explore the natural world.', category: 'Science', image: 'https://picsum.photos/seed/sci6/600/400',
-    lessons: [{ id: 'sci6-1', title: 'Ecosystems', content: '...' }],
-  },
-  {
-    id: 'ss6', grade: 6, title: 'Social Studies', description: 'Learn about societies.', category: 'Social Studies', image: 'https://picsum.photos/seed/ss6/600/400',
-    lessons: [{ id: 'ss6-1', title: 'Ancient Civilizations', content: '...' }],
-  },
-  {
-    id: 'phy8', grade: 8, title: 'Physics', description: 'Fundamentals of physics.', category: 'Science', image: 'https://picsum.photos/seed/phy8/600/400',
-    lessons: [{ id: 'phy8-1', title: 'Newton\'s Laws', content: '...' }],
-  },
-  {
-    id: 'chem8', grade: 8, title: 'Chemistry', description: 'Intro to chemical reactions.', category: 'Science', image: 'https://picsum.photos/seed/chem8/600/400',
-    lessons: [{ id: 'chem8-1', title: 'The Periodic Table', content: '...' }],
-  },
-  {
-    id: 'cs11', grade: 11, title: 'Computer Science', description: 'Intro to programming.', category: 'Computer Science', image: 'https://picsum.photos/seed/cs11/600/400',
-    lessons: [{ id: 'cs11-1', title: 'Algorithms', content: '...' }],
-  },
-  {
-    id: 'econ12', grade: 12, title: 'Economics', description: 'Macro and microeconomics.', category: 'Social Studies', image: 'https://picsum.photos/seed/econ12/600/400',
-    lessons: [{ id: 'econ12-1', title: 'Supply and Demand', content: '...' }],
-  },
+    {
+        "id": "c1cfc4ca-a8b8-47d6-9710-2cf1daa94332",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "cd5afae5-73d9-4294-b2c7-19f6d550e988",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "fed7971e-3294-4d8d-81f5-09a30e655197",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum elective subject for Grade 12",
+        "category": "Elective",
+        "image": "https://picsum.photos/seed/Afan-Oromo-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "6b0d7032-3b62-4bfe-be27-2f2b95cd03a1",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "5988eedc-7308-4dc2-a56a-90d727ea7e3c",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum elective subject for Grade 11",
+        "category": "Elective",
+        "image": "https://picsum.photos/seed/Afan-Oromo-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "331a74af-9f1b-4a40-a0db-b55334f77973",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "8ba5c82d-e2fb-412d-a317-e6b32ae281d5",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "50228a4f-5ee7-4c9e-afc2-f6096b6b974f",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "0ed22936-4b4b-40f0-a1ff-6528570a6720",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "4fe6398d-ece9-4a57-b442-bf3f7b82053c",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "f4e0a94a-a739-49bd-98db-7b64213e80f8",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "63d2164b-c6f4-4907-a5ae-220a50ba99a6",
+        "title": "Afan Oromo",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Afan-Oromo-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "32fc6000-7fe8-4fc7-a64d-c229c4626b19",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "43ef77d9-8638-4e39-bd28-04b1d9e6dd7b",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "8d77668c-f929-4d3f-a7fe-12f938d04ae8",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "58cde9d0-74a8-40b1-a664-166c0401a7c0",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "bcdd2411-9ba9-4c75-81dd-98350c0ba0d7",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "259bbd0d-18f2-4773-ba7b-e93a408183cb",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "1ec90b0f-482c-40d3-b8ef-08b0aa083805",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum elective subject for Grade 12",
+        "category": "Elective",
+        "image": "https://picsum.photos/seed/Amharic-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "bd9b0330-f918-40a9-8bc4-c803280ab59a",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum elective subject for Grade 11",
+        "category": "Elective",
+        "image": "https://picsum.photos/seed/Amharic-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "5b1def54-a5fc-4e20-95db-a45b78345599",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "ce93066c-2deb-4caa-ac9a-70ea7607e3bf",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "3cfe7c1e-b8e7-4ef0-9b36-4735debd6863",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "5cd016a9-8bef-40f5-b5f7-621110198fd5",
+        "title": "Amharic",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Amharic-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "d29c257a-a32b-4633-bca1-4d0257f9c4ef",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum natural science subject for Grade 11",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Biology-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "c77816a1-f017-4890-9c36-1b1d36394bab",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Biology-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "2d0c77bb-b729-45c9-8c37-aa6fd69c2618",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Biology-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "15341ce6-4463-4cda-84e7-213e8dfb237f",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Biology-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "47aac921-cd3c-4ae4-a0ce-339dc8d7f2f4",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Biology-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "bd17ff2c-13d6-4bea-b0af-e4cb63c66b86",
+        "title": "Biology",
+        "description": "Ethiopian Curriculum natural science subject for Grade 12",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Biology-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "149e284d-90b0-45eb-adbb-6bacb14cbc83",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Chemistry-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "f03eb236-be93-4c07-b8b7-75fafe26e9c9",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum natural science subject for Grade 11",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Chemistry-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "1c061b79-d382-41f3-b66c-c764bc3dada3",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum natural science subject for Grade 12",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Chemistry-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "eb764782-278e-4c61-acbb-73a7035990a6",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Chemistry-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "7515227d-eae2-47f7-9e8b-7ea3bde899ee",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Chemistry-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "5d885e6b-9833-488a-8e4e-9f76f550bb24",
+        "title": "Chemistry",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Chemistry-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "9ae0bfd0-b1a9-4e3f-8f33-96e84eb55e7f",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "4cd54fbc-1ce1-40d2-a6f9-c3ffe6938a8e",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum common subject for Grade 11",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Civics-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "193f6eb1-722f-4f62-aec5-74d3633be510",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum common subject for Grade 12",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Civics-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "bbb38435-7f61-49e8-8309-cb3e2e933ef4",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "28662b28-d09c-4143-99fa-1e5f53330449",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "4abd9d10-1ef8-4d90-aab2-85a4ca2a19ec",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "4991c4f7-6817-4bc5-8c70-3aff0be159d7",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "1ba22aed-bbec-4d6a-817e-fa7ea8e8b9d6",
+        "title": "Civics and Ethical Education",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Civics-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "e88c7bea-1c7e-4a19-ac41-50f05edb6e70",
+        "title": "Economics",
+        "description": "Ethiopian Curriculum social science subject for Grade 11",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/Economics-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "3df65ffe-5387-4df5-bf8d-614a7b6cbcb0",
+        "title": "Economics",
+        "description": "Ethiopian Curriculum social science subject for Grade 12",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/Economics-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "e227b294-d9b2-4709-aabb-1aa3de74c708",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "31445ba0-9fcf-4cd7-96bd-af497af4c446",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "462c20b2-ec36-449e-b0c4-e7d47ced45d2",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "4d8df2b3-af76-429c-a78f-2f4313d19e1a",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "194aac8a-8f32-4706-a3a3-352115dd1fcb",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "06821dba-9c33-4796-aec8-34b9a931e4e0",
+        "title": "English",
+        "description": "Ethiopian Curriculum common subject for Grade 12",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/English-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "57d942aa-36eb-4d51-93f2-6335a803155b",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "13f31c58-5fb1-4689-b3e4-899a41021ef4",
+        "title": "English",
+        "description": "Ethiopian Curriculum common subject for Grade 11",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/English-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "3d42de27-8d69-49b5-b2f1-82a9dcb5c395",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "0e28846d-5149-4095-b0fd-01a59d9cc254",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "a2cd1796-7f98-49f6-aa9f-968ff6bf5111",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "edfab616-119c-49f0-bd8d-6443daec437b",
+        "title": "English",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/English-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "4d558c01-aca0-4b75-86c1-31b1c20135c5",
+        "title": "Environmental Science",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Environmental-Science-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "2dcc061c-5828-4eb5-a42e-8531bbd727df",
+        "title": "Environmental Science",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Environmental-Science-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "f0bb6a19-5287-44f9-a97f-8af9337297e0",
+        "title": "Environmental Science",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Environmental-Science-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "3f386398-6009-4128-a34f-8e282680f974",
+        "title": "Environmental Science",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Environmental-Science-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "9aacdd43-3ea6-4e1b-8b22-abd6c22e9593",
+        "title": "General Business",
+        "description": "Ethiopian Curriculum social science subject for Grade 12",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/General-Business-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "c5b3710f-6e5a-4da8-b0d5-12712b8360b0",
+        "title": "General Business",
+        "description": "Ethiopian Curriculum social science subject for Grade 11",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/General-Business-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "073fdec7-39b3-4935-bc9e-37c68266729a",
+        "title": "General Science",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/General-Science-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "535edadd-5cc6-4e57-b9e1-b8554e6cdade",
+        "title": "General Science",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/General-Science-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "ae30469c-0f75-4239-9550-967941b3e81e",
+        "title": "Geography",
+        "description": "Ethiopian Curriculum social science subject for Grade 11",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/Geography-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "0bea78f8-a5d9-4015-9651-aba341ac248d",
+        "title": "Geography",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Geography-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "26044837-3f99-4ed9-a86c-a24283ad4ee8",
+        "title": "Geography",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Geography-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "0128da53-c8e2-4ec3-ae14-7206714a0e3e",
+        "title": "Geography",
+        "description": "Ethiopian Curriculum social science subject for Grade 12",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/Geography-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "395efa72-d2fa-448f-9f4f-20fe68601345",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "d1c18a1a-7a66-4da0-9160-a0a81d160d08",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "708f902d-60a9-4c16-9060-53176c850b67",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "65ba168f-8b00-44d4-9539-6eb8b65af2d5",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "6d9bf8d3-3dfa-48b6-9232-be9cd49d0e18",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "11feaeb7-9797-400b-a6da-1b9c60a22bc7",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum common subject for Grade 12",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Health-PE-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "aea4bdce-95ce-482d-ad6f-68c4ac11f79c",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "a3cd7b43-83ad-40c5-b254-17b976dfeb0b",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "6c86017e-33f0-45e8-b691-788660f00563",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "aa960f8a-4a0f-4330-929f-cbd997aa90fa",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum common subject for Grade 11",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Health-PE-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "e35506ae-4411-405a-9048-55461addbf17",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "cf4ad41c-6283-4817-af3b-11b9365e1975",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "a61b9187-3dc2-45de-8ad9-8449e3e1022a",
+        "title": "History",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/History-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "94900f21-dfe4-4bf2-bb3f-be80f46e01ca",
+        "title": "History",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/History-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "8064d121-8468-4539-a64c-e679c30ef496",
+        "title": "History",
+        "description": "Ethiopian Curriculum social science subject for Grade 11",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/History-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "f253f93c-09eb-443a-b93c-c4796ba56b9b",
+        "title": "History",
+        "description": "Ethiopian Curriculum social science subject for Grade 12",
+        "category": "Social Science",
+        "image": "https://picsum.photos/seed/History-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "155f04d0-4cdf-456e-ac6c-085e0b893913",
+        "title": "Information Technology (IT)",
+        "description": "Ethiopian Curriculum common subject for Grade 11",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/IT-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "49103b76-807c-4e6f-807b-17404465b04e",
+        "title": "Information Technology (IT)",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/IT-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "670405cb-669d-4e2c-b3e2-4614c8a8ad5e",
+        "title": "Information Technology (IT)",
+        "description": "Ethiopian Curriculum common subject for Grade 12",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/IT-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "99a47029-d31c-4818-87ff-b7f04d55a335",
+        "title": "Information Technology (IT)",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/IT-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "cea7f0a5-09d4-4bbc-890f-ed462d0aa94d",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "1c5999bc-3d69-47ea-9586-2458b2169a6e",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "2cd0c686-a6bc-4e01-8907-473fa26781ab",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "dd51fe7b-cc9c-4d23-b803-284468778cd5",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "f7e47e57-2227-47ac-b3e9-85912cc39550",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "1e8fb0e9-2817-4c65-8463-590b181ca46a",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "3dc473df-f6bf-487a-9d12-3b0ebdf675c8",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "8c47bcc9-0f5c-4a6b-84fa-33f10e0fde04",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "86277139-2d2b-4948-8b3a-263b2f5ac045",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum common subject for Grade 11",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Mathematics-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "f3f42b2b-b118-48e2-99d4-0c3edf6c6ebf",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "8dd78ae5-0ba2-41ef-aaac-d8847a167259",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum common subject for Grade 12",
+        "category": "Common",
+        "image": "https://picsum.photos/seed/Mathematics-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "81a2fc22-ac97-4eda-8ed0-65a65c627bb3",
+        "title": "Mathematics",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Mathematics-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "856f87b4-e2f7-45ad-bb7d-303977e3c09f",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "e674b47d-6362-41fc-b4a5-acb038de4121",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "5015c37d-b15e-4551-b228-e4712208ec29",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "03989aa9-95e4-4500-b437-e93fecf49b83",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "c7cb9992-f1ff-43ce-a3d8-4cb96f76ec71",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "4000d001-33cf-43a8-a311-caa8e4787026",
+        "title": "Moral Education",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Moral-Education-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "ec00e284-a15c-406c-9d43-6b374e5eb061",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 3",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-3/600/400",
+        "grade": 3,
+        "lessons": []
+    },
+    {
+        "id": "25d10f1e-cbf0-4637-97db-1cde2b83846e",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 2",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-2/600/400",
+        "grade": 2,
+        "lessons": []
+    },
+    {
+        "id": "ac4a03f1-f87b-4f87-8b97-cde8f62d23e9",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "6f66f0c7-03ac-45e0-aa34-72057435adcf",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 4",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-4/600/400",
+        "grade": 4,
+        "lessons": []
+    },
+    {
+        "id": "67369253-7beb-4e5c-b184-b43e0f5e77cf",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "87a81a86-342c-48fd-9663-72f089c3e4fe",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "3e70025d-1e99-4e6f-819b-88a9b4f71909",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 1",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-1/600/400",
+        "grade": 1,
+        "lessons": []
+    },
+    {
+        "id": "19825971-e3e2-45ff-b79c-57a19214bd60",
+        "title": "Performing & Visual Art",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Art-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "45e523a2-75fc-4336-9d17-e965a08c9bd9",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum natural science subject for Grade 11",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Physics-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "44e00aa5-035e-4b73-924e-51ad7ff55a65",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Physics-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "52469b40-97d2-4940-b6a7-b49964dac569",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum subject for Grade 10",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Physics-10/600/400",
+        "grade": 10,
+        "lessons": []
+    },
+    {
+        "id": "99fe2a5e-295c-4ad1-bf04-5fca089dfd8a",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum subject for Grade 9",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Physics-9/600/400",
+        "grade": 9,
+        "lessons": []
+    },
+    {
+        "id": "8d771d88-4674-4a2e-8e67-eb6a7f49a6d4",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum natural science subject for Grade 12",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Physics-12/600/400",
+        "grade": 12,
+        "lessons": []
+    },
+    {
+        "id": "a2b55dd7-ee31-4ce0-8ec6-33cab4b112a5",
+        "title": "Physics",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Physics-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "de82f028-1ccb-4a24-90ee-75c06cb35bd5",
+        "title": "Social Studies",
+        "description": "Ethiopian Curriculum subject for Grade 5",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Social-Studies-5/600/400",
+        "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "72defc30-4ba9-418e-a7eb-82c67d8ef14e",
+        "title": "Social Studies",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Social-Studies-6/600/400",
+        "grade": 6,
+        "lessons": []
+    },
+    {
+        "id": "82242314-3fa5-419e-99a5-84437877b1d1",
+        "title": "Social Studies (History & Geography)",
+        "description": "Ethiopian Curriculum subject for Grade 7",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Social-Studies-7/600/400",
+        "grade": 7,
+        "lessons": []
+    },
+    {
+        "id": "06f6d758-1832-43d6-a0a8-bf0c663d7330",
+        "title": "Social Studies (History & Geography)",
+        "description": "Ethiopian Curriculum subject for Grade 8",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Social-Studies-8/600/400",
+        "grade": 8,
+        "lessons": []
+    },
+    {
+        "id": "254497fa-5af1-4a7f-ae08-643e1d4f363c",
+        "title": "Technical Drawing",
+        "description": "Ethiopian Curriculum natural science subject for Grade 11",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Technical-Drawing-11/600/400",
+        "grade": 11,
+        "lessons": []
+    },
+    {
+        "id": "0456e87d-2694-4084-9141-a0cff164370f",
+        "title": "Technical Drawing",
+        "description": "Ethiopian Curriculum natural science subject for Grade 12",
+        "category": "Natural Science",
+        "image": "https://picsum.photos/seed/Technical-Drawing-12/600/400",
+        "grade": 12,
+        "lessons": []
+    }
 ];
 
 export const userProgress: UserProgress = {

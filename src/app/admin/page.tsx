@@ -138,7 +138,12 @@ export default function AdminDashboard() {
                                     </Avatar>
                                     <div>
                                         <p className="font-semibold">{user.name}</p>
-                                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                          {user.role === 'student'
+                                            ? `${user.grade || ''}, Section ${user.section || ''}`
+                                            : `Teaches ${Array.isArray(user.subjects) ? user.subjects[0] : user.subjects}`
+                                          }
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="text-right">
