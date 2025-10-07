@@ -26,8 +26,8 @@ const teachers: User[] = [
     subjects: ['Mathematics', 'Social Studies'],
     classestaught: ['Grade 7', 'Grade 8'],
     phone_number: '0912345678',
-    homeroom_grade: 'Grade 7',
-    homeroom_section: 'B',
+    homeroom_grade: 'Grade 8',
+    homeroom_section: 'A',
     registrationDate: '2024-09-01T08:00:00Z',
   },
   { 
@@ -71,7 +71,7 @@ const teachers: User[] = [
     subjects: ['English', 'Social Studies', 'History'],
     classestaught: ['Grade 6', 'Grade 7'],
     phone_number: '0933445566',
-    homeroom_grade: 'Grade 6',
+    homeroom_grade: 'Grade 7',
     homeroom_section: 'A',
     registrationDate: '2024-04-01T14:00:00Z',
   },
@@ -109,126 +109,52 @@ const teachers: User[] = [
 
 const students: User[] = [
   // Grade 1
-  {
-    id: 'user-student-g1-1', name: 'Amena Ali', email: 'a.ali@asquala.edu', username: 'amena.a',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Amena%20Ali', role: 'student',
-    studentid: 'ASQ-G1-001', grade: 'Grade 1', section: 'A', averagescore: 85,
-    homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911010101'], registrationDate: '2024-09-01T09:00:00Z'
-  },
+  { id: 'user-student-g1-1', name: 'Amena Ali', role: 'student', grade: 'Grade 1', section: 'A', averagescore: 85, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911010101'], registrationDate: '2024-09-01T09:00:00Z' },
+  { id: 'user-student-g1-2', name: 'Leul Kassaye', role: 'student', grade: 'Grade 1', section: 'A', averagescore: 89, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911010102'], registrationDate: '2024-09-01T09:01:00Z' },
+  { id: 'user-student-g1-3', name: 'Betelhem Girma', role: 'student', grade: 'Grade 1', section: 'B', averagescore: 91, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911010103'], registrationDate: '2024-09-01T09:02:00Z' },
   // Grade 2
-  {
-    id: 'user-student-g2-1', name: 'Biniam Kassahun', email: 'b.kassahun@asquala.edu', username: 'biniam.k',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Biniam%20Kassahun', role: 'student',
-    studentid: 'ASQ-G2-001', grade: 'Grade 2', section: 'A', averagescore: 88,
-    homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911020202'], registrationDate: '2024-09-01T09:05:00Z'
-  },
+  { id: 'user-student-g2-1', name: 'Biniam Kassahun', role: 'student', grade: 'Grade 2', section: 'A', averagescore: 88, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911020202'], registrationDate: '2024-09-01T09:05:00Z' },
+  { id: 'user-student-g2-2', name: 'Mahlet Tadesse', role: 'student', grade: 'Grade 2', section: 'A', averagescore: 92, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911020203'], registrationDate: '2024-09-01T09:06:00Z' },
+  { id: 'user-student-g2-3', name: 'Yared Lemma', role: 'student', grade: 'Grade 2', section: 'B', averagescore: 84, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911020204'], registrationDate: '2024-09-01T09:07:00Z' },
   // Grade 3
-  {
-    id: 'user-student-g3-1', name: 'Eden Fikru', email: 'e.fikru@asquala.edu', username: 'eden.f',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Eden%20Fikru', role: 'student',
-    studentid: 'ASQ-G3-001', grade: 'Grade 3', section: 'A', averagescore: 91,
-    homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911030303'], registrationDate: '2024-09-01T09:10:00Z'
-  },
+  { id: 'user-student-g3-1', name: 'Eden Fikru', role: 'student', grade: 'Grade 3', section: 'A', averagescore: 91, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911030303'], registrationDate: '2024-09-01T09:10:00Z' },
+  { id: 'user-student-g3-2', name: 'Fraol Getnet', role: 'student', grade: 'Grade 3', section: 'A', averagescore: 87, homeroomteacher: 'Bereket Tadesse', guardian_phone_number: ['0911030304'], registrationDate: '2024-09-01T09:11:00Z' },
   // Grade 4
-  {
-    id: 'user-student-g4-1', name: 'Filimon Gebre', email: 'f.gebre@asquala.edu', username: 'filimon.g',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Filimon%20Gebre', role: 'student',
-    studentid: 'ASQ-G4-001', grade: 'Grade 4', section: 'A', averagescore: 82,
-    homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911040404'], registrationDate: '2024-09-01T09:15:00Z'
-  },
+  { id: 'user-student-g4-1', name: 'Filimon Gebre', role: 'student', grade: 'Grade 4', section: 'A', averagescore: 82, homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911040404'], registrationDate: '2024-09-01T09:15:00Z' },
+  { id: 'user-student-g4-2', name: 'Meron Belay', role: 'student', grade: 'Grade 4', section: 'A', averagescore: 90, homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911040405'], registrationDate: '2024-09-01T09:16:00Z' },
+  { id: 'user-student-g4-3', name: 'Abel Moges', role: 'student', grade: 'Grade 4', section: 'B', averagescore: 88, homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911040406'], registrationDate: '2024-09-01T09:17:00Z' },
   // Grade 5
-  {
-    id: 'user-student-g5-1', name: 'Hawani Nasir', email: 'h.nasir@asquala.edu', username: 'hawani.n',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Hawani%20Nasir', role: 'student',
-    studentid: 'ASQ-G5-001', grade: 'Grade 5', section: 'A', averagescore: 93,
-    homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911050505'], registrationDate: '2024-09-01T09:20:00Z'
-  },
+  { id: 'user-student-g5-1', name: 'Hawani Nasir', role: 'student', grade: 'Grade 5', section: 'A', averagescore: 93, homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911050505'], registrationDate: '2024-09-01T09:20:00Z' },
+  { id: 'user-student-g5-2', name: 'Surafel Solomon', role: 'student', grade: 'Grade 5', section: 'A', averagescore: 86, homeroomteacher: 'Tigist Wondimu', guardian_phone_number: ['0911050506'], registrationDate: '2024-09-01T09:21:00Z' },
   // Grade 6
-  { 
-    id: 'user-student-1', name: 'Lensa Mohammed', email: 'l.mohammed@asquala.edu', username: 'lensa',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Lensa%20Mohammed', role: 'student',
-    studentid: 'ASQ-006', grade: 'Grade 6', section: 'A', averagescore: 88,
-    homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0911112233'], registrationDate: '2024-09-06T09:00:00Z',
-  },
-   { 
-    id: 'user-student-2', name: 'Samuel Alemu', email: 's.alemu@asquala.edu', username: 'samuel.a',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Samuel%20Alemu', role: 'student',
-    studentid: 'ASQ-010', grade: 'Grade 6', section: 'A', averagescore: 92,
-    homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0912987654'], registrationDate: '2024-09-06T09:01:00Z',
-  },
+  { id: 'user-student-g6-1', name: 'Lensa Mohammed', role: 'student', grade: 'Grade 6', section: 'A', averagescore: 88, homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0911112233'], registrationDate: '2024-09-06T09:00:00Z' },
+  { id: 'user-student-g6-2', name: 'Samuel Alemu', role: 'student', grade: 'Grade 6', section: 'A', averagescore: 92, homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0912987654'], registrationDate: '2024-09-06T09:01:00Z' },
+  { id: 'user-student-g6-3', name: 'Hirut Worku', role: 'student', grade: 'Grade 6', section: 'B', averagescore: 81, homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0911060607'], registrationDate: '2024-09-06T09:02:00Z' },
   // Grade 7
-  { 
-    id: 'user-student-3', name: 'Yonas Getachew', email: 'y.getachew@asquala.edu', username: 'yonas.g',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Yonas%20Getachew', role: 'student',
-    studentid: 'ASQ-007', grade: 'Grade 7', section: 'A', averagescore: 91,
-    homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0922223344'], registrationDate: '2024-09-06T09:05:00Z',
-  },
-  { 
-    id: 'user-student-4', name: 'Sara Belay', email: 's.belay@asquala.edu', username: 'sara.b',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Sara%20Belay', role: 'student',
-    studentid: 'ASQ-008', grade: 'Grade 7', section: 'B', averagescore: 85,
-    homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0933334455'], registrationDate: '2024-09-06T09:10:00Z',
-  },
+  { id: 'user-student-g7-1', name: 'Yonas Getachew', role: 'student', grade: 'Grade 7', section: 'A', averagescore: 91, homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0922223344'], registrationDate: '2024-09-06T09:05:00Z' },
+  { id: 'user-student-g7-2', name: 'Sara Belay', role: 'student', grade: 'Grade 7', section: 'B', averagescore: 85, homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0933334455'], registrationDate: '2024-09-06T09:10:00Z' },
+  { id: 'user-student-g7-3', name: 'Daniel Mesfin', role: 'student', grade: 'Grade 7', section: 'A', averagescore: 89, homeroomteacher: 'Fatuma Ahmed', guardian_phone_number: ['0911070708'], registrationDate: '2024-09-06T09:06:00Z' },
   // Grade 8
-  { 
-    id: 'user-student-5', name: 'Genet Kebede', email: 'g.kebede@asquala.edu', username: 'genet.k',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Genet%20Kebede', role: 'student',
-    studentid: 'ASQ-002', grade: 'Grade 8', section: 'A', averagescore: 76,
-    homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0912345679'], registrationDate: '2024-09-02T09:15:00Z',
-  },
-  {
-    id: 'user-student-6', name: 'Dawit Lemma', email: 'd.lemma@asquala.edu', username: 'dawit.l',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Dawit%20Lemma', role: 'student',
-    studentid: 'ASQ-004', grade: 'Grade 8', section: 'B', averagescore: 85,
-    homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0912345681'], registrationDate: '2024-09-04T11:00:00Z',
-  },
+  { id: 'user-student-g8-1', name: 'Genet Kebede', role: 'student', grade: 'Grade 8', section: 'A', averagescore: 76, homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0912345679'], registrationDate: '2024-09-02T09:15:00Z' },
+  { id: 'user-student-g8-2', name: 'Dawit Lemma', role: 'student', grade: 'Grade 8', section: 'A', averagescore: 85, homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0912345681'], registrationDate: '2024-09-04T11:00:00Z' },
+  { id: 'user-student-g8-3', name: 'Feven Teshome', role: 'student', grade: 'Grade 8', section: 'B', averagescore: 94, homeroomteacher: 'Eyob Tesfaye', guardian_phone_number: ['0911080809'], registrationDate: '2024-09-02T09:16:00Z' },
   // Grade 9
-  { 
-    id: 'user-student-7', name: 'Mekdes Hailu', email: 'm.hailu@asquala.edu', username: 'mekdes.h',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Mekdes%20Hailu', role: 'student',
-    studentid: 'ASQ-009', grade: 'Grade 9', section: 'A', averagescore: 95,
-    homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0944445566'], registrationDate: '2024-09-06T09:15:00Z',
-  },
-   { 
-    id: 'user-student-8', name: 'Abel Cheru', email: 'a.cheru@asquala.edu', username: 'abel.c',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Abel%20Cheru', role: 'student',
-    studentid: 'ASQ-011', grade: 'Grade 9', section: 'A', averagescore: 78,
-    homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911876543'], registrationDate: '2024-09-06T09:16:00Z',
-  },
+  { id: 'user-student-g9-1', name: 'Mekdes Hailu', role: 'student', grade: 'Grade 9', section: 'A', averagescore: 95, homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0944445566'], registrationDate: '2024-09-06T09:15:00Z' },
+  { id: 'user-student-g9-2', name: 'Abel Cheru', role: 'student', grade: 'Grade 9', section: 'A', averagescore: 78, homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911876543'], registrationDate: '2024-09-06T09:16:00Z' },
+  { id: 'user-student-g9-3', name: 'Rediet Assefa', role: 'student', grade: 'Grade 9', section: 'B', averagescore: 88, homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911090910'], registrationDate: '2024-09-06T09:17:00Z' },
   // Grade 10
-  {
-    id: 'user-student-g10-1', name: 'Kalkidan Assefa', email: 'k.assefa@asquala.edu', username: 'kalkidan.a',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Kalkidan%20Assefa', role: 'student',
-    studentid: 'ASQ-G10-001', grade: 'Grade 10', section: 'A', averagescore: 89,
-    homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911101010'], registrationDate: '2024-09-01T10:00:00Z'
-  },
+  { id: 'user-student-g10-1', name: 'Kalkidan Assefa', role: 'student', grade: 'Grade 10', section: 'A', averagescore: 89, homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911101010'], registrationDate: '2024-09-01T10:00:00Z' },
+  { id: 'user-student-g10-2', name: 'Yohannes Girma', role: 'student', grade: 'Grade 10', section: 'B', averagescore: 92, homeroomteacher: 'Abebe Tsegaye', guardian_phone_number: ['0911101011'], registrationDate: '2024-09-01T10:01:00Z' },
   // Grade 11
-  { 
-    id: 'user-student-9', name: 'Liya Tadesse', email: 'l.tadesse@asquala.edu', username: 'liya.t',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Liya%20Tadesse', role: 'student',
-    studentid: 'ASQ-003', grade: 'Grade 11', section: 'Natural', averagescore: 92,
-    homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912345680'], registrationDate: '2024-09-03T10:00:00Z',
-  },
-  {
-    id: 'user-student-g11-2', name: 'Nathnael Solomon', email: 'n.solomon@asquala.edu', username: 'nathnael.s',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Nathnael%20Solomon', role: 'student',
-    studentid: 'ASQ-G11-002', grade: 'Grade 11', section: 'Social', averagescore: 84,
-    homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0911111112'], registrationDate: '2024-09-03T10:05:00Z'
-  },
+  { id: 'user-student-g11-1', name: 'Liya Tadesse', role: 'student', grade: 'Grade 11', section: 'Natural', averagescore: 92, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912345680'], registrationDate: '2024-09-03T10:00:00Z' },
+  { id: 'user-student-g11-2', name: 'Nathnael Solomon', role: 'student', grade: 'Grade 11', section: 'Social', averagescore: 84, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0911111112'], registrationDate: '2024-09-03T10:05:00Z' },
+  { id: 'user-student-g11-3', name: 'Saron Gebre', role: 'student', grade: 'Grade 11', section: 'Natural', averagescore: 88, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0911111113'], registrationDate: '2024-09-03T10:06:00Z' },
   // Grade 12
-  {
-    id: 'user-student-10', name: 'Hanna Berhanu', email: 'h.berhanu@asquala.edu', username: 'hanna.b',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Hanna%20Berhanu', role: 'student',
-    studentid: 'ASQ-005', grade: 'Grade 12', section: 'Social', averagescore: 68,
-    homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912345682'], registrationDate: '2024-09-05T13:45:00Z',
-  },
-  {
-    id: 'user-student-g12-2', name: 'Robel Girma', email: 'r.girma@asquala.edu', username: 'robel.g',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Robel%20Girma', role: 'student',
-    studentid: 'ASQ-G12-002', grade: 'Grade 12', section: 'Natural', averagescore: 96,
-    homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912121212'], registrationDate: '2024-09-05T13:50:00Z'
-  }
+  { id: 'user-student-g12-1', name: 'Hanna Berhanu', role: 'student', grade: 'Grade 12', section: 'Social', averagescore: 68, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912345682'], registrationDate: '2024-09-05T13:45:00Z' },
+  { id: 'user-student-g12-2', name: 'Robel Girma', role: 'student', grade: 'Grade 12', section: 'Natural', averagescore: 96, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912121212'], registrationDate: '2024-09-05T13:50:00Z' },
+  { id: 'user-student-g12-3', name: 'Eyerusalem Tola', role: 'student', grade: 'Grade 12', section: 'Social', averagescore: 79, homeroomteacher: 'Solomon Girma', guardian_phone_number: ['0912121213'], registrationDate: '2024-09-05T13:51:00Z' },
 ];
+
 
 export let users: User[] = [...teachers, ...students, admin];
 export let user = users.find(u => u.role === 'student')!; // Default user for some components
