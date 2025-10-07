@@ -52,7 +52,9 @@ export function HelpGuider() {
 
     const tourStepsWithButtons = tourSteps.map(step => ({
       ...step,
-      buttons: step.buttons ? step.buttons(tour) : [],
+      buttons: step.buttons 
+        ? (typeof step.buttons === 'function' ? step.buttons(tour) : step.buttons)
+        : [],
     }));
 
     tour.addSteps(tourStepsWithButtons);
@@ -69,7 +71,8 @@ export function HelpGuider() {
     // Check if all elements for the tour are present on the page
     const allElementsExist = tourSteps.every(step => document.querySelector(step.attachTo.element));
     if (allElementsExist) {
-        tour.start();
+        // A small delay to ensure the DOM is fully ready, especially on initial load
+        setTimeout(() => tour.start(), 100);
     } else {
         console.warn("Shepherd tour could not start because some tour elements were not found on the page.");
         activeTourRef.current = null;
