@@ -26,7 +26,7 @@ export function HelpGuider() {
     const tourSteps = tourData[matchingPath];
 
     if (!tourSteps) {
-      console.warn("No tour found for this path:", pathname);
+      // No tour for this page, so do nothing.
       return;
     }
     
