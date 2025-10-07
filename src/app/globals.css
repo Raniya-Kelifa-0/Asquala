@@ -1,3 +1,4 @@
+@import "shepherd.js/dist/css/shepherd.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -85,4 +86,61 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Shepherd.js Customizations */
+.shepherd-element {
+  background: hsl(var(--popover));
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.shepherd-header {
+  padding: 1rem 1rem 0.5rem;
+}
+
+.shepherd-title {
+  color: hsl(var(--popover-foreground));
+  font-weight: 600;
+}
+
+.shepherd-text {
+  padding: 0.5rem 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.shepherd-footer {
+  padding: 0.5rem 1rem 1rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.shepherd-button {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.shepherd-button:hover {
+  background: hsl(var(--primary) / 0.9);
+}
+
+.shepherd-button-secondary {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.shepherd-button-secondary:hover {
+    background: hsl(var(--secondary) / 0.8);
+}
+
+
+.shepherd-arrow, .shepherd-arrow:before {
+  display: none;
 }

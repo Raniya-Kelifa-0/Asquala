@@ -1,4 +1,9 @@
 
+import { tourData } from './tour-data';
+
+// This file is DEPRECATED and will be removed.
+// Tour logic is now handled by tour-data.ts and the new HelpGuider component.
+
 interface HelpContent {
   title: string;
   content: string;
