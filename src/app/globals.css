@@ -50,15 +50,15 @@ body {
     --card-foreground: 0 0% 98%;
     --popover: 240 6% 12%;
     --popover-foreground: 0 0% 98%;
-    --primary: 239 56% 69%; /* New Brand Primary (#5e60ce) */
+    --primary: 239 56% 69%; /* Lighter purple for dark mode */
     --primary-foreground: 0 0% 100%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 6% 15%;
+    --secondary-foreground: 0 0% 98%;
     --muted: 240 6% 20%;
     --muted-foreground: 240 4% 65%;
-    --accent: 204 99% 58%; /* New Brand Accent (#01a0f5) */
+    --accent: 204 99% 58%; /* Brighter blue for dark mode */
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 6% 25%;
     --input: 240 6% 25%;
