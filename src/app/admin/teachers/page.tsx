@@ -389,7 +389,7 @@ export default function AdminTeachersPage() {
                         <div className="flex justify-between items-start">
                            <div className="flex items-center gap-4">
                                <Avatar>
-                                   <AvatarImage src={teacher.avatarUrl ?? ''} data-ai-hint="teacher avatar" />
+                                   <AvatarImage src={teacher.avatarurl ?? ''} data-ai-hint="teacher avatar" />
                                    <AvatarFallback>{teacher.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                                </Avatar>
                                <div>

@@ -1,4 +1,3 @@
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { user, announcements } from "@/lib/data"
 import Link from "next/link"
-import { Shield, LayoutDashboard, Bell, User } from "lucide-react"
+import { Shield, LayoutDashboard, Bell, User as UserIcon } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export function UserNav() {
@@ -48,8 +47,11 @@ export function UserNav() {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-            <User className="h-6 w-6" />
+           <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={user.avatarurl ?? undefined} alt={user.name} />
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
