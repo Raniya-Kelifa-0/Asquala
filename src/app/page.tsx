@@ -1,3 +1,4 @@
+
 import Link from "next/link"
 import { GraduationCap, Briefcase, Shield } from "lucide-react"
 
@@ -10,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import Logo from "@/components/logo"
+import { HelpGuider } from "@/components/help-guider"
 
 export default function RoleSelectionPage() {
   const roles = [
@@ -20,10 +22,10 @@ export default function RoleSelectionPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="mx-auto w-full max-w-md shadow-lg">
+      <Card id="role-selection-card" className="mx-auto w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <Logo />
+            <Logo className="w-20 h-20" />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome to Asquala</CardTitle>
           <CardDescription>
@@ -43,6 +45,7 @@ export default function RoleSelectionPage() {
           </div>
         </CardContent>
       </Card>
+      <HelpGuider />
     </div>
   )
 }

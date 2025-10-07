@@ -43,6 +43,29 @@ const finalButton = (tour: any) => [
 ];
 
 export const tourData: Record<string, any[]> = {
+  "/": [
+    {
+      id: 'welcome-step',
+      title: 'Welcome to Asquala!',
+      text: 'This is the main portal for your school. Let\'s quickly walk you through how to sign in.',
+      attachTo: { element: '#role-selection-card', on: 'top' },
+      buttons: [{ action() { return this.next(); }, text: 'Get Started' }],
+    },
+    {
+      id: 'role-step',
+      title: 'Select Your Role',
+      text: 'First, choose your role to access the correct portal. Are you a Student, Teacher, or Admin?',
+      attachTo: { element: '#role-selection-card .grid.gap-4', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'login-step',
+      title: 'Sign In',
+      text: 'After selecting your role, you will be taken to a login page where you can enter your credentials.',
+      attachTo: { element: '#role-selection-card', on: 'bottom' },
+      buttons: finalButton,
+    }
+  ],
   // --- Admin Tours ---
   "/admin/students": [
     {
@@ -260,5 +283,3 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
-
-    
