@@ -182,22 +182,22 @@ export const tourData: Record<string, any[]> = {
     {
       id: 'admin-stats',
       title: 'Key Statistics',
-      text: 'These cards show vital statistics like student and teacher counts, active courses, and upcoming exams.',
-      attachTo: { element: '.grid.gap-4.md\\:grid-cols-2.lg\\:grid-cols-4', on: 'bottom' },
+      text: 'These cards show vital statistics like student and teacher counts, and upcoming exams.',
+      attachTo: { element: '#stats-grid', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
         id: 'admin-activity',
         title: 'Recent Activity',
         text: 'This feed shows the newest students and teachers who have been registered in the system.',
-        attachTo: { element: '.lg\\:col-span-2', on: 'bottom' },
+        attachTo: { element: '#recent-activity-card', on: 'bottom' },
         buttons: defaultButtons,
     },
     {
         id: 'admin-announcements',
         title: 'Latest Announcements',
         text: 'Quickly review the most recent school-wide announcements here. You can manage all announcements from the sidebar.',
-        attachTo: { element: '.lg\\:col-span-2 + .bg-card', on: 'left' },
+        attachTo: { element: '#announcements-card', on: 'left' },
         buttons: defaultButtons,
     },
     {

@@ -111,14 +111,14 @@ export default function AdminDashboard() {
         </Alert>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div id="stats-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <StatCard title="Total Students" value={stats.totalStudents} icon={Users} changeText="+5 from last month" />
             <StatCard title="Total Teachers" value={stats.totalTeachers} icon={UserPlus} changeText="+1 from last month" />
             <StatCard title="Exams Scheduled" value={stats.examsScheduled} icon={ClipboardCheck} changeText="+3 this quarter" />
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+            <Card id="recent-activity-card" className="lg:col-span-2">
                 <CardHeader>
                     <div>
                         <CardTitle>Recent Activity</CardTitle>
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
                     </div>
                 </CardContent>
             </Card>
-             <Card>
+             <Card id="announcements-card">
                 <CardHeader>
                     <CardTitle>Latest Announcements</CardTitle>
                     <CardDescription>Recent school-wide updates.</CardDescription>
