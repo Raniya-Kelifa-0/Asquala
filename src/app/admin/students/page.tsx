@@ -184,6 +184,12 @@ export default function AdminStudentsPage() {
         const studentUsers = usersData.filter((user: User) => user.role === 'student');
         const teacherUsers = usersData.filter((user: User) => user.role === 'teacher');
 
+        // Initialize with all grades from 1 to 12
+        const allGradesGrouped: GroupedStudents = {};
+        for (let i = 1; i <= 12; i++) {
+          allGradesGrouped[`Grade ${i}`] = {};
+        }
+
         const grouped = studentUsers.reduce((acc: GroupedStudents, student: User) => {
             const grade = student.grade || 'Ungraded';
             const section = student.section || 'Unassigned';
@@ -193,7 +199,7 @@ export default function AdminStudentsPage() {
             
             acc[grade][section].students.push(student);
             return acc;
-        }, {});
+        }, allGradesGrouped);
 
         for (const grade in grouped) {
             for (const section in grouped[grade]) {
@@ -255,8 +261,11 @@ export default function AdminStudentsPage() {
     const filtered: GroupedStudents = {};
 
     for (const grade in groupedStudents) {
-      for (const section in groupedStudents[grade]) {
-        const sectionData = groupedStudents[grade][section];
+      const sections = groupedStudents[grade];
+      let gradeHasMatches = false;
+
+      for (const section in sections) {
+        const sectionData = sections[section];
         const studentMatches = (student: User) => {
             const nameMatch = student.name?.toLowerCase().includes(lowercasedFilter);
             const phoneNumbers = student.guardian_phone_number;
@@ -272,7 +281,14 @@ export default function AdminStudentsPage() {
           if (!filtered[grade]) filtered[grade] = {};
           if (!filtered[grade][section]) filtered[grade][section] = { ...sectionData, students: [] };
           filtered[grade][section].students = filteredStudents;
+          gradeHasMatches = true;
         }
+      }
+      if (!gradeHasMatches) {
+         // If a grade should be shown even if empty when searching, initialize it
+         if (grade.toLowerCase().includes(lowercasedFilter) && !filtered[grade]) {
+           filtered[grade] = {};
+         }
       }
     }
     return filtered;
@@ -375,6 +391,10 @@ export default function AdminStudentsPage() {
     return 'bg-red-100 text-red-800';
   };
 
+  const hasContent = useMemo(() => {
+    return Object.values(filteredGroupedStudents).some(sections => Object.keys(sections).length > 0);
+  }, [filteredGroupedStudents]);
+
   return (
     <div className="space-y-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -468,74 +488,80 @@ export default function AdminStudentsPage() {
                   {grade}
                 </AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {Object.entries(sections).map(([section, data]) => (
-                      <Accordion key={section} type="single" collapsible className="w-full">
-                        <Card>
-                          <AccordionItem value={`item-${section}`} className="border-b-0">
-                            <AccordionTrigger className="hover:no-underline p-4">
-                              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-2">
-                                <div className="text-left">
-                                  <h4 className="font-semibold text-lg">Section: {section}</h4>
-                                  <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
-                                    <UserCheck className="h-4 w-4" />
-                                    {data.homeroomTeacher}
-                                  </p>
+                  {Object.keys(sections).length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {Object.entries(sections).map(([section, data]) => (
+                        <Accordion key={section} type="single" collapsible className="w-full">
+                          <Card>
+                            <AccordionItem value={`item-${section}`} className="border-b-0">
+                              <AccordionTrigger className="hover:no-underline p-4">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full gap-2">
+                                  <div className="text-left">
+                                    <h4 className="font-semibold text-lg">Section: {section}</h4>
+                                    <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
+                                      <UserCheck className="h-4 w-4" />
+                                      {data.homeroomTeacher}
+                                    </p>
+                                  </div>
+                                  <div className="flex sm:flex-col items-end gap-2 text-right w-full sm:w-auto">
+                                    <Badge className={cn("text-base font-bold", getScoreColor(data.averageScore))}>
+                                      {data.averageScore}% avg
+                                    </Badge>
+                                    <p className="text-xs text-muted-foreground">{data.students.length} students</p>
+                                  </div>
                                 </div>
-                                <div className="flex sm:flex-col items-end gap-2 text-right w-full sm:w-auto">
-                                  <Badge className={cn("text-base font-bold", getScoreColor(data.averageScore))}>
-                                    {data.averageScore}% avg
-                                  </Badge>
-                                  <p className="text-xs text-muted-foreground">{data.students.length} students</p>
-                                </div>
-                              </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="px-2 pb-2">
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead className="hidden sm:table-cell">Guardian Phone</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {data.students.map((student) => (
-                                    <TableRow key={student.id}>
-                                      <TableCell>
-                                        <div className="font-medium">{student.name}</div>
-                                        <div className="text-xs text-muted-foreground">{student.averageScore || 'N/A'}%</div>
-                                      </TableCell>
-                                      <TableCell className="hidden sm:table-cell">
-                                        <ProtectedText text={
-                                            Array.isArray(student.guardian_phone_number) 
-                                            ? student.guardian_phone_number.join(', ') 
-                                            : student.guardian_phone_number
-                                        } />
-                                      </TableCell>
-                                      <TableCell className="text-right">
-                                        <StudentActions
-                                          student={student}
-                                          onEdit={handleEditClick}
-                                          onDelete={handleDeleteStudent}
-                                        />
-                                      </TableCell>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-2 pb-2">
+                                <Table>
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHead>Name</TableHead>
+                                      <TableHead className="hidden sm:table-cell">Guardian Phone</TableHead>
+                                      <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-                            </AccordionContent>
-                          </AccordionItem>
-                        </Card>
-                      </Accordion>
-                    ))}
-                  </div>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {data.students.map((student) => (
+                                      <TableRow key={student.id}>
+                                        <TableCell>
+                                          <div className="font-medium">{student.name}</div>
+                                          <div className="text-xs text-muted-foreground">{student.averageScore || 'N/A'}%</div>
+                                        </TableCell>
+                                        <TableCell className="hidden sm:table-cell">
+                                          <ProtectedText text={
+                                              Array.isArray(student.guardian_phone_number) 
+                                              ? student.guardian_phone_number.join(', ') 
+                                              : student.guardian_phone_number
+                                          } />
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                          <StudentActions
+                                            student={student}
+                                            onEdit={handleEditClick}
+                                            onDelete={handleDeleteStudent}
+                                          />
+                                        </TableCell>
+                                      </TableRow>
+                                    ))}
+                                  </TableBody>
+                                </Table>
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Card>
+                        </Accordion>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground bg-card rounded-lg">
+                      <p>No students enrolled in this grade yet.</p>
+                    </div>
+                  )}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
         )}
-        {Object.keys(filteredGroupedStudents).length === 0 && !isLoading && !error && (
+        {!hasContent && !isLoading && !error && (
             <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
                 <Users className="mx-auto h-12 w-12 text-gray-400" />
                 <h3 className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
