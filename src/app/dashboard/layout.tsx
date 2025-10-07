@@ -31,6 +31,7 @@ import { usePathname } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { HelpGuider } from "@/components/help-guider"
 
 export default function DashboardLayout({
   children,
@@ -121,6 +122,7 @@ export default function DashboardLayout({
           <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
             {children}
           </main>
+          <HelpGuider />
         </div>
       </div>
     </SidebarProvider>
