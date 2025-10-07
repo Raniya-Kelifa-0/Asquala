@@ -1,6 +1,9 @@
 
+"use client";
+
 import Link from "next/link"
 import { GraduationCap, Briefcase, Shield } from "lucide-react"
+import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -12,16 +15,48 @@ import {
 } from "@/components/ui/card"
 import Logo from "@/components/logo"
 import { HelpGuider } from "@/components/help-guider"
+import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 function AnimatedHelper() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isFading, setIsFading] = useState(false);
+
+  useEffect(() => {
+    const hasSeenAnimation = localStorage.getItem('hasSeenHelperAnimation');
+    if (!hasSeenAnimation) {
+      // Show the animation
+      const timer1 = setTimeout(() => setIsVisible(true), 500);
+      // Set it to start fading out
+      const timer2 = setTimeout(() => {
+        setIsFading(true);
+      }, 12000); // Stays for 12 seconds
+      // Hide it completely after fade
+      const timer3 = setTimeout(() => {
+        setIsVisible(false);
+        localStorage.setItem('hasSeenHelperAnimation', 'true');
+      }, 13000); // 1s fade duration
+
+      return () => {
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+        clearTimeout(timer3);
+      };
+    }
+  }, []);
+
+  if (!isVisible) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-8 left-8 z-50 animate-float">
+    <div className={cn("fixed bottom-24 right-6 z-40 animate-float transition-opacity duration-1000", isFading ? "opacity-0" : "opacity-100")}>
       <div className="relative">
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-52 bg-card border rounded-lg p-3 shadow-lg">
+        <div className="absolute -top-24 right-0 w-52 bg-card border rounded-lg p-3 shadow-lg">
            <p className="text-sm text-center text-card-foreground">
-            Hello! I'll be your helper for this demo. Just look for the pulsing icon if you need any assistance. Let's begin!
+            Hello! I'm your helper for this demo. If you need assistance, just click the pulsing icon! Let's begin.
            </p>
-           <div className="absolute bottom-[-10px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-border"></div>
+           <div className="absolute bottom-[-10px] right-8 -translate-x-1/2 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[10px] border-t-border"></div>
         </div>
 
         <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -40,7 +75,7 @@ function AnimatedHelper() {
         </svg>
       </div>
     </div>
-  )
+  );
 }
 
 export default function RoleSelectionPage() {

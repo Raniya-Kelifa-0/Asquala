@@ -96,12 +96,10 @@ export default {
         },
         pulse: {
           '0%, 100%': {
-            opacity: '1',
-            transform: 'scale(1)',
+            boxShadow: '0 0 0 0 hsl(var(--primary) / 0.7)',
           },
-          '50%': {
-            opacity: '.5',
-            transform: 'scale(1.1)',
+          '70%': {
+            boxShadow: '0 0 0 10px hsl(var(--primary) / 0)',
           },
         },
         float: {

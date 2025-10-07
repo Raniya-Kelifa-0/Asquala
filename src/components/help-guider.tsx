@@ -7,6 +7,7 @@ import Shepherd from "shepherd.js";
 import { tourData } from "@/lib/tour-data";
 import { Button } from "./ui/button";
 import { HelpCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function HelpGuider() {
   const pathname = usePathname();
@@ -72,7 +73,7 @@ export function HelpGuider() {
     const allElementsExist = tourSteps.every(step => document.querySelector(step.attachTo.element));
     if (allElementsExist) {
         // A small delay to ensure the DOM is fully ready, especially on initial load
-        setTimeout(() => tour.start(), 100);
+        setTimeout(() => tour.start(), 500);
     } else {
         console.warn("Shepherd tour could not start because some tour elements were not found on the page.");
         activeTourRef.current = null;
@@ -102,7 +103,10 @@ export function HelpGuider() {
     <Button
       variant="outline"
       size="icon"
-      className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50 animate-pulse"
+      className={cn(
+        "fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-50",
+        "animate-pulse" // Apply the pulse animation
+      )}
       onClick={() => startTour(false)}
       aria-label="Start interactive tour"
     >
