@@ -140,8 +140,8 @@ export default function AdminDashboard() {
                                         <p className="font-semibold">{user.name}</p>
                                         <p className="text-sm text-muted-foreground">
                                           {user.role === 'student'
-                                            ? `${user.grade || ''}, Section ${user.section || ''}`
-                                            : `Teaches ${Array.isArray(user.subjects) ? user.subjects[0] : user.subjects}`
+                                            ? `Grade ${user.grade || ''}, Section ${user.section || ''}`
+                                            : `Teaches ${Array.isArray(user.subjects) && user.subjects.length > 0 ? user.subjects[0] : 'N/A'}`
                                           }
                                         </p>
                                     </div>
