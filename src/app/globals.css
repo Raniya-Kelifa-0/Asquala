@@ -90,10 +90,10 @@ body {
 
 /* Shepherd.js Customizations */
 .shepherd-element {
-  background: hsl(var(--popover));
+  background: hsl(var(--card));
   border-radius: var(--radius);
   border: 1px solid hsl(var(--border));
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .shepherd-header {
@@ -101,7 +101,7 @@ body {
 }
 
 .shepherd-title {
-  color: hsl(var(--popover-foreground));
+  color: hsl(var(--card-foreground));
   font-weight: 600;
 }
 
