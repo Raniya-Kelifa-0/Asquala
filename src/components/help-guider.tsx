@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Shepherd from "shepherd.js";
 import { tourData } from "@/lib/tour-data";
@@ -10,8 +10,14 @@ import { HelpCircle } from "lucide-react";
 
 export function HelpGuider() {
   const pathname = usePathname();
+  const activeTourRef = useRef<Shepherd.Tour | null>(null);
 
   const startTour = (isAutomatic = false) => {
+    // If a tour is already active, don't start a new one
+    if (activeTourRef.current && activeTourRef.current.isActive()) {
+      activeTourRef.current.cancel();
+    }
+
     // Find the most specific tour for the current path
     const matchingPath = Object.keys(tourData)
       .filter(path => pathname.startsWith(path))
@@ -42,10 +48,23 @@ export function HelpGuider() {
       },
     });
 
-    tour.addSteps(tourSteps);
+    activeTourRef.current = tour;
 
-    tour.on('complete', () => localStorage.setItem(tourKey, 'true'));
-    tour.on('cancel', () => localStorage.setItem(tourKey, 'true'));
+    const tourStepsWithButtons = tourSteps.map(step => ({
+      ...step,
+      buttons: step.buttons ? step.buttons(tour) : [],
+    }));
+
+    tour.addSteps(tourStepsWithButtons);
+
+    tour.on('complete', () => {
+      localStorage.setItem(tourKey, 'true');
+      activeTourRef.current = null;
+    });
+    tour.on('cancel', () => {
+      localStorage.setItem(tourKey, 'true');
+      activeTourRef.current = null;
+    });
     
     // Check if all elements for the tour are present on the page
     const allElementsExist = tourSteps.every(step => document.querySelector(step.attachTo.element));
@@ -53,22 +72,29 @@ export function HelpGuider() {
         tour.start();
     } else {
         console.warn("Shepherd tour could not start because some tour elements were not found on the page.");
+        activeTourRef.current = null;
     }
   };
 
-  // Effect for the automatic, first-time tour
+  // Effect for handling tour lifecycle on path changes
   useEffect(() => {
-    // Start the tour automatically after a short delay to ensure the page is fully rendered
+    // When path changes, cancel any active tour
+    if (activeTourRef.current && activeTourRef.current.isActive()) {
+      activeTourRef.current.cancel();
+    }
+
+    // Start the new tour automatically after a short delay
     const timeoutId = setTimeout(() => startTour(true), 500);
 
     return () => {
       clearTimeout(timeoutId);
-      // This part is tricky because Shepherd doesn't have a universal "destroy" method.
-      // We rely on the component unmounting to handle cleanup.
+      // Final cleanup when the component unmounts
+      if (activeTourRef.current && activeTourRef.current.isActive()) {
+        activeTourRef.current.cancel();
+      }
     };
   }, [pathname]);
 
-  // This component now renders the persistent help button
   return (
     <Button
       variant="outline"
