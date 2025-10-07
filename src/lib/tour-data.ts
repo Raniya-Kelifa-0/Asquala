@@ -43,6 +43,90 @@ const finalButton = (tour: any) => [
 ];
 
 export const tourData: Record<string, any[]> = {
+  // --- Admin Tours ---
+  "/admin/students": [
+    {
+      id: 'students-header',
+      title: 'Student Management',
+      text: 'This page lets you manage all student enrollment and view their class performance.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'students-search',
+      title: 'Search Students',
+      text: 'Quickly find any student by typing their name or guardian phone number here.',
+      attachTo: { element: 'input[type="search"]', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'students-actions',
+      title: 'Add & Import',
+      text: 'You can import a list of students using a CSV file or add a single new student using these buttons.',
+      attachTo: { element: '.flex.items-center.gap-2', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'students-accordion',
+      title: 'Class Roster',
+      text: 'Students are grouped by grade and section. Click on any section to view the list of students inside.',
+      attachTo: { element: 'div[data-radix-collection-item]:first-child', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
+  "/admin/teachers": [
+    {
+      id: 'teachers-header',
+      title: 'Teacher Management',
+      text: 'Manage teacher profiles, subjects, and class assignments.',
+      attachTo: { element: '[data-card-title]', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'teachers-actions',
+      title: 'Add & Import Teachers',
+      text: 'Use these buttons to add a new teacher manually or import multiple teachers at once from a CSV file.',
+      attachTo: { element: '.flex.items-center.gap-2', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teachers-table',
+      title: 'Teacher List',
+      text: 'This table displays all the teachers in the system with their contact info, homeroom assignments, and subjects.',
+      attachTo: { element: '.hidden.md\\:block', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
+   "/admin/exams": [
+    {
+      id: 'exams-header',
+      title: 'Exams & Assessments',
+      text: 'Schedule, manage, and track all school and national exams.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'exams-actions',
+      title: 'Schedule Exams',
+      text: 'You can import a full schedule from a CSV or schedule a single exam manually.',
+      attachTo: { element: '.flex.gap-2', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+     {
+      id: 'exams-tabs',
+      title: 'School & National Exams',
+      text: 'Switch between viewing internal school exams and the countdowns for major national exams.',
+      attachTo: { element: '[role="tablist"]', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'exams-list',
+      title: 'Exam Schedule',
+      text: 'All scheduled exams are listed here, grouped by name and grade. You can edit or cancel an exam from the actions menu.',
+      attachTo: { element: '[role="tabpanel"]', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   "/admin": [
     {
       id: 'step1',
@@ -68,6 +152,30 @@ export const tourData: Record<string, any[]> = {
       title: 'Navigation Menu',
       text: 'Use the sidebar to navigate to different management sections like Students, Teachers, and Courses.',
       attachTo: { element: '[data-sidebar="sidebar"]', on: 'right' },
+      buttons: finalButton,
+    },
+  ],
+  // --- Student Tours ---
+  "/dashboard/grades": [
+     {
+      id: 'grades-header',
+      title: 'My Grades & Results',
+      text: 'View your academic performance by quarter and generate approved report cards.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+     {
+      id: 'grades-quarters',
+      title: 'Quarterly Performance',
+      text: 'Your grades are organized by quarter. Each card shows your scores for that period.',
+      attachTo: { element: '.space-y-6 > .bg-card:first-child', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+     {
+      id: 'grades-report-card',
+      title: 'Official Report Card',
+      text: 'Once a quarter is finalized, this button becomes active. Click it to view and download your official report card.',
+      attachTo: { element: '.space-y-6 > .bg-card:first-child .flex-row button', on: 'left' },
       buttons: finalButton,
     },
   ],
@@ -99,6 +207,30 @@ export const tourData: Record<string, any[]> = {
       buttons: finalButton,
     }
   ],
+  // --- Teacher Tours ---
+  "/teacher/grades": [
+     {
+      id: 'grades-header',
+      title: 'Gradebook',
+      text: 'This is your Gradebook. Manage all student grades from here.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'grades-filters',
+      title: 'Filter Your View',
+      text: 'Use these dropdowns to select the specific Course, Section, and Quarter you want to work on.',
+      attachTo: { element: '.flex-col.sm\\:flex-row.items-center.gap-2', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'grades-table',
+      title: 'Student Grades',
+      text: "After filtering, the list of students appears here. Click 'Manage' to enter or update detailed assessment scores for a specific student.",
+      attachTo: { element: '.bg-card.text-card-foreground.shadow-sm', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
    "/teacher": [
     {
       id: 'welcome-teacher',
@@ -128,3 +260,5 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
+
+    
