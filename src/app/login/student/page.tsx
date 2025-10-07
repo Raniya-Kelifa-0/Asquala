@@ -18,7 +18,7 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function StudentLoginPage() {
-  const [username, setUsername] = useState('mohammed');
+  const [username, setUsername] = useState('eyob');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

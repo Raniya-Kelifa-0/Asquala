@@ -45,12 +45,10 @@ export type UserProgress = {
 }
 
 export type Grade = {
-  userid: string;
-  courseid: string;
+  courseId: string;
+  courseTitle: string;
+  grade: number;
   quarter: string;
-  percentage: string;
-  total_score: string;
-  total_max_score: string;
 };
 
 export type ReportCardStatus = {

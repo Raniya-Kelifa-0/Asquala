@@ -71,7 +71,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                 </div>
                 <div>
                     <p className="text-sm text-muted-foreground">Student ID</p>
-                    <p className="font-semibold">{student.studentId}</p>
+                    <p className="font-semibold">{student.studentid}</p>
                 </div>
                 <div>
                     <p className="text-sm text-muted-foreground">Grade</p>
@@ -146,7 +146,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                     </CardHeader>
                     <CardContent>
                         <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground text-sm">
-                            "Mohammed has shown exceptional dedication this term. His active participation is commendable. A respectful and collaborative student with great potential."
+                            "An exceptional student with great potential. Active participation and a strong sense of curiosity are commendable. Keep up the fantastic work!"
                         </blockquote>
                     </CardContent>
                 </Card>

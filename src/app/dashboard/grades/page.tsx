@@ -59,7 +59,7 @@ export default function GradesPage() {
           {quarters.map(quarter => {
             const isApproved = reportCardStatus[quarter];
             const gradesForQuarter = grades.filter(g => g.quarter === quarter);
-            const averageScore = gradesForQuarter.reduce((acc, g) => acc + g.grade, 0) / gradesForQuarter.length;
+            const averageScore = gradesForQuarter.length > 0 ? gradesForQuarter.reduce((acc, g) => acc + g.grade, 0) / gradesForQuarter.length : 0;
 
             return (
               <Card key={quarter}>
