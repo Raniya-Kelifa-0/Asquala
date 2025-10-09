@@ -118,14 +118,14 @@ export const tourData: Record<string, any[]> = {
       id: 'teachers-header',
       title: 'Teacher Management',
       text: 'Manage teacher profiles, subjects, and class assignments.',
-      attachTo: { element: 'h2[data-card-title]', on: 'bottom' },
+      attachTo: { element: '.md\\:flex-row .md\\:items-center .md\\:justify-between > div:first-child', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'teachers-actions',
       title: 'Add & Import Teachers',
       text: 'Use these buttons to add a new teacher manually or import multiple teachers at once from a CSV file.',
-      attachTo: { element: '.flex.items-center.gap-2', on: 'bottom' },
+      attachTo: { element: '.flex.flex-col.sm\\:flex-row.items-stretch.sm\\:items-center.gap-2.w-full.md\\:w-auto', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
