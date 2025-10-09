@@ -88,7 +88,7 @@ export const tourData: Record<string, any[]> = {
       id: 'students-header',
       title: 'Student Management',
       text: 'This page lets you manage all student enrollment and view their class performance.',
-      attachTo: { element: 'h1', on: 'bottom' },
+      attachTo: { element: 'h1.font-headline', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
@@ -118,7 +118,7 @@ export const tourData: Record<string, any[]> = {
       id: 'teachers-header',
       title: 'Teacher Management',
       text: 'Manage teacher profiles, subjects, and class assignments.',
-      attachTo: { element: '[data-card-title]', on: 'bottom' },
+      attachTo: { element: 'h2[data-card-title]', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
