@@ -83,6 +83,29 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/courses": [
+    {
+      id: 'courses-header',
+      title: 'Classes & Subjects',
+      text: 'This page shows all courses and subjects in the school, organized by grade.',
+      attachTo: { element: 'h1.font-headline', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'courses-tabs',
+      title: 'Grade Selection',
+      text: 'Use these tabs to switch between different grade levels to see their assigned courses.',
+      attachTo: { element: '[role="tablist"]', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'courses-table',
+      title: 'Course List',
+      text: 'The table displays all courses for the selected grade, including the assigned teacher.',
+      attachTo: { element: '.border-b-0.border-border:first-child', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/students": [
     {
       id: 'students-header',
@@ -313,5 +336,7 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
+
+    
 
     
