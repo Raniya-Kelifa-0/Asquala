@@ -92,24 +92,24 @@ export const tourData: Record<string, any[]> = {
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
-      id: 'students-search',
-      title: 'Search Students',
-      text: 'Quickly find any student by typing their name or guardian phone number here.',
-      attachTo: { element: 'input[type="search"]', on: 'bottom' },
-      buttons: defaultButtons,
-    },
-    {
       id: 'students-actions',
-      title: 'Add & Import',
-      text: 'You can import a list of students using a CSV file or add a single new student using these buttons.',
-      attachTo: { element: '.flex.items-center.gap-2', on: 'bottom' },
+      title: 'Search & Add',
+      text: 'You can search for students, import a list using a CSV file, or add a single new student using these controls.',
+      attachTo: { element: '.flex.flex-col.sm\\:flex-row.items-stretch', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
-      id: 'students-accordion',
+      id: 'students-roster',
       title: 'Class Roster',
-      text: 'Students are grouped by grade. Click a grade to see the sections, then click a section to view the list of students inside.',
-      attachTo: { element: '.space-y-6 > .border-none:first-child', on: 'top' },
+      text: 'Students are grouped by grade. Each grade has an accordion you can open to see all the sections inside.',
+      attachTo: { element: '.space-y-6', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'students-section-card',
+      title: 'Section Details',
+      text: 'Each section is a card showing the homeroom teacher and average score. Click anywhere on this card to expand it and see the list of students.',
+      attachTo: { element: '.grid-cols-1.md\\:grid-cols-2.gap-4 > .w-full:first-child', on: 'bottom' },
       buttons: finalButton,
     },
   ],
@@ -313,3 +313,5 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
+
+    
