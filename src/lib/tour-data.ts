@@ -102,7 +102,7 @@ export const tourData: Record<string, any[]> = {
       id: 'courses-table',
       title: 'Course List',
       text: 'The table displays all courses for the selected grade, including the assigned teacher.',
-      attachTo: { element: '.border-b-0.border-border:first-child', on: 'top' },
+      attachTo: { element: 'div[data-state="active"] .border.rounded-lg:first-of-type', on: 'top' },
       buttons: finalButton,
     },
   ],
@@ -125,7 +125,7 @@ export const tourData: Record<string, any[]> = {
       id: 'students-roster',
       title: 'Class Roster',
       text: 'Students are grouped by grade. Each grade has an accordion you can open to see all the sections inside.',
-      attachTo: { element: '.space-y-6', on: 'top' },
+      attachTo: { element: '.space-y-6 > .border-none:first-child', on: 'top' },
       buttons: defaultButtons,
     },
     {
