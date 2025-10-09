@@ -109,7 +109,7 @@ export const tourData: Record<string, any[]> = {
       id: 'students-accordion',
       title: 'Class Roster',
       text: 'Students are grouped by grade. Click a grade to see the sections, then click a section to view the list of students inside.',
-      attachTo: { element: 'div[data-radix-collection-item]:first-child', on: 'top' },
+      attachTo: { element: '[data-radix-collection-item]:first-child', on: 'top' },
       buttons: finalButton,
     },
   ],
