@@ -104,7 +104,6 @@ export type Message = {
 // Types for Calendar
 export type Holiday = {
   name: string;
-  amharic_name: string;
   date: Date;
 };
 
