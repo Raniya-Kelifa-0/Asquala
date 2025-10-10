@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -15,12 +14,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 const StatCard = ({ title, value, icon: Icon, changeText }: { title: string, value: string | number, icon: React.ElementType, changeText?: string }) => (
     <Card>
@@ -34,6 +27,31 @@ const StatCard = ({ title, value, icon: Icon, changeText }: { title: string, val
         </CardContent>
     </Card>
 );
+
+const DashboardSkeleton = () => (
+     <div className="space-y-8">
+        <div>
+            <Skeleton className="h-12 w-1/2" />
+            <Skeleton className="h-4 w-3/4 mt-2" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <section className="lg:col-span-2 space-y-4">
+                <Skeleton className="h-8 w-1/3" />
+                <Skeleton className="h-64" />
+            </section>
+            <aside className="space-y-4">
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-64" />
+            </aside>
+        </div>
+    </div>
+);
+
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -80,7 +98,7 @@ export default function AdminDashboard() {
         const sortedUsers = users
           .filter(u => u.role !== 'admin')
           .sort((a, b) => new Date(b.registrationDate || 0).getTime() - new Date(a.registrationDate || 0).getTime());
-        setRecentUsers(sortedUsers.slice(0, 10)); // Get more avatars to show
+        setRecentUsers(sortedUsers.slice(0, 5));
 
         // Get the 3 latest announcements
         setLatestAnnouncements(announcementsData.slice(0, 3));
@@ -106,9 +124,7 @@ export default function AdminDashboard() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
+        <DashboardSkeleton />
       ) : error ? (
         <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
@@ -125,33 +141,32 @@ export default function AdminDashboard() {
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Card id="recent-activity-card" className="lg:col-span-2">
-                <CardHeader>
+                <CardHeader className="flex flex-row justify-between items-start">
                     <div>
                         <CardTitle>Recent Activity</CardTitle>
                         <CardDescription>Newest members of the school community.</CardDescription>
                     </div>
+                     <Button variant="outline" size="sm" asChild>
+                        <Link href="/admin/students">View All</Link>
+                    </Button>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex -space-x-2 overflow-hidden">
-                       <TooltipProvider>
+                    <div className="space-y-4">
                         {recentUsers.map(user => (
-                          <Tooltip key={user.id}>
-                            <TooltipTrigger asChild>
-                              <Avatar className="inline-block h-12 w-12 rounded-full ring-2 ring-background">
-                                <AvatarImage src={user.avatarurl ?? undefined} alt={user.name} data-ai-hint="person avatar" />
-                                <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                              </Avatar>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p className="font-semibold">{user.name}</p>
-                              <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
-                              <p className="text-xs text-muted-foreground">
-                                Joined {formatDistanceToNow(new Date(user.registrationDate!), { addSuffix: true })}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
+                            <div key={user.id} className="flex items-center">
+                                <Avatar className="h-9 w-9">
+                                    <AvatarImage src={user.avatarurl ?? undefined} alt={user.name} />
+                                    <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                                </Avatar>
+                                <div className="ml-4 space-y-1">
+                                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                                    <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
+                                </div>
+                                <div className="ml-auto text-sm text-muted-foreground">
+                                    {formatDistanceToNow(new Date(user.registrationDate!), { addSuffix: true })}
+                                </div>
+                            </div>
                         ))}
-                      </TooltipProvider>
                     </div>
                 </CardContent>
             </Card>
