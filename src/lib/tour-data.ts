@@ -83,6 +83,22 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/reports": [
+    {
+      id: 'reports-header',
+      title: 'Reports & Analytics',
+      text: 'This page allows you to generate various reports to gain insights into your school\'s performance.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'reports-cards',
+      title: 'Available Reports',
+      text: 'Each card represents a different report you can generate, such as student performance or exam analytics. Click "Generate Report" to view the details.',
+      attachTo: { element: '.grid > .bg-card:first-child', on: 'bottom' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/calendar": [
     {
       id: 'calendar-header',
