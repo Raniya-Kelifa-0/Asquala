@@ -83,6 +83,119 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+   "/admin/reports/custom-report-builder": [
+    {
+      id: 'custom-report-header',
+      title: 'Custom Report Builder',
+      text: 'This tool allows you to generate and export specific datasets from your school data.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'custom-report-filters',
+      title: 'Select Filters',
+      text: 'Choose the data type, grade, section, and date range for the data you want to export.',
+      attachTo: { element: '.grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-4.gap-6', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'custom-report-export',
+      title: 'Export Data',
+      text: 'Once you have set your filters, click this button to generate and download the data as a CSV file.',
+      attachTo: { element: '.flex.justify-center > .inline-flex', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
+  "/admin/reports/exam-analytics": [
+    {
+      id: 'exam-analytics-header',
+      title: 'Exam Analytics Report',
+      text: 'This report provides a detailed breakdown of exam performance.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'exam-analytics-filter',
+      title: 'Filter Report',
+      text: 'Select an exam from the dropdown and click "Generate" to view its specific analytics.',
+      attachTo: { element: '.flex.flex-col.sm\\:flex-row.gap-4', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'exam-analytics-stats',
+      title: 'Summary Statistics',
+      text: 'These cards show a high-level summary of the selected exam, including average score and pass rate.',
+      attachTo: { element: '.grid.gap-4.md\\:grid-cols-2.lg\\:grid-cols-3', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'exam-analytics-chart',
+      title: 'Score Distribution',
+      text: 'This chart visualizes the number of students in each score range.',
+      attachTo: { element: '.lg\\:col-span-3', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'exam-analytics-top',
+      title: 'Top Performers',
+      text: 'This table highlights the students with the highest scores on this exam.',
+      attachTo: { element: '.lg\\:col-span-2', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
+  "/admin/reports/teacher-workload": [
+    {
+      id: 'workload-header',
+      title: 'Teacher Workload Report',
+      text: 'This report gives you an overview of teaching assignments and student distribution.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'workload-stats',
+      title: 'Overall Statistics',
+      text: 'These cards show school-wide averages for teacher workload.',
+      attachTo: { element: '.grid.gap-4.md\\:grid-cols-2.lg\\:grid-cols-3', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'workload-table',
+      title: 'Workload Distribution',
+      text: 'This table provides a detailed breakdown of assignments for each teacher, including the number of classes, subjects, and total students.',
+      attachTo: { element: '[role="table"]', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
+  "/admin/reports/student-performance": [
+    {
+      id: 'performance-header',
+      title: 'Student Performance Report',
+      text: 'This page provides an overview of academic performance across the entire school.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'performance-stats',
+      title: 'Key Metrics',
+      text: 'These cards highlight important school-wide metrics like the overall average score and the top-performing student.',
+      attachTo: { element: '.grid.gap-4.md\\:grid-cols-2.lg\\:grid-cols-3', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'performance-chart',
+      title: 'Average Score by Grade',
+      text: 'This bar chart allows you to visually compare the academic performance across different grade levels.',
+      attachTo: { element: '.lg\\:col-span-3', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'performance-top-students',
+      title: 'Top Students',
+      text: 'This table lists the highest-achieving students across all grades for the current semester.',
+      attachTo: { element: '.lg\\:col-span-2', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/reports": [
     {
       id: 'reports-header',
@@ -95,7 +208,7 @@ export const tourData: Record<string, any[]> = {
       id: 'reports-cards',
       title: 'Available Reports',
       text: 'Each card represents a different report you can generate, such as student performance or exam analytics. Click "Generate Report" to view the details.',
-      attachTo: { element: '.grid > .bg-card:first-child', on: 'bottom' },
+      attachTo: { element: '.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3 > .flex:first-child', on: 'bottom' },
       buttons: finalButton,
     },
   ],
