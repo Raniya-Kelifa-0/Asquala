@@ -5,7 +5,6 @@ import React, { forwardRef } from 'react';
 import type { ScheduleEvent } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format, getMonth } from 'date-fns';
-import Image from "next/image";
 import { cn } from '@/lib/utils';
 import { schoolName } from '@/lib/data';
 
@@ -45,27 +44,17 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
         return new Date(parseInt(yearA), getMonth(new Date(a)), 1).getTime() - new Date(parseInt(yearB), getMonth(new Date(b)), 1).getTime();
     });
 
-
     return (
-      <div ref={ref} className="light">
-        <div className="bg-white p-8">
-            <header className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-8">
-                <div className="flex items-center gap-4">
-                    <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
-                    <div>
-                        <h1 className="text-2xl font-bold font-headline text-primary">{schoolName}</h1>
-                        <p className="text-muted-foreground">Official School Calendar</p>
-                    </div>
-                </div>
-                <div className="text-center sm:text-right">
-                    <p className="font-semibold">Academic Year: {new Date().getFullYear()}-{new Date().getFullYear() + 1}</p>
-                    <p className="text-sm text-muted-foreground">Generated on: {format(new Date(), 'PPP')}</p>
-                </div>
+      <div ref={ref} className="light bg-white">
+        <div className="p-8">
+            <header className="text-center pb-4 border-b mb-8">
+                <h1 className="text-2xl font-bold font-headline text-primary">{schoolName}</h1>
+                <p className="text-muted-foreground">Official School Calendar ({new Date().getFullYear()}-{new Date().getFullYear() + 1})</p>
             </header>
 
             <main className="grid grid-cols-2 gap-x-8 gap-y-6">
             {sortedMonths.map(month => (
-                <Card key={month} className="break-inside-avoid">
+                <Card key={month} className="break-inside-avoid shadow-none border">
                 <CardHeader>
                     <CardTitle>{month}</CardTitle>
                 </CardHeader>

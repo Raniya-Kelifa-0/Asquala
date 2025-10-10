@@ -197,23 +197,32 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleDownloadPdf = () => {
     const input = pdfRef.current;
     if (input) {
-      html2canvas(input, { scale: 2, useCORS: true }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('l', 'mm', 'a4'); // 'l' for landscape
+      html2canvas(input, { scale: 2, useCORS: true }).then((canvas) => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4",
+        });
+
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / imgHeight;
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
         
-        const canvasWidthInPdf = pdfWidth;
-        const canvasHeightInPdf = canvasWidthInPdf / ratio;
+        let imgWidth = pdfWidth;
+        let imgHeight = imgWidth / ratio;
 
-        if (canvasHeightInPdf > pdfHeight) {
-           console.warn("Content might be too tall for a single landscape page.");
+        if (imgHeight > pdfHeight) {
+            imgHeight = pdfHeight;
+            imgWidth = imgHeight * ratio;
         }
 
-        pdf.addImage(imgData, 'PNG', 0, 0, canvasWidthInPdf, canvasHeightInPdf);
+        const x = (pdfWidth - imgWidth) / 2;
+        const y = (pdfHeight - imgHeight) / 2;
+
+        pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
         pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
       });
     }
@@ -383,8 +392,10 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                       Review the event list below. Click Download to save it as a PDF.
                   </DialogDescription>
               </DialogHeader>
-              <div className="max-h-[70vh] overflow-y-auto p-2">
-                <CalendarPdfView events={combinedEvents} ref={pdfRef}/>
+              <div className="max-h-[70vh] overflow-y-auto p-2 bg-gray-200">
+                <div style={{ width: '297mm', minHeight: '210mm' }}>
+                    <CalendarPdfView events={combinedEvents} ref={pdfRef}/>
+                </div>
               </div>
               <DialogFooter>
                   <Button variant="outline" onClick={() => setIsPdfDialogOpen(false)}>Cancel</Button>
