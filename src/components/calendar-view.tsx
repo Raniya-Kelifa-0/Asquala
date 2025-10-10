@@ -197,34 +197,29 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleDownloadPdf = () => {
     const input = pdfRef.current;
     if (input) {
-      html2canvas(input, {
-        scale: 2,
-        useCORS: true, 
-      }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / imgHeight;
-        const canvasHeightOnPdf = pdfWidth / ratio;
-        
-        let heightLeft = canvasHeightOnPdf;
-        let position = 0;
+        html2canvas(input, { scale: 2, useCORS: true }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const imgWidth = canvas.width;
+            const imgHeight = canvas.height;
+            const ratio = imgWidth / imgHeight;
+            let imgHeightOnPdf = pdfWidth / ratio;
+            let heightLeft = imgHeightOnPdf;
+            let position = 0;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, canvasHeightOnPdf);
-        heightLeft -= pdfHeight;
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeightOnPdf);
+            heightLeft -= pdfHeight;
 
-        while (heightLeft > 0) {
-          position = position - pdfHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, canvasHeightOnPdf);
-          heightLeft -= pdfHeight;
-        }
-
-        pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
-      });
+            while (heightLeft > 0) {
+                position = heightLeft - imgHeightOnPdf;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+                heightLeft -= pdfHeight;
+            }
+            pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
+        });
     }
   };
 
