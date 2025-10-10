@@ -29,19 +29,19 @@ export default function ReportsPage() {
       title: "Teacher Workload",
       description: "View classes assigned, subjects handled, and student count per teacher.",
       icon: Users,
-      href: "#",
+      href: "/admin/reports/teacher-workload",
     },
     {
       title: "Exam Analytics",
       description: "Review results summary per exam, class, or subject.",
       icon: BarChart2,
-      href: "#",
+      href: "/admin/reports/exam-analytics",
     },
     {
       title: "Custom Report Builder",
       description: "Export custom data with filters for grade, section, date, and more.",
       icon: FileText,
-      href: "#",
+      href: "/admin/reports/custom-report-builder",
     },
   ];
 
@@ -71,8 +71,8 @@ export default function ReportsPage() {
               </p>
             </CardContent>
              <CardContent>
-                 <Button asChild className="w-full" disabled={report.href === "#"}>
-                    <Link href={report.href || "#"}>Generate Report</Link>
+                 <Button asChild className="w-full">
+                    <Link href={report.href}>Generate Report</Link>
                 </Button>
             </CardContent>
           </Card>
