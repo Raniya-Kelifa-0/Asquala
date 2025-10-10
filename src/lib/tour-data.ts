@@ -83,6 +83,29 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/announcements": [
+    {
+      id: 'announcements-header',
+      title: 'Communication Hub',
+      text: 'This page is where you can create and manage announcements for all students and teachers.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'announcements-new',
+      title: 'Create an Announcement',
+      text: 'Click this button to open a dialog and write a new announcement to be published to everyone.',
+      attachTo: { element: '.flex.items-center.justify-between > button', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'announcements-list',
+      title: 'Published Announcements',
+      text: 'All current and past announcements are displayed here for your reference.',
+      attachTo: { element: '.bg-card', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
    "/admin/reports/custom-report-builder": [
     {
       id: 'custom-report-header',
