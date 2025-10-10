@@ -47,55 +47,57 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
 
 
     return (
-      <div ref={ref} className="bg-white p-8 light">
-        <header className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-8">
-            <div className="flex items-center gap-4">
-                <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
-                <div>
-                    <h1 className="text-2xl font-bold font-headline text-primary">{schoolName}</h1>
-                    <p className="text-muted-foreground">Official School Calendar</p>
-                </div>
-            </div>
-            <div className="text-center sm:text-right">
-                <p className="font-semibold">Academic Year: {new Date().getFullYear()}-{new Date().getFullYear() + 1}</p>
-                <p className="text-sm text-muted-foreground">Generated on: {format(new Date(), 'PPP')}</p>
-            </div>
-        </header>
-
-        <main className="space-y-6">
-          {sortedMonths.map(month => (
-            <Card key={month} className="break-inside-avoid">
-              <CardHeader>
-                <CardTitle>{month}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {eventsByMonth[month].map(event => (
-                    <div key={event.id} className={cn("p-3 rounded-md border flex items-start gap-4", getEventTypeColor(event.type))}>
-                       <div className="font-bold text-center flex-shrink-0 w-12">
-                           <div className="text-lg leading-tight">{format(event.date, 'dd')}</div>
-                           <div className="text-xs uppercase">{format(event.date, 'MMM')}</div>
-                       </div>
-                       <div>
-                           <h4 className="font-semibold">{event.title}</h4>
-                           <p className="text-sm opacity-80">
-                            {event.is_all_day ? (
-                                event.endDate ? `All day from ${format(event.date, 'PPP')} to ${format(event.endDate, 'PPP')}` : 'All day'
-                            ) : (
-                                event.endDate ? 
-                                `From ${format(event.date, 'p')} to ${format(event.endDate, 'PPP, p')}` :
-                                format(event.date, 'p')
-                            )}
-                           </p>
-                           {event.description && <p className="text-xs opacity-70 mt-1">{event.description}</p>}
-                       </div>
+      <div ref={ref} className="light">
+        <div className="bg-white p-8">
+            <header className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-8">
+                <div className="flex items-center gap-4">
+                    <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
+                    <div>
+                        <h1 className="text-2xl font-bold font-headline text-primary">{schoolName}</h1>
+                        <p className="text-muted-foreground">Official School Calendar</p>
                     </div>
-                  ))}
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </main>
+                <div className="text-center sm:text-right">
+                    <p className="font-semibold">Academic Year: {new Date().getFullYear()}-{new Date().getFullYear() + 1}</p>
+                    <p className="text-sm text-muted-foreground">Generated on: {format(new Date(), 'PPP')}</p>
+                </div>
+            </header>
+
+            <main className="space-y-6">
+            {sortedMonths.map(month => (
+                <Card key={month} className="break-inside-avoid">
+                <CardHeader>
+                    <CardTitle>{month}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-3">
+                    {eventsByMonth[month].map(event => (
+                        <div key={event.id} className={cn("p-3 rounded-md border flex items-start gap-4", getEventTypeColor(event.type))}>
+                        <div className="font-bold text-center flex-shrink-0 w-12">
+                            <div className="text-lg leading-tight">{format(event.date, 'dd')}</div>
+                            <div className="text-xs uppercase">{format(event.date, 'MMM')}</div>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold">{event.title}</h4>
+                            <p className="text-sm opacity-80">
+                                {event.is_all_day ? (
+                                    event.endDate ? `All day from ${format(event.date, 'PPP')} to ${format(event.endDate, 'PPP')}` : 'All day'
+                                ) : (
+                                    event.endDate ? 
+                                    `From ${format(event.date, 'p')} to ${format(event.endDate, 'PPP, p')}` :
+                                    format(event.date, 'p')
+                                )}
+                            </p>
+                            {event.description && <p className="text-xs opacity-70 mt-1">{event.description}</p>}
+                        </div>
+                        </div>
+                    ))}
+                    </div>
+                </CardContent>
+                </Card>
+            ))}
+            </main>
+        </div>
       </div>
     );
   }

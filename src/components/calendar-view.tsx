@@ -200,8 +200,6 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       html2canvas(input, {
         scale: 2,
         useCORS: true, 
-        windowWidth: input.scrollWidth,
-        windowHeight: input.scrollHeight,
       }).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
@@ -210,19 +208,18 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         const imgWidth = canvas.width;
         const imgHeight = canvas.height;
         const ratio = imgWidth / imgHeight;
+        const canvasHeightOnPdf = pdfWidth / ratio;
         
-        let imgHeightOnPdf = pdfWidth / ratio;
-        let heightLeft = imgHeightOnPdf;
-        
+        let heightLeft = canvasHeightOnPdf;
         let position = 0;
 
-        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, canvasHeightOnPdf);
         heightLeft -= pdfHeight;
 
-        while (heightLeft >= 0) {
-          position = heightLeft - imgHeightOnPdf;
+        while (heightLeft > 0) {
+          position = position - pdfHeight;
           pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+          pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, canvasHeightOnPdf);
           heightLeft -= pdfHeight;
         }
 
