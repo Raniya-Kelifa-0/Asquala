@@ -55,8 +55,8 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-             <div className="px-3">
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Student</p>
+             <div className="p-2 group-data-[collapsible=icon]:p-0">
+                <Logo className="w-auto group-data-[collapsible=icon]:size-8" />
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -97,8 +97,8 @@ export default function DashboardLayout({
                 </SidebarMenuItem>
             </SidebarMenu>
              <Separator className="my-2" />
-             <div className="p-2 group-data-[collapsible=icon]:p-0">
-                <Logo className="w-auto group-data-[collapsible=icon]:size-8" />
+             <div className="px-3">
+              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Student</p>
             </div>
           </SidebarFooter>
         </Sidebar>
