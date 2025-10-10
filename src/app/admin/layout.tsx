@@ -102,12 +102,6 @@ export default function AdminLayout({
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
-                 <SidebarMenuItem>
-                    <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
-                        <LogOut />
-                        <span>Logout</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
             </SidebarMenu>
             <Separator className="my-2" />
             <div className="px-2 py-2">
@@ -131,12 +125,6 @@ export default function AdminLayout({
                 </div>
               </form>
             </div>
-             <Button variant="ghost" size="icon" asChild>
-                <Link href="/admin/calendar">
-                    <Calendar className="h-5 w-5" />
-                    <span className="sr-only">School Calendar</span>
-                </Link>
-            </Button>
             <UserNav />
           </header>
           <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">

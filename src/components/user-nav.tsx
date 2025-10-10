@@ -1,3 +1,6 @@
+
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,25 +13,71 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { user, announcements } from "@/lib/data"
+import { announcements, users } from "@/lib/data"
 import Link from "next/link"
-import { Shield, LayoutDashboard, Bell, User as UserIcon } from "lucide-react"
+import { Shield, LayoutDashboard, Bell, User as UserIcon, LogOut } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { useEffect, useState } from "react";
+import jwt from 'jsonwebtoken';
+import type { User } from "@/lib/types";
+import { useRouter } from "next/navigation";
+
 
 export function UserNav() {
-  const initials = user.name.split(' ').map(n => n[0]).join('');
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+  
+  useEffect(() => {
+    const token = localStorage.getItem('authToken');
+    if (token) {
+      try {
+        const decoded = jwt.decode(token) as { id?: string, username?: string };
+        const userId = decoded?.id || decoded?.username;
+        if (userId) {
+          const userFromDb = users.find(u => u.id === userId || u.username === userId);
+          if (userFromDb) {
+            setCurrentUser(userFromDb);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to decode token", error);
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    router.push('/login/admin');
+  };
+  
+  if (isLoading) {
+    return <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />;
+  }
+
+  if (!currentUser) {
+    return (
+      <Button variant="ghost" asChild>
+        <Link href="/">Sign In</Link>
+      </Button>
+    )
+  }
+
+  const initials = currentUser.name.split(' ').map(n => n[0]).join('');
 
   return (
-    <div className="flex items-center space-x-4">
+    <div className="flex items-center space-x-2 sm:space-x-4">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative rounded-full">
-            <Bell className="h-6 w-6" />
+          <Button variant="ghost" className="relative rounded-full h-8 w-8 sm:h-9 sm:w-9">
+            <Bell className="h-5 w-5" />
             {announcements.length > 0 && (
-              <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+              <span className="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
                 {announcements.length}
               </span>
             )}
+            <span className="sr-only">View announcements</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-80">
@@ -49,7 +98,7 @@ export function UserNav() {
         <DropdownMenuTrigger asChild>
            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
             <Avatar className="h-8 w-8">
-              <AvatarImage src={user.avatarurl ?? undefined} alt={user.name} />
+              <AvatarImage src={currentUser.avatarurl ?? undefined} alt={currentUser.name} />
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
           </Button>
@@ -57,39 +106,40 @@ export function UserNav() {
         <DropdownMenuContent className="w-56" align="end" forceMount>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">{user.name}</p>
+              <p className="text-sm font-medium leading-none">{currentUser.name}</p>
               <p className="text-xs leading-none text-muted-foreground">
-                {user.email}
+                {currentUser.email}
               </p>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem asChild>
-              <Link href="/dashboard/profile">Profile</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/dashboard/settings">Settings</Link>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem asChild>
-                <Link href="/teacher-dashboard">
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Teacher Portal
-                </Link>
-              </DropdownMenuItem>
+            {currentUser.role === 'admin' && (
               <DropdownMenuItem asChild>
-                <Link href="/admin">
-                  <Shield className="mr-2 h-4 w-4" />
-                  Admin Panel
-                </Link>
+                <Link href="/admin"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
+            )}
+             {currentUser.role === 'teacher' && (
+              <DropdownMenuItem asChild>
+                <Link href="/teacher"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+              </DropdownMenuItem>
+            )}
+             {currentUser.role === 'student' && (
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem>
+              Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              Settings
+            </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/">Log out</Link>
+          <DropdownMenuItem onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Log out
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
