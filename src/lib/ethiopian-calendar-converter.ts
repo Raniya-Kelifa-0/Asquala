@@ -27,29 +27,31 @@ function gregorianToJDN(year: number, month: number, day: number): number {
 }
 
 function jdnToGregorian(jdn: number): { year: number, month: number, day: number } {
-    const a = jdn + 32044;
-    const b = Math.floor((4 * a + 3) / 146097);
-    const c = a - Math.floor((146097 * b) / 4);
-    const d = Math.floor((4 * c + 3) / 1461);
-    const e = c - Math.floor((1461 * d) / 4);
-    const m = Math.floor((5 * e + 2) / 153);
-    
-    const day = e - Math.floor((153 * m + 2) / 5) + 1;
-    const month = m + 3 - 12 * Math.floor(m / 10);
-    const year = 100 * b + d - 4800 + Math.floor(m / 10);
-    
+    let f = jdn + 1401 + (((4 * jdn + 274277) / 146097) * 3) / 4 - 38;
+    let e = 4 * f + 3;
+    let g = (e % 1461) / 4;
+    let h = 5 * g + 2;
+    const day = ((h % 153) / 5) + 1;
+    const month = ((h / 153 + 2) % 12) + 1;
+    const year = e / 1461 - 4716 + (12 + 2 - month) / 12;
+
     return { year, month, day };
 }
 
+
 function jdnToEthiopian(jdn: number): { year: number, month: number, day: number } {
-    const year = Math.floor(4 * (jdn - ETHIOPIAN_EPOCH) / 1461);
-    const month = Math.floor(((jdn - ETHIOPIAN_EPOCH) % 365.25) / 30) + 1;
-    const day = Math.floor((((jdn - ETHIOPIAN_EPOCH) % 365.25) % 30)) + 1;
+    const r = (jdn - ETHIOPIAN_EPOCH) % 1461;
+    const n = (r % 365) + 365 * Math.floor(r / 1460);
+
+    const year = 4 * Math.floor((jdn - ETHIOPIAN_EPOCH) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+    const month = Math.floor(n / 30) + 1;
+    const day = (n % 30) + 1;
+
     return { year, month, day };
 }
 
 function ethiopianToJDN(year: number, month: number, day: number): number {
-    const jdn = ETHIOPIAN_EPOCH + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day - 1;
+    const jdn = (ETHIOPIAN_EPOCH - 1) + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day;
     return jdn;
 }
 
@@ -63,16 +65,7 @@ export function toEthiopian(date: Date): { year: number, month: number, day: num
     throw new Error("Invalid Date object provided");
   }
   const jdn = gregorianToJDN(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
-  
-  // The year offset calculation for the Ethiopian calendar
-  const etYear = Math.floor((jdn - ETHIOPIAN_EPOCH) / 365.25) + 1;
-  const yearBeginningJDN = ethiopianToJDN(etYear, 1, 1);
-  const dayOfYear = jdn - yearBeginningJDN + 1;
-  
-  const etMonth = Math.ceil(dayOfYear / 30);
-  const etDay = (dayOfYear % 30) === 0 ? 30 : (dayOfYear % 30);
-  
-  return { year: etYear, month: etMonth, day: etDay };
+  return jdnToEthiopian(jdn);
 }
 
 
@@ -97,10 +90,6 @@ export function getDaysInEthiopianMonth(year: number, month: number): number {
     throw new Error("Invalid Ethiopian month");
   }
   if (month === 13) {
-    // Ethiopian leap year happens when the Gregorian year it starts in is a leap year.
-    // The Ethiopian year N starts in Gregorian year N+7.
-    // So, if (N+7)+1 is a Gregorian leap year, then N is an Ethiopian leap year.
-    // This is equivalent to year % 4 == 3.
     const isLeap = (year + 1) % 4 === 0;
     return isLeap ? 6 : 5;
   }

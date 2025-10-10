@@ -147,7 +147,7 @@ export function DualCalendar({
 
     const daysInMonth = getDaysInEthiopianMonth(etYear, etMonth);
     const firstDayOfMonthGreg = toGregorian(etYear, etMonth, 1);
-    const startingDay = firstDayOfMonthGreg.getDay(); // Sunday is 0, Monday is 1, etc.
+    const startingDay = firstDayOfMonthGreg.getUTCDay(); // Sunday is 0, Monday is 1, etc.
 
     const dayCells = [];
     for (let i = 0; i < startingDay; i++) {
@@ -201,6 +201,20 @@ export function DualCalendar({
     }
   };
 
+  const handleViewChange = (checked: boolean) => {
+    const newView = checked ? 'ethiopian' : 'gregorian';
+    if (view !== newView) {
+      if (newView === 'ethiopian') {
+        const etDate = toEthiopian(currentDate);
+        setCurrentDate(toGregorian(etDate.year, etDate.month, 1));
+      } else {
+        const gregDate = startOfMonth(currentDate);
+        setCurrentDate(gregDate);
+      }
+      setView(newView);
+    }
+  };
+
   const getCalendarTitle = () => {
     if (view === 'gregorian') {
       return format(currentDate, "MMMM yyyy");
@@ -229,7 +243,7 @@ export function DualCalendar({
                 <Switch
                     id="calendar-switch"
                     checked={view === 'ethiopian'}
-                    onCheckedChange={(checked) => setView(checked ? 'ethiopian' : 'gregorian')}
+                    onCheckedChange={handleViewChange}
                 />
                 <Label htmlFor="calendar-switch">Ethiopian</Label>
             </div>
