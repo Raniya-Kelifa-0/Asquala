@@ -178,7 +178,7 @@ export default function AdminCoursesPage() {
 
   return (
     <div className="space-y-8">
-       <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between" id="courses-page-header">
         <div>
           <h1 className="text-3xl font-bold font-headline">
             Classes & Subjects
@@ -202,7 +202,7 @@ export default function AdminCoursesPage() {
       )}
       {!isLoading && !error && (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
+          <TabsList id="courses-grade-tabs">
             {Object.keys(groupedCourses).map((grade) => (
               <TabsTrigger key={grade} value={grade}>
                 {grade}
@@ -210,7 +210,7 @@ export default function AdminCoursesPage() {
             ))}
           </TabsList>
 
-          {Object.entries(groupedCourses).map(([grade, coursesInGrade]) => {
+          {Object.entries(groupedCourses).map(([grade, coursesInGrade], index) => {
             const gradeNumber = parseInt(grade.replace('Grade ', ''));
 
             if (gradeNumber === 11 || gradeNumber === 12) {
@@ -220,7 +220,7 @@ export default function AdminCoursesPage() {
 
               return (
                 <TabsContent key={grade} value={grade}>
-                  <Card>
+                  <Card id={index === 0 ? 'courses-table-content' : undefined}>
                     <CardHeader>
                       <CardTitle>Natural Science Courses for {grade}</CardTitle>
                       <CardDescription>A list of all available Natural Science courses for {grade}.</CardDescription>
@@ -244,7 +244,7 @@ export default function AdminCoursesPage() {
 
             return (
               <TabsContent key={grade} value={grade}>
-                <Card>
+                <Card id={index === 0 ? 'courses-table-content' : undefined}>
                   <CardHeader>
                     <CardTitle>Courses for {grade}</CardTitle>
                     <CardDescription>A list of all available courses for {grade}.</CardDescription>
