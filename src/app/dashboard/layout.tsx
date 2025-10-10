@@ -54,10 +54,8 @@ export default function DashboardLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader>
-             <div className="p-2 group-data-[collapsible=icon]:p-0">
-                <Logo className="w-auto group-data-[collapsible=icon]:size-8" />
-            </div>
+          <SidebarHeader className="justify-center">
+            <Logo />
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
