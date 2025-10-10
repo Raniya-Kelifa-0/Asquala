@@ -3,7 +3,7 @@ import type { Holiday } from './types';
 
 // Data provided by the user for Ethiopian holidays in the 2018 E.C. year
 const ethiopianHolidaysRaw = [
-    { name: "Enkutatash (Ethiopian New Year)", gregorian_date: { day: 11, month: "September", year: 2025 } },
+    { name: "Enkutatash (Ethiopian New Year)", gregorian_date: { day: 13, month: "September", year: 2025 } },
     { name: "Meskel (Finding of the True Cross)", gregorian_date: { day: 27, month: "September", year: 2025 } },
     { name: "Mawlid (The Prophet's Birthday)", gregorian_date: { day: 26, month: "August", year: 2026 } },
     { name: "Genna (Ethiopian Christmas)", gregorian_date: { day: 7, month: "January", year: 2026 } },
