@@ -127,9 +127,6 @@ export function UserNav() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-             <DropdownMenuItem asChild>
-                <Link href={getRoleSpecificPath('')}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-              </DropdownMenuItem>
             <DropdownMenuItem asChild>
                 <Link href={getRoleSpecificPath('profile')}><UserIcon className="mr-2 h-4 w-4" />Profile</Link>
             </DropdownMenuItem>
