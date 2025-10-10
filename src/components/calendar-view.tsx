@@ -197,29 +197,25 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleDownloadPdf = () => {
     const input = pdfRef.current;
     if (input) {
-        html2canvas(input, { scale: 2, useCORS: true }).then(canvas => {
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
-            const imgWidth = canvas.width;
-            const imgHeight = canvas.height;
-            const ratio = imgWidth / imgHeight;
-            let imgHeightOnPdf = pdfWidth / ratio;
-            let heightLeft = imgHeightOnPdf;
-            let position = 0;
+      html2canvas(input, { scale: 2, useCORS: true }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('l', 'mm', 'a4'); // 'l' for landscape
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = imgWidth / imgHeight;
+        
+        const canvasWidthInPdf = pdfWidth;
+        const canvasHeightInPdf = canvasWidthInPdf / ratio;
 
-            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeightOnPdf);
-            heightLeft -= pdfHeight;
+        if (canvasHeightInPdf > pdfHeight) {
+           console.warn("Content might be too tall for a single landscape page.");
+        }
 
-            while (heightLeft > 0) {
-                position = heightLeft - imgHeightOnPdf;
-                pdf.addPage();
-                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
-                heightLeft -= pdfHeight;
-            }
-            pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
-        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvasWidthInPdf, canvasHeightInPdf);
+        pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
+      });
     }
   };
 
@@ -380,7 +376,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         )}
 
         <Dialog open={isPdfDialogOpen} onOpenChange={setIsPdfDialogOpen}>
-            <DialogContent className="max-w-4xl">
+            <DialogContent className="max-w-7xl">
               <DialogHeader>
                   <DialogTitle>Download School Calendar</DialogTitle>
                   <DialogDescription>

@@ -63,7 +63,7 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
                 </div>
             </header>
 
-            <main className="space-y-6">
+            <main className="grid grid-cols-2 gap-x-8 gap-y-6">
             {sortedMonths.map(month => (
                 <Card key={month} className="break-inside-avoid">
                 <CardHeader>
