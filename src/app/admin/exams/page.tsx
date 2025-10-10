@@ -54,7 +54,7 @@ import {
 } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isValid } from "date-fns";
 import { cn } from "@/lib/utils";
 import { NewExamDialog } from "@/components/new-exam-dialog";
 import { EditExamDialog } from "@/components/edit-exam-dialog";
@@ -68,7 +68,7 @@ const Countdown = ({ date }: { date: Date }) => {
 
   useEffect(() => {
     const calculateDays = () => {
-      if (isNaN(date.getTime())) {
+      if (!isValid(date)) {
         setDays(0);
         return;
       }
@@ -164,8 +164,8 @@ export default function ExamsPage() {
       const data = await response.json();
       const formattedExams = data.map((exam: any) => ({
           ...exam,
-          startDate: new Date(exam.startdate),
-          endDate: new Date(exam.enddate),
+          startDate: exam.startdate ? new Date(exam.startdate) : new Date('invalid'),
+          endDate: exam.enddate ? new Date(exam.enddate) : new Date('invalid'),
       }));
       setSchoolExams(formattedExams);
     } catch (err: any)
@@ -202,7 +202,7 @@ export default function ExamsPage() {
     // Sort exams within each grade by date
     for (const examName in grouped) {
         for (const grade in grouped[examName]) {
-            grouped[examName][grade].sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+            grouped[examName][grade].sort((a, b) => (b.startDate?.getTime() || 0) - (a.startDate?.getTime() || 0));
         }
     }
     
@@ -420,7 +420,7 @@ export default function ExamsPage() {
                                                   {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
                                               </TableCell>
                                               <TableCell>
-                                                  {format(exam.startDate, "PPP")}
+                                                  {isValid(exam.startDate) ? format(exam.startDate, "PPP") : 'Not set'}
                                               </TableCell>
                                               <TableCell>
                                                   <Badge variant="outline" className={cn("capitalize", getStatusVariant(exam.status))}>
@@ -468,7 +468,7 @@ export default function ExamsPage() {
         <TabsContent value="national" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {nationalExams.map(exam => {
-                    const isDateValid = !isNaN(exam.startDate.getTime());
+                    const isDateValid = isValid(exam.startDate);
                     return (
                         <Card key={exam.id} className="flex flex-col">
                             <CardHeader>
@@ -502,3 +502,5 @@ export default function ExamsPage() {
     </div>
   );
 }
+
+    
