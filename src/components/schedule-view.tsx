@@ -72,53 +72,55 @@ export function ScheduleView({ schedule, grade }: ScheduleViewProps) {
             </Button>
         </div>
       <Card>
-        <CardContent ref={scheduleRef} className="p-8 bg-card">
-           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-6">
-                <div className="flex items-center gap-4">
-                    <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
-                    <div>
-                        <h2 className="text-2xl font-bold font-headline text-primary">{schoolName}</h2>
-                        <p className="text-muted-foreground">Weekly Class Schedule</p>
+        <div ref={scheduleRef}>
+            <CardContent className="p-8 bg-card">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-6">
+                    <div className="flex items-center gap-4">
+                        <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
+                        <div>
+                            <h2 className="text-2xl font-bold font-headline text-primary">{schoolName}</h2>
+                            <p className="text-muted-foreground">Weekly Class Schedule</p>
+                        </div>
+                    </div>
+                    <div className="text-center sm:text-right">
+                        <p className="text-lg font-semibold">{grade}</p>
                     </div>
                 </div>
-                <div className="text-center sm:text-right">
-                    <p className="text-lg font-semibold">{grade}</p>
-                </div>
-            </div>
-          
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[120px]">Time</TableHead>
-                {days.map((day) => (
-                  <TableHead key={day} className="text-center">{day}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {timeSlots.map((time) => (
-                <TableRow key={time}>
-                  <TableCell className="font-medium text-muted-foreground">{time}</TableCell>
-                  {days.map((day) => {
-                    const activity = schedule[day as keyof Schedule][time];
-                    const isBreak = activity && ['Break', 'Lunch'].includes(activity);
-                    return (
-                      <TableCell key={`${day}-${time}`} className="text-center">
-                        {activity ? (
-                            <div className={`p-2 rounded-md ${isBreak ? 'bg-secondary' : 'bg-primary/10'}`}>
-                                <p className={`font-semibold ${isBreak ? 'text-secondary-foreground' : 'text-primary'}`}>{activity}</p>
-                            </div>
-                        ) : (
-                          <span className="text-muted-foreground/50">-</span>
-                        )}
-                      </TableCell>
-                    );
-                  })}
+            
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead className="w-[120px]">Time</TableHead>
+                    {days.map((day) => (
+                    <TableHead key={day} className="text-center">{day}</TableHead>
+                    ))}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
+                </TableHeader>
+                <TableBody>
+                {timeSlots.map((time) => (
+                    <TableRow key={time}>
+                    <TableCell className="font-medium text-muted-foreground">{time}</TableCell>
+                    {days.map((day) => {
+                        const activity = schedule[day as keyof Schedule][time];
+                        const isBreak = activity && ['Break', 'Lunch'].includes(activity);
+                        return (
+                        <TableCell key={`${day}-${time}`} className="text-center">
+                            {activity ? (
+                                <div className={`p-2 rounded-md ${isBreak ? 'bg-secondary' : 'bg-primary/10'}`}>
+                                    <p className={`font-semibold ${isBreak ? 'text-secondary-foreground' : 'text-primary'}`}>{activity}</p>
+                                </div>
+                            ) : (
+                            <span className="text-muted-foreground/50">-</span>
+                            )}
+                        </TableCell>
+                        );
+                    })}
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </div>
       </Card>
     </div>
   );
