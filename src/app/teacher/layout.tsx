@@ -53,7 +53,7 @@ export default function TeacherLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader>
-             <div className="px-2 py-2">
+             <div className="px-3 py-2">
               <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Teacher Panel</p>
             </div>
           </SidebarHeader>
@@ -95,9 +95,9 @@ export default function TeacherLayout({
                 </SidebarMenuItem>
             </SidebarMenu>
              <Separator className="my-2" />
-             <div className="flex items-center justify-center gap-2 p-2">
-                <Logo />
-                <span className="font-semibold text-sm group-data-[collapsible=icon]:hidden">{schoolName}</span>
+             <div className="flex items-center justify-center p-2 group-data-[collapsible=icon]:p-0">
+                <Logo className="group-data-[collapsible=icon]:size-8" />
+                <span className="font-semibold text-lg group-data-[collapsible=icon]:hidden ml-2">{schoolName}</span>
             </div>
           </SidebarFooter>
         </Sidebar>
