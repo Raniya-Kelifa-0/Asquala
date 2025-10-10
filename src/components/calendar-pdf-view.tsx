@@ -3,8 +3,8 @@
 
 import React, { forwardRef } from 'react';
 import type { ScheduleEvent } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { format, getMonth, getYear } from 'date-fns';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { format, getMonth } from 'date-fns';
 import Image from "next/image";
 import { cn } from '@/lib/utils';
 import { schoolName } from '@/lib/data';
@@ -39,7 +39,6 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
       return acc;
     }, {} as Record<string, ScheduleEvent[]>);
     
-    // Sort months chronologically
     const sortedMonths = Object.keys(eventsByMonth).sort((a, b) => {
         const [monthA, yearA] = a.split(' ');
         const [monthB, yearB] = b.split(' ');
@@ -48,10 +47,10 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
 
 
     return (
-      <div ref={ref} className="bg-background p-8">
+      <div ref={ref} className="bg-white p-8 light">
         <header className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b mb-8">
             <div className="flex items-center gap-4">
-                <Image src="/asq.png" alt="School Logo" width={60} height={60} data-ai-hint="logo" />
+                <Image src="/asq.png" alt="School Logo" width={50} height={50} data-ai-hint="logo" />
                 <div>
                     <h1 className="text-2xl font-bold font-headline text-primary">{schoolName}</h1>
                     <p className="text-muted-foreground">Official School Calendar</p>
@@ -65,7 +64,7 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
 
         <main className="space-y-6">
           {sortedMonths.map(month => (
-            <Card key={month}>
+            <Card key={month} className="break-inside-avoid">
               <CardHeader>
                 <CardTitle>{month}</CardTitle>
               </CardHeader>
@@ -73,17 +72,20 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
                 <div className="space-y-3">
                   {eventsByMonth[month].map(event => (
                     <div key={event.id} className={cn("p-3 rounded-md border flex items-start gap-4", getEventTypeColor(event.type))}>
-                       <div className="font-bold text-center flex-shrink-0">
+                       <div className="font-bold text-center flex-shrink-0 w-12">
                            <div className="text-lg leading-tight">{format(event.date, 'dd')}</div>
                            <div className="text-xs uppercase">{format(event.date, 'MMM')}</div>
                        </div>
                        <div>
                            <h4 className="font-semibold">{event.title}</h4>
                            <p className="text-sm opacity-80">
-                            {event.endDate ? 
+                            {event.is_all_day ? (
+                                event.endDate ? `All day from ${format(event.date, 'PPP')} to ${format(event.endDate, 'PPP')}` : 'All day'
+                            ) : (
+                                event.endDate ? 
                                 `From ${format(event.date, 'p')} to ${format(event.endDate, 'PPP, p')}` :
                                 format(event.date, 'p')
-                            }
+                            )}
                            </p>
                            {event.description && <p className="text-xs opacity-70 mt-1">{event.description}</p>}
                        </div>

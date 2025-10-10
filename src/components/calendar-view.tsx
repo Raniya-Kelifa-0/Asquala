@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -37,6 +37,7 @@ import html2canvas from "html2canvas";
 
 interface EventDetails extends ScheduleEvent {
     audience?: string;
+    is_all_day?: boolean;
 }
 
 export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -111,21 +112,21 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         type: e.type as any,
         description: e.description || undefined,
         audience: e.audience,
+        is_all_day: e.is_all_day,
       }));
 
-      const holidayEventsForCalendar: ScheduleEvent[] = holidays.map(h => ({
-        id: h.name,
-        title: h.name,
-        date: h.date,
+      const holidayEventsForCalendar: Holiday[] = holidays.map(h => ({
+        ...h,
         type: 'holiday' as const,
       }));
 
-      const academicEventsForCalendar: ScheduleEvent[] = academicCalendar.map(ae => ({
+      const academicEventsForCalendar = academicCalendar.map(ae => ({
         id: ae.title,
         title: ae.title,
         date: ae.date,
         endDate: ae.endDate,
         type: 'academic' as const,
+        is_all_day: true,
       }));
 
       setCombinedEvents([...scheduleEventsForCalendar, ...holidayEventsForCalendar, ...academicEventsForCalendar]);
@@ -199,12 +200,32 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       html2canvas(input, {
         scale: 2,
         useCORS: true, 
+        windowWidth: input.scrollWidth,
+        windowHeight: input.scrollHeight,
       }).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = imgWidth / imgHeight;
+        
+        let imgHeightOnPdf = pdfWidth / ratio;
+        let heightLeft = imgHeightOnPdf;
+        
+        let position = 0;
+
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+        heightLeft -= pdfHeight;
+
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeightOnPdf;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+          heightLeft -= pdfHeight;
+        }
+
         pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
       });
     }
@@ -271,9 +292,17 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                 )}
                 <div className="flex items-start gap-3">
                   <Clock className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0"/>
-                  <p>
-                      <strong>Start:</strong> {format(selectedEvent.date, 'PPP p')}
-                      {selectedEvent.endDate && <> <br/> <strong>End:</strong> {format(selectedEvent.endDate, 'PPP p')}</>}
+                    <p>
+                    {selectedEvent.is_all_day ? (
+                      selectedEvent.endDate ? 
+                      `All day from ${format(selectedEvent.date, 'PPP')} to ${format(selectedEvent.endDate, 'PPP')}` 
+                      : `All day on ${format(selectedEvent.date, 'PPP')}`
+                    ) : (
+                      <>
+                        <strong>Start:</strong> {format(selectedEvent.date, 'PPP p')}
+                        {selectedEvent.endDate && <> <br/> <strong>End:</strong> {format(selectedEvent.endDate, 'PPP p')}</>}
+                      </>
+                    )}
                   </p>
                 </div>
                  <div className="flex items-start gap-3">

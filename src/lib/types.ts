@@ -71,8 +71,9 @@ export type ScheduleEvent = {
   title: string;
   date: Date;
   endDate?: Date;
-  type: 'lecture' | 'exam' | 'holiday' | 'school_event' | 'event';
+  type: 'lecture' | 'exam' | 'holiday' | 'school_event' | 'event' | 'academic';
   description?: string;
+  is_all_day?: boolean;
 };
 
 export type Exam = {
@@ -105,6 +106,7 @@ export type Message = {
 export type Holiday = {
   name: string;
   date: Date;
+  type: 'holiday';
 };
 
 export type CalendarEvent = {
