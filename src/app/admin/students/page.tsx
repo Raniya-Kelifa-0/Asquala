@@ -398,11 +398,11 @@ export default function AdminStudentsPage() {
   return (
     <div className="space-y-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
+            <div id="students-page-header">
                 <h1 className="text-3xl font-bold font-headline">Students</h1>
                 <p className="text-muted-foreground">Manage student enrollment and view class performance.</p>
             </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+            <div id="students-page-actions" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
               <div className="relative flex-grow">
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -482,8 +482,8 @@ export default function AdminStudentsPage() {
           </div>
         ) : (
           <Accordion type="multiple" className="w-full space-y-6" defaultValue={Object.keys(filteredGroupedStudents)}>
-            {Object.entries(filteredGroupedStudents).map(([grade, sections]) => (
-              <AccordionItem value={grade} key={grade} className="border-none">
+            {Object.entries(filteredGroupedStudents).map(([grade, sections], gradeIndex) => (
+              <AccordionItem value={grade} key={grade} className="border-none" id={`students-grade-accordion-${gradeIndex}`}>
                 <AccordionTrigger className="text-2xl font-bold font-headline px-4 py-3 bg-muted rounded-lg hover:no-underline">
                   {grade}
                 </AccordionTrigger>
@@ -575,4 +575,3 @@ export default function AdminStudentsPage() {
     </div>
   );
 }
-

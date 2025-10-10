@@ -111,28 +111,28 @@ export const tourData: Record<string, any[]> = {
       id: 'students-header',
       title: 'Student Management',
       text: 'This page lets you manage all student enrollment and view their class performance.',
-      attachTo: { element: 'h1.font-headline', on: 'bottom' },
+      attachTo: { element: '#students-page-header', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'students-actions',
       title: 'Search & Add',
       text: 'You can search for students, import a list using a CSV file, or add a single new student using these controls.',
-      attachTo: { element: '.flex.flex-col.sm\\:flex-row.items-stretch', on: 'bottom' },
+      attachTo: { element: '#students-page-actions', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
       id: 'students-roster',
       title: 'Class Roster',
       text: 'Students are grouped by grade. Each grade has an accordion you can open to see all the sections inside.',
-      attachTo: { element: '.space-y-6 > .border-none:first-child', on: 'top' },
+      attachTo: { element: '#students-grade-accordion-0', on: 'top' },
       buttons: defaultButtons,
     },
     {
       id: 'students-section-card',
       title: 'Section Details',
       text: 'Each section is a card showing the homeroom teacher and average score. Click anywhere on this card to expand it and see the list of students.',
-      attachTo: { element: '.grid-cols-1.md\\:grid-cols-2.gap-4 > .w-full:first-child', on: 'bottom' },
+      attachTo: { element: '#students-grade-accordion-0 .grid-cols-1.md\\:grid-cols-2.gap-4 > .w-full:first-child', on: 'bottom' },
       buttons: finalButton,
     },
   ],
@@ -141,21 +141,21 @@ export const tourData: Record<string, any[]> = {
       id: 'teachers-header',
       title: 'Teacher Management',
       text: 'Manage teacher profiles, subjects, and class assignments.',
-      attachTo: { element: '.md\\:flex-row .md\\:items-center .md\\:justify-between > div:first-child', on: 'bottom' },
+      attachTo: { element: '#teachers-page-header', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'teachers-actions',
       title: 'Add & Import Teachers',
       text: 'Use these buttons to add a new teacher manually or import multiple teachers at once from a CSV file.',
-      attachTo: { element: '.flex.flex-col.sm\\:flex-row.items-stretch.sm\\:items-center.gap-2.w-full.md\\:w-auto', on: 'bottom' },
+      attachTo: { element: '#teachers-page-actions', on: 'bottom' },
       buttons: defaultButtons,
     },
     {
       id: 'teachers-table',
       title: 'Teacher List',
       text: 'This table displays all the teachers in the system with their contact info, homeroom assignments, and subjects.',
-      attachTo: { element: '.hidden.md\\:block', on: 'top' },
+      attachTo: { element: '#teachers-list-table', on: 'top' },
       buttons: finalButton,
     },
   ],
@@ -336,8 +336,3 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
-
-    
-
-    
-
