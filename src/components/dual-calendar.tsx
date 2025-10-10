@@ -59,7 +59,8 @@ export function DualCalendar({
       const isToday = isTodayGregorian(day);
       const dayEvents = events.filter((e) => e.date && isSameDay(e.date, day));
       const hasHoliday = dayEvents.some((e) => e.type === "holiday");
-      const hasEvent = dayEvents.some((e) => e.type !== "holiday");
+      const hasAcademic = dayEvents.some((e) => e.type === "academic");
+      const hasEvent = dayEvents.some((e) => !['holiday', 'academic'].includes(e.type));
 
       return (
         <TooltipProvider key={day.toISOString()} delayDuration={0}>
@@ -81,6 +82,7 @@ export function DualCalendar({
                  <div className="flex space-x-1.5 mt-2">
                   {hasEvent && <div className="h-2 w-2 rounded-full bg-primary" />}
                   {hasHoliday && <div className="h-2 w-2 rounded-full bg-yellow-500" />}
+                  {hasAcademic && <div className="h-2 w-2 rounded-full bg-green-500" />}
                 </div>
               </button>
             </TooltipTrigger>
@@ -90,7 +92,11 @@ export function DualCalendar({
               {dayEvents.length > 0 ? (
                 dayEvents.map((e) => (
                   <p key={e.id} className="text-sm flex items-center gap-2">
-                     <span className={cn("h-2 w-2 rounded-full", e.type === 'holiday' ? 'bg-yellow-500' : 'bg-primary')} />
+                     <span className={cn("h-2 w-2 rounded-full",
+                      e.type === 'holiday' ? 'bg-yellow-500' :
+                      e.type === 'academic' ? 'bg-green-500' :
+                      e.type === 'exam' ? 'bg-red-500' : 'bg-primary'
+                     )} />
                     {e.title}
                   </p>
                 ))
@@ -144,6 +150,20 @@ export function DualCalendar({
                 <Button variant="outline" size="icon" onClick={handleNextMonth}>
                     <ChevronRight className="h-4 w-4" />
                 </Button>
+            </div>
+             <div className="flex items-center gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-full bg-primary" />
+                    <span>Event</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-full bg-yellow-500" />
+                    <span>Holiday</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-full bg-green-500" />
+                    <span>Academic</span>
+                </div>
             </div>
         </div>
         {renderGregorianCalendar()}

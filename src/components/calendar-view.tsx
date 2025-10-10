@@ -18,8 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { CalendarEvent as ApiEvent, Holiday, ScheduleEvent } from "@/lib/types";
 import { DualCalendar } from "./dual-calendar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { holidays } from "@/lib/calendar-data";
+import { holidays, academicCalendar } from "@/lib/calendar-data";
 import { Skeleton } from "./ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "./ui/checkbox";
@@ -98,7 +97,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   }, []);
 
   useEffect(() => {
-     const scheduleEventsForCalendar = apiEvents.map(e => ({
+     const scheduleEventsForCalendar: ScheduleEvent[] = apiEvents.map(e => ({
         id: e.id,
         title: e.title,
         date: parseISO(e.start_date),
@@ -108,14 +107,22 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         audience: e.audience,
       }));
 
-      const holidayEventsForCalendar = holidays.map(h => ({
+      const holidayEventsForCalendar: ScheduleEvent[] = holidays.map(h => ({
         id: h.name,
         title: h.name,
         date: h.date,
         type: 'holiday' as const,
-        description: h.amharic_name
       }));
-      setCombinedEvents([...scheduleEventsForCalendar, ...holidayEventsForCalendar]);
+
+      const academicEventsForCalendar: ScheduleEvent[] = academicCalendar.map(ae => ({
+        id: ae.title,
+        title: ae.title,
+        date: ae.date,
+        endDate: ae.endDate,
+        type: 'academic' as const,
+      }));
+
+      setCombinedEvents([...scheduleEventsForCalendar, ...holidayEventsForCalendar, ...academicEventsForCalendar]);
 
   }, [apiEvents]);
 
@@ -166,6 +173,19 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
       toast({ title: "Error adding event", description: error.message, variant: "destructive" });
     }
   };
+  
+  const getEventTypeColor = (type?: string) => {
+    switch(type) {
+      case 'holiday':
+        return 'bg-yellow-500';
+      case 'academic':
+        return 'bg-green-500';
+      case 'exam':
+        return 'bg-red-500';
+      default:
+        return 'bg-primary';
+    }
+  }
 
   if (isLoading) {
     return (
@@ -205,11 +225,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-3">
-                    <span className="h-3 w-3 rounded-full" style={{ 
-                        backgroundColor: selectedEvent.type === 'holiday' 
-                            ? 'hsl(var(--chart-3))' 
-                            : 'hsl(var(--primary))' 
-                    }} />
+                    <span className={`h-3 w-3 rounded-full ${getEventTypeColor(selectedEvent.type)}`} />
                     {selectedEvent.title}
                   </DialogTitle>
                 </DialogHeader>
@@ -281,6 +297,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
                                 <SelectContent>
                                 <SelectItem value="school_event">School Event</SelectItem>
                                 <SelectItem value="exam">Exam</SelectItem>
+                                <SelectItem value="academic">Academic</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -312,5 +329,3 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     </Card>
   );
 }
-
-    
