@@ -139,7 +139,7 @@ export function DualCalendar({
 
   return (
     <div>
-        <div className="flex justify-between items-center mb-4">
+        <div id="calendar-navigation" className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={handlePrevMonth}>
                     <ChevronLeft className="h-4 w-4" />

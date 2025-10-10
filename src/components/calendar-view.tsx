@@ -197,14 +197,17 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleDownloadPdf = () => {
     const input = pdfRef.current;
     if (input) {
-      html2canvas(input, { scale: 2, useCORS: true }).then((canvas) => {
-        const imgData = canvas.toDataURL("image/png");
+      html2canvas(input, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF({
-            orientation: "landscape",
-            unit: "mm",
-            format: "a4",
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4',
         });
-
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
         const canvasWidth = canvas.width;
@@ -213,16 +216,15 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         
         let imgWidth = pdfWidth;
         let imgHeight = imgWidth / ratio;
-
         if (imgHeight > pdfHeight) {
-            imgHeight = pdfHeight;
-            imgWidth = imgHeight * ratio;
+          imgHeight = pdfHeight;
+          imgWidth = imgHeight * ratio;
         }
 
         const x = (pdfWidth - imgWidth) / 2;
         const y = (pdfHeight - imgHeight) / 2;
 
-        pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
         pdf.save(`School-Calendar-${new Date().getFullYear()}.pdf`);
       });
     }
@@ -254,13 +256,13 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <>
       <div className="flex justify-end mb-4">
-          <Button onClick={() => setIsPdfDialogOpen(true)}>
+          <Button onClick={() => setIsPdfDialogOpen(true)} id="calendar-download-button">
             <Download className="mr-2 h-4 w-4" />
             Download Calendar
           </Button>
       </div>
 
-      <Card>
+      <Card id="calendar-card">
         <CardContent className="p-4">
           <DualCalendar
             events={combinedEvents}

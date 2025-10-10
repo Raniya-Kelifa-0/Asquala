@@ -83,6 +83,36 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/calendar": [
+    {
+      id: 'calendar-header',
+      title: 'School Calendar Management',
+      text: 'On this page, you can add, view, and manage school-wide events. This calendar is visible to all users.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'calendar-download',
+      title: 'Download Calendar',
+      text: 'Click here to download a beautifully formatted PDF of the entire school year\'s events and holidays.',
+      attachTo: { element: '#calendar-download-button', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'calendar-view',
+      title: 'The Calendar',
+      text: 'This is the main calendar view. As an admin, you can click on any date to open a dialog and add a new event.',
+      attachTo: { element: '#calendar-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'calendar-nav',
+      title: 'Navigate Months',
+      text: 'Use these buttons to move between months. The legend on the right explains what the colored dots mean.',
+      attachTo: { element: '#calendar-navigation', on: 'bottom' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/courses": [
     {
       id: 'courses-header',
