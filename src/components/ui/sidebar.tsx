@@ -277,7 +277,7 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="header"
-      className={cn("relative flex h-14 items-center px-3 py-3", className)}
+      className={cn("relative flex h-14 items-center px-3 py-3 group-data-[collapsible=icon]:justify-center", className)}
       {...props}
     />
   )
