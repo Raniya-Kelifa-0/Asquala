@@ -97,7 +97,6 @@ export default function TeacherLayout({
              <Separator className="my-2" />
              <div className="flex items-center justify-center p-2 group-data-[collapsible=icon]:p-0">
                 <Logo className="group-data-[collapsible=icon]:size-8" />
-                <span className="font-semibold text-lg group-data-[collapsible=icon]:hidden ml-2">{schoolName}</span>
             </div>
           </SidebarFooter>
         </Sidebar>
