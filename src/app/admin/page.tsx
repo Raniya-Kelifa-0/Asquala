@@ -15,6 +15,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const StatCard = ({ title, value, icon: Icon, changeText }: { title: string, value: string | number, icon: React.ElementType, changeText?: string }) => (
     <Card>
@@ -70,11 +76,11 @@ export default function AdminDashboard() {
           examsScheduled: exams.filter(e => e.status === 'Scheduled').length,
         });
 
-        // Sort users by a simulated registration date and get the 5 most recent
+        // Sort users by a simulated registration date and get the most recent
         const sortedUsers = users
           .filter(u => u.role !== 'admin')
           .sort((a, b) => new Date(b.registrationDate || 0).getTime() - new Date(a.registrationDate || 0).getTime());
-        setRecentUsers(sortedUsers.slice(0, 5));
+        setRecentUsers(sortedUsers.slice(0, 10)); // Get more avatars to show
 
         // Get the 3 latest announcements
         setLatestAnnouncements(announcementsData.slice(0, 3));
@@ -126,32 +132,26 @@ export default function AdminDashboard() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-4">
+                    <div className="flex -space-x-2 overflow-hidden">
+                       <TooltipProvider>
                         {recentUsers.map(user => (
-                            <div key={user.id} className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <Avatar>
-                                        <AvatarImage src={user.avatarurl ?? undefined} data-ai-hint="person avatar" />
-                                        <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="font-semibold">{user.name}</p>
-                                        <p className="text-sm text-muted-foreground">
-                                          {user.role === 'student'
-                                            ? `Grade ${user.grade || ''}, Section ${user.section || ''}`
-                                            : `Teaches ${Array.isArray(user.subjects) && user.subjects.length > 0 ? user.subjects[0] : 'N/A'}`
-                                          }
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <Badge variant={user.role === 'teacher' ? 'secondary' : 'outline'} className="capitalize mb-1">{user.role}</Badge>
-                                    <p className="text-xs text-muted-foreground">
-                                        {formatDistanceToNow(new Date(user.registrationDate!), { addSuffix: true })}
-                                    </p>
-                                </div>
-                            </div>
+                          <Tooltip key={user.id}>
+                            <TooltipTrigger asChild>
+                              <Avatar className="inline-block h-12 w-12 rounded-full ring-2 ring-background">
+                                <AvatarImage src={user.avatarurl ?? undefined} alt={user.name} data-ai-hint="person avatar" />
+                                <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                              </Avatar>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="font-semibold">{user.name}</p>
+                              <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
+                              <p className="text-xs text-muted-foreground">
+                                Joined {formatDistanceToNow(new Date(user.registrationDate!), { addSuffix: true })}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
                         ))}
+                      </TooltipProvider>
                     </div>
                 </CardContent>
             </Card>
