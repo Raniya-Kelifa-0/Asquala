@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { announcements, users } from "@/lib/data"
 import Link from "next/link"
-import { Shield, LayoutDashboard, Bell, User as UserIcon, LogOut } from "lucide-react"
+import { Shield, LayoutDashboard, Bell, User as UserIcon, LogOut, Settings } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useEffect, useState } from "react";
 import jwt from 'jsonwebtoken';
@@ -49,7 +49,7 @@ export function UserNav() {
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
-    router.push('/login/admin');
+    router.push('/');
   };
   
   if (isLoading) {
@@ -62,6 +62,19 @@ export function UserNav() {
         <Link href="/">Sign In</Link>
       </Button>
     )
+  }
+
+  const getRoleSpecificPath = (path: string) => {
+    switch (currentUser.role) {
+        case 'admin':
+            return `/admin/${path}`;
+        case 'teacher':
+            return `/teacher/${path}`;
+        case 'student':
+            return `/dashboard/${path}`;
+        default:
+            return `/${path}`;
+    }
   }
 
   const initials = currentUser.name.split(' ').map(n => n[0]).join('');
@@ -114,26 +127,14 @@ export function UserNav() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            {currentUser.role === 'admin' && (
-              <DropdownMenuItem asChild>
-                <Link href="/admin"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+             <DropdownMenuItem asChild>
+                <Link href={getRoleSpecificPath('')}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
-            )}
-             {currentUser.role === 'teacher' && (
-              <DropdownMenuItem asChild>
-                <Link href="/teacher"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-              </DropdownMenuItem>
-            )}
-             {currentUser.role === 'student' && (
-              <DropdownMenuItem asChild>
-                <Link href="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem>
-              Profile
+            <DropdownMenuItem asChild>
+                <Link href={getRoleSpecificPath('profile')}><UserIcon className="mr-2 h-4 w-4" />Profile</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              Settings
+            <DropdownMenuItem asChild>
+                <Link href={getRoleSpecificPath('settings')}><Settings className="mr-2 h-4 w-4" />Settings</Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

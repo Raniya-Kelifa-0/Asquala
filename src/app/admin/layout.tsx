@@ -15,6 +15,7 @@ import {
   Calendar,
   LogOut,
   Clock,
+  User as UserIcon,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -93,6 +94,14 @@ export default function AdminLayout({
           </SidebarContent>
           <SidebarFooter>
             <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/admin/profile'}>
+                        <Link href="/admin/profile">
+                            <UserIcon />
+                            <span>Profile</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
                         <Link href="/admin/settings">

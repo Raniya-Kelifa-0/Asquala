@@ -8,6 +8,8 @@ import {
   MessageSquare,
   Sparkles,
   Calendar,
+  Settings,
+  User as UserIcon,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -74,6 +76,24 @@ export default function TeacherLayout({
             </SidebarMenu>
           </SidebarContent>
            <SidebarFooter>
+             <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/teacher/profile'}>
+                        <Link href="/teacher/profile">
+                            <UserIcon />
+                            <span>Profile</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/teacher/settings'}>
+                        <Link href="/teacher/settings">
+                            <Settings />
+                            <span>Settings</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
              <Separator className="my-2" />
              <div className="flex items-center justify-center gap-2 p-2">
                 <Logo />
