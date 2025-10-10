@@ -72,7 +72,7 @@ export const CalendarPdfView = forwardRef<HTMLDivElement, CalendarPdfViewProps>(
                 <CardContent>
                     <div className="space-y-3">
                     {eventsByMonth[month].map(event => (
-                        <div key={event.id} className={cn("p-3 rounded-md border flex items-start gap-4", getEventTypeColor(event.type))}>
+                        <div key={`${event.id}-${event.title}`} className={cn("p-3 rounded-md border flex items-start gap-4", getEventTypeColor(event.type))}>
                         <div className="font-bold text-center flex-shrink-0 w-12">
                             <div className="text-lg leading-tight">{format(event.date, 'dd')}</div>
                             <div className="text-xs uppercase">{format(event.date, 'MMM')}</div>
