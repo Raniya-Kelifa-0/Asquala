@@ -14,7 +14,6 @@ import {
 
 import Logo from "@/components/logo"
 import { UserNav } from "@/components/user-nav"
-import { Input } from "@/components/ui/input"
 import {
   SidebarProvider,
   Sidebar,
@@ -28,7 +27,6 @@ import {
 } from "@/components/ui/sidebar"
 import { usePathname } from "next/navigation"
 import { schoolName } from "@/lib/data"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { HelpGuider } from "@/components/help-guider"
 
@@ -52,7 +50,7 @@ export default function TeacherLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader>
+          <SidebarHeader className="justify-center">
             <Logo />
             <span className="font-semibold text-lg ml-2 group-data-[collapsible=icon]:hidden">{schoolName}</span>
           </SidebarHeader>

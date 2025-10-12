@@ -10,12 +10,10 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { announcements, users } from "@/lib/data"
 import Link from "next/link"
-import { Shield, LayoutDashboard, Bell, User as UserIcon, LogOut, Settings } from "lucide-react"
+import { Bell, User as UserIcon, LogOut, Settings } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useEffect, useState } from "react";
 import jwt from 'jsonwebtoken';
@@ -32,7 +30,7 @@ export function UserNav() {
     const token = localStorage.getItem('authToken');
     if (token) {
       try {
-        const decoded = jwt.decode(token) as { id?: string, username?: string };
+        const decoded = jwt.decode(token) as { id?: string; username?: string };
         const userId = decoded?.id || decoded?.username;
         if (userId) {
           const userFromDb = users.find(u => u.id === userId || u.username === userId);

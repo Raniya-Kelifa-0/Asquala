@@ -66,7 +66,7 @@ export default function AdminLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader>
+          <SidebarHeader className="justify-center">
             <Logo />
             <span className="font-semibold text-lg ml-2 group-data-[collapsible=icon]:hidden">{schoolName}</span>
           </SidebarHeader>
