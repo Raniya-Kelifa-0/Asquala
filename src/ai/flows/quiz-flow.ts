@@ -5,11 +5,14 @@ import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInp
 
 const quizPrompt = ai.definePrompt({
   name: 'quizPrompt',
-  model: 'googleai/gemini-2.0-flash',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: { schema: GenerateQuizInputSchema },
   output: { schema: GenerateQuizOutputSchema },
   prompt: `
-You are an expert in creating educational materials. Based on the following text content, please generate a quiz with ${'{{numQuestions}}'} questions.
+You are an expert in creating educational materials. Based on the following text content, please generate a quiz.
+
+The title of the quiz should be "{{#if title}}{{title}}{{else}}A Quiz Based on the Provided Content{{/if}}".
+The quiz should have exactly {{numQuestions}} questions.
 
 The quiz should consist of the following question types: ${"{{#each quizType}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}"}.
 

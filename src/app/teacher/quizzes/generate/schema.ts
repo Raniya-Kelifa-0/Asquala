@@ -10,7 +10,8 @@ const QuizTypeSchema = z.enum([
 ]);
 
 export const GenerateQuizInputSchema = z.object({
-  content: z.string().describe('The text content to generate a quiz from.'),
+  title: z.string().optional().describe("An optional title for the quiz. If not provided, a suitable title will be generated."),
+  content: z.string().describe('The text content to generate a quiz from (can be from pasted text or file upload).'),
   numQuestions: z.number().optional().default(5).describe('The number of questions to generate.'),
   quizType: z.union([z.array(QuizTypeSchema), QuizTypeSchema]).default(['Multiple Choice']).describe('The desired type or types of quiz questions.'),
 });
@@ -62,7 +63,7 @@ const AnyQuestionSchema = z.union([
 ]);
 
 export const GenerateQuizOutputSchema = z.object({
-  title: z.string().describe('A suitable title for the generated quiz.'),
+  title: z.string().describe('A suitable title for the generated quiz, based on the provided title or the content.'),
   questions: z.array(AnyQuestionSchema).describe('An array of generated quiz questions of the specified type(s).'),
 });
 export type GenerateQuizOutput = z.infer<typeof GenerateQuizOutputSchema>;

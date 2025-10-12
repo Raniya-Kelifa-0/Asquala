@@ -15,8 +15,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
 import { type GenerateQuizOutput } from './schema';
-import { Loader2, Wand2 } from 'lucide-react';
+import { Loader2, Wand2, Upload } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { useToast } from '@/hooks/use-toast';
 
 const quizTypes = [
     { value: 'Multiple Choice', label: 'Multiple Choice' },
@@ -109,16 +112,49 @@ const QuizDisplay = ({ quiz }: { quiz: GenerateQuizOutput }) => {
 
 export default function GenerateQuizPage() {
   const [textContent, setTextContent] = useState('');
+  const [quizTitle, setQuizTitle] = useState('');
+  const [numQuestions, setNumQuestions] = useState(5);
   const [selectedQuizTypes, setSelectedQuizTypes] = useState<string[]>(['Multiple Choice']);
   const [generatedQuiz, setGeneratedQuiz] = useState<GenerateQuizOutput | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
+  const [fileName, setFileName] = useState('');
+  const { toast } = useToast();
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        setTextContent(text);
+        toast({
+          title: "File Loaded",
+          description: `Successfully loaded content from ${file.name}.`
+        })
+      };
+      reader.onerror = () => {
+        toast({
+          title: "File Error",
+          description: `Could not read the file ${file.name}.`,
+          variant: "destructive"
+        })
+      }
+      reader.readAsText(file);
+    }
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     setGeneratedQuiz(null);
 
     startGenerationTransition(async () => {
-      const quiz = await generateQuiz({ content: textContent, quizType: selectedQuizTypes, numQuestions: 5 });
+      const quiz = await generateQuiz({ 
+          title: quizTitle,
+          content: textContent, 
+          quizType: selectedQuizTypes, 
+          numQuestions: numQuestions,
+      });
       setGeneratedQuiz(quiz);
     });
   };
@@ -138,12 +174,33 @@ export default function GenerateQuizPage() {
             <CardHeader>
               <CardTitle>Quiz Configuration</CardTitle>
               <CardDescription>
-                Paste the content and choose the type of quiz you want to create.
+                Customize your quiz and provide the source content.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                  <Label htmlFor="quiz-type">Question Type</Label>
+                  <Label htmlFor="quiz-title">Quiz Title</Label>
+                  <Input 
+                    id="quiz-title"
+                    value={quizTitle}
+                    onChange={(e) => setQuizTitle(e.target.value)}
+                    placeholder="e.g., Chapter 1: The Renaissance"
+                    required
+                  />
+              </div>
+               <div className="space-y-2">
+                    <Label htmlFor="num-questions">Number of Questions: {numQuestions}</Label>
+                    <Slider 
+                        id="num-questions"
+                        min={1} 
+                        max={20} 
+                        step={1} 
+                        value={[numQuestions]} 
+                        onValueChange={(value) => setNumQuestions(value[0])}
+                    />
+               </div>
+              <div className="space-y-2">
+                  <Label htmlFor="quiz-type">Question Type(s)</Label>
                   <MultiSelect
                     options={quizTypes}
                     selected={selectedQuizTypes}
@@ -152,15 +209,26 @@ export default function GenerateQuizPage() {
                   />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="text-content">Text Content</Label>
+                <Label htmlFor="text-content">Source Content</Label>
                 <Textarea
                   id="text-content"
                   placeholder="Paste your lesson summary, article, or any text here..."
-                  className="min-h-[300px]"
+                  className="min-h-[250px]"
                   value={textContent}
                   onChange={(e) => setTextContent(e.target.value)}
-                  required
                 />
+                 <div className="text-center text-sm text-muted-foreground my-2">OR</div>
+                 <div className="flex items-center justify-center">
+                    <Label htmlFor="file-upload" className="w-full">
+                        <div className="flex items-center justify-center w-full px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted">
+                            <Upload className="h-5 w-5 text-muted-foreground mr-2" />
+                            <span className="text-sm font-medium text-muted-foreground">
+                                {fileName || 'Upload a document (.txt, .md)'}
+                            </span>
+                        </div>
+                        <Input id="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept=".txt,.md,.pdf" />
+                    </Label>
+                </div>
               </div>
             </CardContent>
             <CardFooter>
