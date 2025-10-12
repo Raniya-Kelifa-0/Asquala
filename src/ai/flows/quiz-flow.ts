@@ -5,6 +5,7 @@ import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInp
 
 const quizPrompt = ai.definePrompt({
   name: 'quizPrompt',
+  model: 'googleai/gemini-2.0-flash',
   input: { schema: GenerateQuizInputSchema },
   output: { schema: GenerateQuizOutputSchema },
   prompt: `
