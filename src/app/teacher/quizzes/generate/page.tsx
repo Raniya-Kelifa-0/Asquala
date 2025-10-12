@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -91,8 +92,8 @@ const QuizDisplay = ({ quiz }: { quiz: GenerateQuizOutput }) => {
                            <div className="pl-4">
                              <h4 className="font-medium text-sm text-green-600">✓ Answers:</h4>
                              <ul className="list-disc pl-5">
-                                {Object.entries(q.answers).map(([term, definition]) => (
-                                    <li key={term} className="text-sm text-green-600"><b>{term}:</b> {definition}</li>
+                                {q.answers.map((answer) => (
+                                    <li key={answer.term} className="text-sm text-green-600"><b>{answer.term}:</b> {answer.definition}</li>
                                 ))}
                              </ul>
                            </div>
