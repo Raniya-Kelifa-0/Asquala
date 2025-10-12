@@ -83,6 +83,50 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/profile": [
+    {
+      id: 'profile-header',
+      title: 'Your Profile',
+      text: 'This page allows you to view and manage your personal information.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'profile-card',
+      title: 'Personal Details',
+      text: 'Here you can update your photo, name, email, and change your password.',
+      attachTo: { element: '.bg-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'profile-avatar',
+      title: 'Avatar and Info',
+      text: 'Your current profile picture and basic information are displayed here. You can change your photo by clicking the camera icon.',
+      attachTo: { element: '.flex.items-center.gap-6', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'profile-fields',
+      title: 'Editable Information',
+      text: 'Update your full name and email address in these fields.',
+      attachTo: { element: '.grid.grid-cols-1.md\\:grid-cols-2.gap-4', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'profile-password',
+      title: 'Change Password',
+      text: 'If you need to update your password, you can do so here.',
+      attachTo: { element: '.space-y-2:has(input[type="password"])', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'profile-save',
+      title: 'Save Your Changes',
+      text: 'After making any changes, click this button to save them.',
+      attachTo: { element: '.bg-card > .p-6.pt-0', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/announcements": [
     {
       id: 'announcements-header',
