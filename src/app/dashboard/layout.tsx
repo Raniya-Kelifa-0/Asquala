@@ -59,9 +59,9 @@ export default function DashboardLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader>
+          <SidebarHeader className="flex items-center justify-center">
             <Logo />
-            <span className="font-semibold text-lg ml-2">{schoolName}</span>
+            <span className="font-semibold text-lg ml-2 group-data-[state=collapsed]:hidden">{schoolName}</span>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -110,14 +110,14 @@ export default function DashboardLayout({
         </Sidebar>
 
         <div className="flex flex-1 flex-col">
-          <header id="main-header" className="flex h-14 items-center gap-4 border-b bg-muted px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+          <header id="main-header" className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
             <SidebarTrigger />
             <div className="w-full flex-1">
               {/* Search bar removed */}
             </div>
             <UserNav />
           </header>
-          <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 bg-background">
+          <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 bg-muted/40">
             {children}
           </main>
           <HelpGuider />
