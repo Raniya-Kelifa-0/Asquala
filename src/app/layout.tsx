@@ -2,7 +2,6 @@
 'use client';
 import type {Metadata} from 'next';
 import './globals.css';
-import 'shepherd.js/dist/css/shepherd-theme-default.css';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "next-themes";
 import { PT_Sans } from 'next/font/google';
