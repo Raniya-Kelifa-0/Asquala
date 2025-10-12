@@ -2,6 +2,8 @@
 
 import type { GenerateFeedbackInput } from "@/ai/flows/feedback-flow";
 import { generateFeedback as generateFeedbackFlow } from "@/ai/flows/feedback-flow";
+import type { GenerateQuizInput, GenerateQuizOutput } from "@/ai/flows/quiz-flow";
+import { generateQuiz as generateQuizFlow } from "@/ai/flows/quiz-flow";
 
 
 export async function summarizeLesson(lessonContent: string) {
@@ -26,4 +28,8 @@ export async function summarizeLesson(lessonContent: string) {
 export async function generateFeedback(input: GenerateFeedbackInput): Promise<string> {
   const result = await generateFeedbackFlow(input);
   return result.feedback;
+}
+
+export async function generateQuiz(input: GenerateQuizInput): Promise<GenerateQuizOutput> {
+  return generateQuizFlow(input);
 }

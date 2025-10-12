@@ -11,6 +11,7 @@ import {
   Settings,
   LogOut,
   User as UserIcon,
+  Wand2,
 } from "lucide-react"
 
 import Logo from "@/components/logo"
@@ -49,6 +50,7 @@ export default function TeacherLayout({
     { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
     { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
+    { href: "/teacher/quizzes/generate", label: "AI Quiz Generator", icon: Wand2, tooltip: "AI Quiz Generator" },
     { href: "/teacher/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
     { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
