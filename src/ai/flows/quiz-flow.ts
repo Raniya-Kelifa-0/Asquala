@@ -2,13 +2,12 @@
 'use server';
 
 import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
 import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInput, type GenerateQuizOutput } from '@/app/teacher/quizzes/generate/schema';
 
 // Define the quiz prompt using a valid model
 const quizPrompt = ai.definePrompt({
   name: 'quizPrompt',
-  model: googleAI.model('gemini-1.5'), // ✅ working model
+  model: 'googleai/gemini-1.5', // Use a standard model string
   input: { schema: GenerateQuizInputSchema },
   output: { schema: GenerateQuizOutputSchema },
   prompt: `
