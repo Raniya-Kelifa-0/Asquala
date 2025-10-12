@@ -83,6 +83,36 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Admin Tours ---
+  "/admin/settings": [
+    {
+      id: 'settings-header',
+      title: 'School Settings',
+      text: 'This page is where you manage your school\'s general settings and preferences.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'settings-tabs',
+      title: 'Settings Categories',
+      text: 'Settings are organized into different categories. You can switch between them using these tabs.',
+      attachTo: { element: '[role="tablist"]', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'settings-profile-card',
+      title: 'School Profile',
+      text: 'In this section, you can update your school\'s public information like its name, address, and contact details.',
+      attachTo: { element: '[data-state="active"] > .bg-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'settings-save',
+      title: 'Save Changes',
+      text: 'After making any changes to the form, be sure to click this button to save them.',
+      attachTo: { element: '[data-state="active"] > .bg-card .p-6.pt-0', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   "/admin/profile": [
     {
       id: 'profile-header',
@@ -562,3 +592,5 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
+
+    
