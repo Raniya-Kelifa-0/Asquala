@@ -1,13 +1,15 @@
+
 'use client';
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from "next-themes";
-import { Inter } from 'next/font/google';
+import { PT_Sans } from 'next/font/google';
 import { cn } from '@/lib/utils';
 
-const fontSans = Inter({
+const fontSans = PT_Sans({
   subsets: ["latin"],
+  weight: ['400', '700'],
   variable: "--font-sans",
 })
 
