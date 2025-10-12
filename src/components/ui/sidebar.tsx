@@ -398,20 +398,26 @@ const SidebarMenuButton = React.forwardRef<
     const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar();
 
+    const buttonContent = (
+      <>
+        {isActive && (
+          <div className="absolute left-0 h-6 w-1 rounded-r-full bg-sidebar-primary-foreground group-data-[collapsible=icon]:hidden" />
+        )}
+        {children}
+      </>
+    );
+
     const button = (
-        <Comp
-          ref={ref}
-          data-sidebar="menu-button"
-          data-size={size}
-          data-active={isActive}
-          className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
-          {...props}
-        >
-          {isActive && (
-            <div className="absolute left-0 h-6 w-1 rounded-r-full bg-sidebar-primary-foreground group-data-[collapsible=icon]:hidden" />
-          )}
-          {children}
-        </Comp>
+      <Comp
+        ref={ref}
+        data-sidebar="menu-button"
+        data-size={size}
+        data-active={isActive}
+        className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+        {...props}
+      >
+        {buttonContent}
+      </Comp>
     );
 
     if (!tooltip) {
@@ -422,7 +428,9 @@ const SidebarMenuButton = React.forwardRef<
 
     return (
       <Tooltip>
-        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipTrigger asChild>
+          {button}
+        </TooltipTrigger>
         <TooltipContent
           side="right"
           align="center"
@@ -449,3 +457,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
