@@ -18,7 +18,6 @@ import { type GenerateQuizOutput } from './schema';
 import { Loader2, Wand2, Upload } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
 import { useToast } from '@/hooks/use-toast';
 
 const quizTypes = [
@@ -189,14 +188,15 @@ export default function GenerateQuizPage() {
                   />
               </div>
                <div className="space-y-2">
-                    <Label htmlFor="num-questions">Number of Questions: {numQuestions}</Label>
-                    <Slider 
+                    <Label htmlFor="num-questions">Number of Questions</Label>
+                    <Input
                         id="num-questions"
-                        min={1} 
-                        max={20} 
-                        step={1} 
-                        value={[numQuestions]} 
-                        onValueChange={(value) => setNumQuestions(value[0])}
+                        type="number"
+                        value={numQuestions}
+                        onChange={(e) => setNumQuestions(Number(e.target.value))}
+                        min={1}
+                        max={20}
+                        className="w-24"
                     />
                </div>
               <div className="space-y-2">
