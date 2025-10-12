@@ -142,7 +142,7 @@ export default function GenerateQuizPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                  <Label htmlFor="quiz-type">Question Type(s)</Label>
+                  <Label htmlFor="quiz-type">Question Type</Label>
                   <MultiSelect
                     options={quizTypes}
                     selected={selectedQuizTypes}
