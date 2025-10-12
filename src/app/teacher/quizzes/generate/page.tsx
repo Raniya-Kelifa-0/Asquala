@@ -195,7 +195,7 @@ export default function GenerateQuizPage() {
                         value={numQuestions}
                         onChange={(e) => setNumQuestions(Number(e.target.value))}
                         min={1}
-                        max={20}
+                        max={100}
                         className="w-24"
                     />
                </div>
