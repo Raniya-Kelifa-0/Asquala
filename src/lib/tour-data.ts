@@ -95,7 +95,7 @@ export const tourData: Record<string, any[]> = {
       id: 'profile-card',
       title: 'Personal Details',
       text: 'Here you can update your photo, name, email, and change your password.',
-      attachTo: { element: '.bg-card', on: 'top' },
+      attachTo: { element: 'form > .bg-card', on: 'top' },
       buttons: defaultButtons,
     },
     {
@@ -123,7 +123,7 @@ export const tourData: Record<string, any[]> = {
       id: 'profile-save',
       title: 'Save Your Changes',
       text: 'After making any changes, click this button to save them.',
-      attachTo: { element: '.bg-card > .p-6.pt-0', on: 'top' },
+      attachTo: { element: 'form .p-6.pt-0', on: 'top' },
       buttons: finalButton,
     },
   ],
