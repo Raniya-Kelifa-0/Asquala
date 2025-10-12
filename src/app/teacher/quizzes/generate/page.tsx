@@ -15,23 +15,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
 import type { GenerateQuizOutput, GenerateQuizInput } from '@/ai/flows/quiz-flow';
 import { Loader2, Wand2 } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 
-type QuizType = GenerateQuizInput['quizType'];
-
-const quizTypes: QuizType[] = [
-    'Multiple Choice',
-    'True / False',
-    'Short Answer',
-    'Fill in the Blank',
-    'Matching',
-    'Mixed',
+const quizTypes = [
+    { value: 'Multiple Choice', label: 'Multiple Choice' },
+    { value: 'True / False', label: 'True / False' },
+    { value: 'Short Answer', label: 'Short Answer' },
+    { value: 'Fill in the Blank', label: 'Fill in the Blank' },
+    { value: 'Matching', label: 'Matching' },
+    { value: 'Mixed', label: 'Mixed' },
 ];
 
 const QuizDisplay = ({ quiz }: { quiz: GenerateQuizOutput }) => {
@@ -116,7 +108,7 @@ const QuizDisplay = ({ quiz }: { quiz: GenerateQuizOutput }) => {
 
 export default function GenerateQuizPage() {
   const [textContent, setTextContent] = useState('');
-  const [quizType, setQuizType] = useState<QuizType>('Multiple Choice');
+  const [selectedQuizTypes, setSelectedQuizTypes] = useState<string[]>(['Multiple Choice']);
   const [generatedQuiz, setGeneratedQuiz] = useState<GenerateQuizOutput | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
 
@@ -125,7 +117,7 @@ export default function GenerateQuizPage() {
     setGeneratedQuiz(null);
 
     startGenerationTransition(async () => {
-      const quiz = await generateQuiz({ content: textContent, quizType: quizType, numQuestions: 5 });
+      const quiz = await generateQuiz({ content: textContent, quizType: selectedQuizTypes, numQuestions: 5 });
       setGeneratedQuiz(quiz);
     });
   };
@@ -150,17 +142,13 @@ export default function GenerateQuizPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                  <Label htmlFor="quiz-type">Question Type</Label>
-                  <Select value={quizType} onValueChange={(value) => setQuizType(value as QuizType)}>
-                      <SelectTrigger id="quiz-type">
-                          <SelectValue placeholder="Select a question type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                          {quizTypes.map((type) => (
-                              <SelectItem key={type} value={type}>{type}</SelectItem>
-                          ))}
-                      </SelectContent>
-                  </Select>
+                  <Label htmlFor="quiz-type">Question Type(s)</Label>
+                  <MultiSelect
+                    options={quizTypes}
+                    selected={selectedQuizTypes}
+                    onChange={setSelectedQuizTypes}
+                    placeholder="Select question types..."
+                  />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="text-content">Text Content</Label>
@@ -175,7 +163,7 @@ export default function GenerateQuizPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isGenerating || !textContent.trim()}>
+              <Button type="submit" disabled={isGenerating || !textContent.trim() || selectedQuizTypes.length === 0}>
                 {isGenerating ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

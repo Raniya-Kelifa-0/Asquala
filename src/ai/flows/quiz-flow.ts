@@ -22,7 +22,7 @@ const QuizTypeSchema = z.enum([
 export const GenerateQuizInputSchema = z.object({
   content: z.string().describe('The text content to generate a quiz from.'),
   numQuestions: z.number().optional().default(5).describe('The number of questions to generate.'),
-  quizType: QuizTypeSchema.default('Multiple Choice').describe('The desired type of quiz questions.'),
+  quizType: z.union([z.array(QuizTypeSchema), QuizTypeSchema]).default(['Multiple Choice']).describe('The desired type or types of quiz questions.'),
 });
 export type GenerateQuizInput = z.infer<typeof GenerateQuizInputSchema>;
 
@@ -80,9 +80,9 @@ const quizPrompt = ai.definePrompt({
   output: { schema: GenerateQuizOutputSchema },
   prompt: `You are an expert in creating educational materials. Based on the following text content, please generate a quiz with {{{numQuestions}}} questions.
 
-The quiz should be of the type: {{{quizType}}}.
+The quiz should consist of the following question types: {{{quizType}}}.
 
-If the type is "Mixed", generate a fair share of different question types (like Multiple Choice, True/False, and Short Answer). For "Matching" questions, generate one matching set as a single question.
+If the type is "Mixed" or if multiple types are provided, generate a fair share of different question types from the list provided. For "Matching" questions, generate one matching set as a single question entity.
 
 Text Content:
 ---
