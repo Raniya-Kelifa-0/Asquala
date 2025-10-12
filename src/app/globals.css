@@ -2,6 +2,203 @@
 @tailwind components;
 @tailwind utilities;
 
+.shepherd-element {
+  background: hsl(var(--card));
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  max-width: 400px;
+  opacity: 0;
+  outline: none;
+  transition: opacity 0.3s, visibility 0.3s;
+  visibility: hidden;
+  width: 100%;
+  z-index: 9999;
+}
+
+.shepherd-element.shepherd-enabled {
+  opacity: 1;
+  visibility: visible;
+}
+
+.shepherd-element[data-popper-reference-hidden]:not(.shepherd-centered) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.shepherd-element,
+.shepherd-element *,
+.shepherd-element :after,
+.shepherd-element :before {
+  box-sizing: border-box;
+}
+
+.shepherd-arrow,
+.shepherd-arrow:before {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: 1px solid hsl(var(--border));
+}
+
+.shepherd-arrow {
+  visibility: hidden;
+}
+
+.shepherd-arrow:before {
+  visibility: visible;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.shepherd-arrow:after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: hsl(var(--card));
+}
+
+.shepherd-element[data-popper-placement^="top"] > .shepherd-arrow {
+  bottom: -8px;
+  border-top-color: transparent;
+  border-left-color: transparent;
+}
+
+.shepherd-element[data-popper-placement^="bottom"] > .shepherd-arrow {
+  top: -8px;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+
+.shepherd-element[data-popper-placement^="left"] > .shepherd-arrow {
+  right: -8px;
+  border-top-color: transparent;
+  border-right-color: transparent;
+}
+
+.shepherd-element[data-popper-placement^="right"] > .shepherd-arrow {
+  left: -8px;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.shepherd-element.shepherd-centered {
+  left: 50%;
+  position: fixed;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.shepherd-element.shepherd-has-title .shepherd-content {
+  padding-top: 1rem;
+}
+
+.shepherd-content {
+  border-radius: var(--radius);
+  outline: none;
+  padding: 1rem;
+}
+
+.shepherd-footer {
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 1rem 1rem;
+}
+
+.shepherd-footer .shepherd-button:last-child {
+  margin-right: 0;
+}
+
+.shepherd-header {
+  align-items: center;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+  display: flex;
+  justify-content: flex-end;
+  line-height: 2em;
+  padding: 0.75rem 0.75rem 0;
+}
+
+.shepherd-header .shepherd-title {
+  color: hsl(var(--card-foreground));
+  display: flex;
+  flex: 1 0 auto;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.shepherd-header .shepherd-cancel-icon {
+  background: transparent;
+  border: none;
+  color: hsla(var(--muted-foreground), 0.7);
+  font-size: 2em;
+  cursor: pointer;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+  transition: color 0.5s ease;
+}
+
+.shepherd-header .shepherd-cancel-icon:hover {
+  color: hsl(var(--muted-foreground));
+}
+
+.shepherd-text {
+  color: hsl(var(--card-foreground));
+  font-size: 1rem;
+  line-height: 1.3em;
+  padding: 0.75em;
+}
+
+.shepherd-text p {
+  margin-top: 0;
+}
+
+.shepherd-text p:last-child {
+  margin-bottom: 0;
+}
+
+.shepherd-button {
+  background: hsl(var(--primary));
+  border: 0;
+  border-radius: var(--radius);
+  color: hsl(var(--primary-foreground));
+  cursor: pointer;
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1;
+  margin-right: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.5s ease;
+  vertical-align: middle;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.shepherd-button:hover {
+  background: hsl(var(--primary) / 0.9);
+}
+
+.shepherd-button.shepherd-button-secondary {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.shepherd-button.shepherd-button-secondary:hover {
+  background: hsl(var(--secondary) / 0.9);
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
