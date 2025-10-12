@@ -1,4 +1,6 @@
 
+@import 'shepherd.js/dist/css/shepherd-theme-default.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
