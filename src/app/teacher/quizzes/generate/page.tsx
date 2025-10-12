@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
-import type { GenerateQuizOutput, GenerateQuizInput } from '@/ai/flows/quiz-flow';
+import { type GenerateQuizOutput } from './schema';
 import { Loader2, Wand2 } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 
