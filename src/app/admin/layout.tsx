@@ -66,9 +66,9 @@ export default function AdminLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader className="justify-center">
+          <SidebarHeader>
             <Logo />
-            <span className="font-semibold text-lg ml-2 group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            <span className="font-semibold text-lg ml-2">{schoolName}</span>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -106,11 +106,13 @@ export default function AdminLayout({
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
+                 <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                    <LogOut />
+                    <span>Logout</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
             </SidebarMenu>
-            <Separator className="my-2" />
-            <div className="px-3">
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Admin</p>
-            </div>
           </SidebarFooter>
         </Sidebar>
 

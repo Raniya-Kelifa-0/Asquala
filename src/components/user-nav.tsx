@@ -10,10 +10,11 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { announcements, users } from "@/lib/data"
 import Link from "next/link"
-import { Bell, User as UserIcon, LogOut, Settings } from "lucide-react"
+import { Bell, User as UserIcon, LogOut, Settings, LayoutGrid } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useEffect, useState } from "react";
 import jwt from 'jsonwebtoken';
@@ -75,6 +76,19 @@ export function UserNav() {
     }
   }
 
+  const getDashboardPath = () => {
+     switch (currentUser.role) {
+        case 'admin':
+            return `/admin`;
+        case 'teacher':
+            return `/teacher`;
+        case 'student':
+            return `/dashboard`;
+        default:
+            return `/`;
+    }
+  }
+
   const initials = currentUser.name.split(' ').map(n => n[0]).join('');
 
   return (
@@ -125,6 +139,9 @@ export function UserNav() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+             <DropdownMenuItem asChild>
+                <Link href={getDashboardPath()}><LayoutGrid className="mr-2 h-4 w-4" />Dashboard</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
                 <Link href={getRoleSpecificPath('profile')}><UserIcon className="mr-2 h-4 w-4" />Profile</Link>
             </DropdownMenuItem>

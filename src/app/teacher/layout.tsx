@@ -9,6 +9,7 @@ import {
   Sparkles,
   Calendar,
   Settings,
+  LogOut,
   User as UserIcon,
 } from "lucide-react"
 
@@ -25,7 +26,7 @@ import {
   SidebarTrigger,
   SidebarFooter,
 } from "@/components/ui/sidebar"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Separator } from "@/components/ui/separator"
 import { HelpGuider } from "@/components/help-guider"
@@ -36,13 +37,20 @@ export default function TeacherLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    router.push('/login');
+  };
+
 
   const menuItems = [
     { href: "/teacher", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
     { href: "/teacher/classes", label: "My Classes", icon: BookOpen, tooltip: "My Classes" },
     { href: "/teacher/grades", label: "Gradebook", icon: ClipboardCheck, tooltip: "Gradebook" },
     { href: "/teacher/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
-    // { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
+    { href: "/teacher/feedback", label: "AI Feedback", icon: Sparkles, tooltip: "AI Feedback" },
     { href: "/teacher/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
   ];
 
@@ -50,9 +58,9 @@ export default function TeacherLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader className="justify-center">
+          <SidebarHeader>
             <Logo />
-            <span className="font-semibold text-lg ml-2 group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            <span className="font-semibold text-lg ml-2">{schoolName}</span>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -90,11 +98,13 @@ export default function TeacherLayout({
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
+                 <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                    <LogOut />
+                    <span>Logout</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
             </SidebarMenu>
-             <Separator className="my-2" />
-             <div className="px-3">
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Teacher</p>
-            </div>
           </SidebarFooter>
         </Sidebar>
 

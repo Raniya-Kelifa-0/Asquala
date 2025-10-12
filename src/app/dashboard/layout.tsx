@@ -10,6 +10,7 @@ import {
   Bell,
   MessageSquare,
   Calendar,
+  LogOut,
   User as UserIcon,
 } from "lucide-react"
 
@@ -26,7 +27,7 @@ import {
   SidebarFooter,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Separator } from "@/components/ui/separator"
 import { HelpGuider } from "@/components/help-guider"
@@ -37,6 +38,12 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    router.push('/login');
+  };
 
   const menuItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, tooltip: "Dashboard" },
@@ -52,9 +59,9 @@ export default function DashboardLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader className="justify-center">
+          <SidebarHeader>
             <Logo />
-            <span className="font-semibold text-lg ml-2 group-data-[collapsible=icon]:hidden">{schoolName}</span>
+            <span className="font-semibold text-lg ml-2">{schoolName}</span>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -92,11 +99,13 @@ export default function DashboardLayout({
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
+                 <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                    <LogOut />
+                    <span>Logout</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
             </SidebarMenu>
-             <Separator className="my-2" />
-             <div className="px-3">
-              <p className="font-semibold text-muted-foreground group-data-[collapsible=icon]:hidden">Student</p>
-            </div>
           </SidebarFooter>
         </Sidebar>
 
