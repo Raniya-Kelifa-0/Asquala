@@ -4,8 +4,6 @@ import 'dotenv/config';
 
 export const ai = genkit({
   plugins: [
-    googleAI({
-      apiVersion: 'v1beta',
-    }),
+    googleAI(),
   ],
 });
