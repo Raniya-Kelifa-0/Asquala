@@ -46,7 +46,10 @@ const MatchingQuestionSchema = z.object({
     prompt: z.string().describe('The instruction for the matching question (e.g., "Match each term to its definition.").'),
     terms: z.array(z.string()),
     definitions: z.array(z.string()),
-    answers: z.record(z.string()).describe('An object mapping each term to its correct definition.'),
+    answers: z.array(z.object({
+        term: z.string().describe("A term from the list of terms."),
+        definition: z.string().describe("The matching definition from the list of definitions."),
+    })).describe('An array of objects, where each object correctly pairs a term with its definition.'),
 });
 
 
