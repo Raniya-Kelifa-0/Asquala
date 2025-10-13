@@ -1,3 +1,4 @@
+
 export type Lesson = {
   id: string;
   title: string;
@@ -46,9 +47,11 @@ export type UserProgress = {
 }
 
 export type Grade = {
-  courseId: string;
+  userid: string;
+  courseid: string;
   courseTitle: string;
   grade: number;
+  percentage: string;
   quarter: string;
 };
 
@@ -136,3 +139,5 @@ export type StudentAssessment = {
     assessment_id: string;
     student_score: number;
 };
+
+    

@@ -65,12 +65,17 @@ const GradebookSkeleton = () => (
   </div>
 );
 
+interface GradeWithPercentage extends Grade {
+  percentage: string;
+}
+
+
 export default function GradebookPage() {
   const { toast } = useToast();
 
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [gradesData, setGradesData] = useState<Grade[]>([]);
+  const [gradesData, setGradesData] = useState<GradeWithPercentage[]>([]);
 
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedSection, setSelectedSection] = useState("all");
@@ -387,3 +392,5 @@ export default function GradebookPage() {
     </div>
   );
 }
+
+    

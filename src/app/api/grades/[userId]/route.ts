@@ -13,12 +13,9 @@ export async function GET(req: NextRequest, { params }: { params: { userId: stri
     const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     let url = `${backendApiUrl}/grades/${userId}`;
 
-    // The backend route doesn't seem to support a quarter filter,
-    // so we will fetch all and filter here if necessary.
-    // However, if your backend *does* support it, you can add it like so:
-    // if (quarter) {
-    //   url += `?quarter=${quarter}`;
-    // }
+    if (quarter) {
+      url += `?quarter=${quarter}`;
+    }
     
     const response = await fetch(url, {
       headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
@@ -32,13 +29,10 @@ export async function GET(req: NextRequest, { params }: { params: { userId: stri
 
     const data = await response.json();
 
-    if (quarter) {
-        const filteredData = data.filter((grade: any) => grade.quarter === quarter);
-        return NextResponse.json(filteredData);
-    }
-
     return NextResponse.json(data);
   } catch (error: any) {
     return NextResponse.json({ error: 'Internal Server Error: ' + error.message }, { status: 500 });
   }
 }
+
+    
