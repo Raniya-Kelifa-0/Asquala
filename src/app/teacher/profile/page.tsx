@@ -71,7 +71,7 @@ export default function TeacherProfilePage() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <div id="profile-header">
         <h1 className="text-3xl font-bold font-headline">My Profile</h1>
         <p className="text-muted-foreground">
           View and manage your personal information.
@@ -79,7 +79,7 @@ export default function TeacherProfilePage() {
       </div>
 
       <form onSubmit={handleUpdateProfile}>
-        <Card>
+        <Card id="profile-card">
           <CardHeader>
             <CardTitle>Personal Details</CardTitle>
             <CardDescription>
@@ -87,7 +87,7 @@ export default function TeacherProfilePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="flex items-center gap-6">
+            <div id="profile-avatar-section" className="flex items-center gap-6">
               <div className="relative">
                 <Avatar className="h-24 w-24">
                   <AvatarImage src={user.avatarurl!} alt={user.name} />
@@ -110,7 +110,7 @@ export default function TeacherProfilePage() {
                </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="profile-info-fields" className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <Input id="name" defaultValue={user.name} />
@@ -129,7 +129,7 @@ export default function TeacherProfilePage() {
               </div>
             </div>
             
-             <div className="space-y-2">
+             <div id="profile-password-section" className="space-y-2">
               <Label>Change Password</Label>
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input type="password" placeholder="New Password" />
@@ -138,7 +138,7 @@ export default function TeacherProfilePage() {
             </div>
 
           </CardContent>
-          <CardFooter>
+          <CardFooter id="profile-save-button">
             <Button type="submit">Save Changes</Button>
           </CardFooter>
         </Card>

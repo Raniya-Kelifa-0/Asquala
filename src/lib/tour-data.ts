@@ -607,6 +607,50 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Teacher Tours ---
+  "/teacher/profile": [
+    {
+      id: 'teacher-profile-welcome',
+      title: 'Your Teacher Profile',
+      text: 'This page is where you can view and update your personal information.',
+      attachTo: { element: '#profile-header', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'teacher-profile-card',
+      title: 'Personal Details',
+      text: 'This card contains your profile picture, contact information, and password settings.',
+      attachTo: { element: '#profile-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-profile-avatar',
+      title: 'Your Information',
+      text: 'At a glance, see your name, email, and role. You can update your profile picture by clicking the camera icon.',
+      attachTo: { element: '#profile-avatar-section', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-profile-fields',
+      title: 'Contact & ID',
+      text: 'You can update your name, email, and phone number here. Your Teacher ID is not editable.',
+      attachTo: { element: '#profile-info-fields', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-profile-password',
+      title: 'Change Your Password',
+      text: 'If you need to change your login password, you can do so here.',
+      attachTo: { element: '#profile-password-section', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-profile-save',
+      title: 'Save Changes',
+      text: 'After making any edits, click this button to save your updated profile information.',
+      attachTo: { element: '#profile-save-button', on: 'top' },
+      buttons: finalButton,
+    }
+  ],
    "/teacher/calendar": [
     {
       id: 'calendar-header',
