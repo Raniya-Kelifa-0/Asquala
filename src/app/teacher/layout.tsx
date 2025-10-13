@@ -26,6 +26,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   SidebarFooter,
+  SidebarSeparator,
 } from "@/components/ui/sidebar"
 import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
@@ -82,6 +83,7 @@ export default function TeacherLayout({
               ))}
             </SidebarMenu>
           </SidebarContent>
+          <SidebarSeparator />
            <SidebarFooter>
              <SidebarMenu>
                 <SidebarMenuItem>
