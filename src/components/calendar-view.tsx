@@ -115,13 +115,16 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         is_all_day: e.is_all_day,
       }));
 
-      const holidayEventsForCalendar: Holiday[] = holidays.map(h => ({
-        ...h,
-        type: 'holiday' as const,
+      const holidayEventsForCalendar: ScheduleEvent[] = holidays.map(h => ({
+        id: h.name.replace(/\s+/g, '-').toLowerCase(), // Create a unique ID
+        title: h.name,
+        date: h.date,
+        is_all_day: true,
+        type: 'holiday',
       }));
 
       const academicEventsForCalendar = academicCalendar.map(ae => ({
-        id: ae.title,
+        id: ae.title.replace(/\s+/g, '-').toLowerCase(), // Create a unique ID
         title: ae.title,
         date: ae.date,
         endDate: ae.endDate,
