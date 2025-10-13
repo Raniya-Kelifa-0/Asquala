@@ -16,6 +16,12 @@
   z-index: 9999;
 }
 
+.shepherd-target-wrapper {
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.5);
+    border: 2px solid hsl(var(--primary));
+}
+
 .shepherd-element.shepherd-enabled {
   opacity: 1;
   visibility: visible;
