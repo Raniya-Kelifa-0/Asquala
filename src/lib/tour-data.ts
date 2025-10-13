@@ -563,6 +563,29 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Teacher Tours ---
+  "/teacher/classes": [
+    {
+      id: 'teacher-classes-header',
+      title: 'My Classes',
+      text: 'This page lists all the classes and subjects you are assigned to teach.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'teacher-classes-grades',
+      title: 'Classes by Grade',
+      text: 'Your classes are grouped by grade level. Each card represents a grade you teach.',
+      attachTo: { element: '.space-y-6 > .bg-card:first-child', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-classes-course',
+      title: 'View Class Details',
+      text: 'Click on any course to view the student roster, manage grades, and see other class details.',
+      attachTo: { element: '.space-y-6 > .bg-card:first-child .space-y-4 > a:first-child', on: 'bottom' },
+      buttons: finalButton,
+    },
+  ],
   "/teacher/grades": [
      {
       id: 'grades-header',
