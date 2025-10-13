@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
+      const errorData = await response.json().catch(() => ({ error: 'Failed to fetch assessments' }));
       return NextResponse.json({ error: errorData.error || 'Failed to fetch assessments' }, { status: response.status });
     }
 

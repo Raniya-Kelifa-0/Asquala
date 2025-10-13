@@ -85,8 +85,14 @@ export function ManageGradesDialog({
             fetch(`/api/student-assessments?userId=${student.id}&courseId=${course.id}&quarter=${quarter}`, { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
 
-        if (!assessmentsRes.ok) throw new Error("Failed to fetch assessments.");
-        if (!scoresRes.ok) throw new Error("Failed to fetch student scores.");
+        if (!assessmentsRes.ok) {
+            const errorData = await assessmentsRes.json().catch(() => ({ error: "Failed to fetch assessments." }));
+            throw new Error(errorData.error);
+        }
+        if (!scoresRes.ok) {
+            const errorData = await scoresRes.json().catch(() => ({ error: "Failed to fetch student scores." }));
+            throw new Error(errorData.error);
+        }
 
         const courseAssessments: Assessment[] = await assessmentsRes.json();
         const studentScores: (StudentScore & Assessment)[] = await scoresRes.json();
