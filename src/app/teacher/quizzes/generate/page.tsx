@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -14,11 +14,12 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
-import { type GenerateQuizOutput } from './schema';
-import { Loader2, Wand2, Upload } from 'lucide-react';
+import { type GenerateQuizOutput, type AnyQuestion } from './schema';
+import { Loader2, Wand2, Upload, Trash2 } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { AssignQuizDialog } from '@/components/assign-quiz-dialog';
 
 const quizTypes = [
     { value: 'Multiple Choice', label: 'Multiple Choice' },
@@ -29,81 +30,76 @@ const quizTypes = [
     { value: 'Mixed', label: 'Mixed' },
 ];
 
-const QuizDisplay = ({ quiz }: { quiz: GenerateQuizOutput }) => {
+const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
+
+    const handleQuestionChange = (index: number, field: keyof AnyQuestion, value: any) => {
+        const newQuestions = [...quiz.questions];
+        (newQuestions[index] as any)[field] = value;
+        setQuiz({ ...quiz, questions: newQuestions });
+    };
+
+    const handleOptionChange = (qIndex: number, oIndex: number, value: string) => {
+        const newQuestions = [...quiz.questions] as any[];
+        newQuestions[qIndex].options[oIndex] = value;
+        setQuiz({ ...quiz, questions: newQuestions });
+    };
+
+    const removeQuestion = (index: number) => {
+        const newQuestions = quiz.questions.filter((_, i) => i !== index);
+        setQuiz({ ...quiz, questions: newQuestions });
+    };
+
     return (
         <div className="space-y-6">
-            <h2 className="text-xl font-bold text-center">{quiz.title}</h2>
-            {quiz.questions.map((q, index) => {
-                const questionNumber = index + 1;
-                if (q.type === 'mcq') {
-                    return (
-                        <div key={index} className="space-y-2">
-                            <p className="font-semibold">{questionNumber}. {q.question}</p>
-                            <ul className="space-y-1 pl-4">
+            <Input 
+                className="text-xl font-bold text-center h-auto p-2"
+                value={quiz.title}
+                onChange={(e) => setQuiz({ ...quiz, title: e.target.value })}
+            />
+            {quiz.questions.map((q, index) => (
+                <Card key={index} className="p-4 bg-muted/50 relative">
+                    <Button variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeQuestion(index)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                    <div className="space-y-2">
+                        <Label>Question {index + 1}</Label>
+                        <Textarea value={q.question} onChange={(e) => handleQuestionChange(index, 'question', e.target.value)} />
+
+                        {q.type === 'mcq' && (
+                            <div className="space-y-2 pt-2">
+                                <Label>Options & Answer</Label>
                                 {q.options.map((option, i) => (
-                                    <li key={i} className={`text-sm ${option === q.answer ? 'text-green-600 font-bold' : 'text-muted-foreground'}`}>
-                                        {option === q.answer ? '✓' : '•'} {option}
-                                    </li>
+                                    <div key={i} className="flex items-center gap-2">
+                                        <Input value={option} onChange={e => handleOptionChange(index, i, e.target.value)} />
+                                        <input 
+                                            type="radio"
+                                            name={`answer-${index}`}
+                                            checked={option === q.answer}
+                                            onChange={() => handleQuestionChange(index, 'answer', option)}
+                                        />
+                                    </div>
                                 ))}
-                            </ul>
-                        </div>
-                    );
-                }
-                if (q.type === 'true_false') {
-                    return (
-                        <div key={index} className="space-y-2">
-                            <p className="font-semibold">{questionNumber}. {q.question}</p>
-                            <p className="pl-4 text-sm text-green-600 font-bold">✓ Correct Answer: {String(q.answer)}</p>
-                        </div>
-                    );
-                }
-                if (q.type === 'short_answer') {
-                    return (
-                        <div key={index} className="space-y-2">
-                            <p className="font-semibold">{questionNumber}. {q.question}</p>
-                            <p className="pl-4 text-sm text-green-600 font-bold">✓ Answer: {q.answer}</p>
-                        </div>
-                    );
-                }
-                if (q.type === 'fill_blank') {
-                    return (
-                        <div key={index} className="space-y-2">
-                            <p className="font-semibold">{questionNumber}. {q.question.replace('____', '______')}</p>
-                            <p className="pl-4 text-sm text-green-600 font-bold">✓ Answer: {q.answer}</p>
-                        </div>
-                    );
-                }
-                if (q.type === 'matching') {
-                    return (
-                        <div key={index} className="space-y-2">
-                           <p className="font-semibold">{questionNumber}. {q.prompt}</p>
-                           <div className="grid grid-cols-2 gap-4 pl-4">
-                                <div>
-                                    <h4 className="font-medium text-sm text-muted-foreground">Terms</h4>
-                                    <ul className="list-disc pl-5">
-                                        {q.terms.map(term => <li key={term} className="text-sm">{term}</li>)}
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h4 className="font-medium text-sm text-muted-foreground">Definitions</h4>
-                                    <ul className="list-decimal pl-5">
-                                        {q.definitions.map(def => <li key={def} className="text-sm">{def}</li>)}
-                                    </ul>
-                                </div>
-                           </div>
-                           <div className="pl-4">
-                             <h4 className="font-medium text-sm text-green-600">✓ Answers:</h4>
-                             <ul className="list-disc pl-5">
-                                {q.answers.map((answer) => (
-                                    <li key={answer.term} className="text-sm text-green-600"><b>{answer.term}:</b> {answer.definition}</li>
-                                ))}
-                             </ul>
-                           </div>
-                        </div>
-                    )
-                }
-                return null;
-            })}
+                            </div>
+                        )}
+                        {(q.type === 'true_false' || q.type === 'short_answer' || q.type === 'fill_blank') && (
+                            <div className="space-y-2 pt-2">
+                                <Label>Correct Answer</Label>
+                                {q.type === 'true_false' ? (
+                                    <select 
+                                        className="w-full p-2 border rounded-md"
+                                        value={String(q.answer)} 
+                                        onChange={e => handleQuestionChange(index, 'answer', e.target.value === 'true')}>
+                                        <option value="true">True</option>
+                                        <option value="false">False</option>
+                                    </select>
+                                ) : (
+                                    <Input value={q.answer} onChange={e => handleQuestionChange(index, 'answer', e.target.value)} />
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </Card>
+            ))}
         </div>
     );
 };
@@ -119,6 +115,7 @@ export default function GenerateQuizPage() {
   const [isGenerating, startGenerationTransition] = useTransition();
   const [fileName, setFileName] = useState('');
   const { toast } = useToast();
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -260,7 +257,7 @@ export default function GenerateQuizPage() {
             <CardHeader>
                 <CardTitle>Generated Quiz</CardTitle>
                 <CardDescription>
-                Review the AI-generated quiz below.
+                Review and edit the AI-generated quiz below before assigning it.
                 </CardDescription>
             </CardHeader>
              <CardContent className="min-h-[350px] max-h-[60vh] overflow-y-auto">
@@ -269,7 +266,7 @@ export default function GenerateQuizPage() {
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
                     </div>
                     ) : generatedQuiz ? (
-                       <QuizDisplay quiz={generatedQuiz} />
+                       <EditableQuizDisplay quiz={generatedQuiz} setQuiz={setGeneratedQuiz} />
                     ) : (
                     <div className="flex items-center justify-center h-full text-center text-muted-foreground">
                         <p>Your generated quiz will appear here.</p>
@@ -278,11 +275,19 @@ export default function GenerateQuizPage() {
              </CardContent>
              {generatedQuiz && (
                 <CardFooter>
-                    <Button variant="secondary" className="w-full">Save Quiz</Button>
+                    <Button className="w-full" onClick={() => setIsAssignDialogOpen(true)}>Assign Quiz</Button>
                 </CardFooter>
              )}
         </Card>
       </div>
+
+      {generatedQuiz && (
+        <AssignQuizDialog
+          open={isAssignDialogOpen}
+          onOpenChange={setIsAssignDialogOpen}
+          quiz={generatedQuiz}
+        />
+      )}
     </div>
   )
 }

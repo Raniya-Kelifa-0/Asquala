@@ -8,7 +8,7 @@ import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInp
 // to ensure Genkit correctly resolves the model against the Google GenAI plugin.
 const quizPrompt = ai.definePrompt({
   name: 'quizPrompt',
-  model: 'gemini-1.0-pro',
+ model: 'googleai/gemini-2.5-flash', // FIXED: Now using fully qualified ID for reliable lookup
   input: { schema: GenerateQuizInputSchema },
   output: { schema: GenerateQuizOutputSchema },
   prompt: `You are an expert in creating educational materials. Based on the following text content, generate a quiz.
