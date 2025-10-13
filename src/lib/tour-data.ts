@@ -683,6 +683,36 @@ export const tourData: Record<string, any[]> = {
       buttons: finalButton,
     },
   ],
+  "/teacher/messaging": [
+    {
+      id: 'messaging-header',
+      title: 'Messaging Portal',
+      text: 'Welcome to the messaging hub. Here you can communicate directly and securely with your students.',
+      attachTo: { element: '#messaging-header', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'messaging-conversations',
+      title: 'Conversation List',
+      text: 'All your conversations are listed here. Click on a student\'s name to open the chat.',
+      attachTo: { element: '#conversations-list', on: 'right' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'messaging-chat-window',
+      title: 'Chat Window',
+      text: 'The selected conversation appears here. You can see the message history.',
+      attachTo: { element: '#chat-window', on: 'left' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'messaging-form',
+      title: 'Send a Message',
+      text: 'Type your message in this box and press the send button to communicate with the student.',
+      attachTo: { element: '#message-form', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
    "/teacher": [
     {
       id: 'welcome-teacher',
@@ -712,5 +742,3 @@ export const tourData: Record<string, any[]> = {
     }
   ]
 };
-
-    

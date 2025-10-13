@@ -191,7 +191,7 @@ export default function TeacherMessagingPage() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <div id="messaging-header">
         <h1 className="text-3xl font-bold font-headline">Messaging</h1>
         <p className="text-muted-foreground">
           Communicate with your students and classes.
@@ -199,7 +199,7 @@ export default function TeacherMessagingPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
-        <Card>
+        <Card id="conversations-list">
             <CardHeader>
                 <CardTitle>Conversations</CardTitle>
                  <CardDescription>Select a student to message.</CardDescription>
@@ -234,7 +234,7 @@ export default function TeacherMessagingPage() {
           </ScrollArea>
         </Card>
 
-        <Card className="flex flex-col">
+        <Card id="chat-window" className="flex flex-col">
           {selectedConversation && currentUser ? (
             <>
               <CardHeader className="flex flex-row items-center gap-4">
@@ -285,7 +285,7 @@ export default function TeacherMessagingPage() {
                   </div>
                 </ScrollArea>
                 <div className="mt-auto pt-4">
-                  <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+                  <form id="message-form" className="flex items-center gap-2" onSubmit={handleSendMessage}>
                     <Input 
                       placeholder={`Message ${selectedConversation.name}...`} 
                       className="flex-grow"
