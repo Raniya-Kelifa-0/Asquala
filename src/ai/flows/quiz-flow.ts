@@ -7,7 +7,7 @@ import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInp
 // Define the quiz prompt using a valid model for the v1beta API
 const quizPrompt = ai.definePrompt({
   name: 'quizPrompt',
-  model: 'gemini-pro',
+  model: 'gemini-1.0-pro',
   input: { schema: GenerateQuizInputSchema },
   output: { schema: GenerateQuizOutputSchema },
   prompt: `
