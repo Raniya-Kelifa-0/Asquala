@@ -689,6 +689,9 @@ export const tourData: Record<string, any[]> = {
       title: 'Messaging Portal',
       text: 'Welcome to the messaging hub. Here you can communicate directly and securely with your students.',
       attachTo: { element: '#messaging-header', on: 'bottom' },
+      when: {
+        show: () => document.querySelector('#messaging-header')
+      },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
@@ -696,6 +699,9 @@ export const tourData: Record<string, any[]> = {
       title: 'Conversation List',
       text: 'All your conversations are listed here. Click on a student\'s name to open the chat.',
       attachTo: { element: '#conversations-list', on: 'right' },
+      when: {
+        show: () => document.querySelector('#conversations-list')
+      },
       buttons: defaultButtons,
     },
     {
@@ -703,6 +709,9 @@ export const tourData: Record<string, any[]> = {
       title: 'Chat Window',
       text: 'The selected conversation appears here. You can see the message history.',
       attachTo: { element: '#chat-window', on: 'left' },
+      when: {
+        show: () => document.querySelector('#chat-window')
+      },
       buttons: defaultButtons,
     },
     {
@@ -710,6 +719,9 @@ export const tourData: Record<string, any[]> = {
       title: 'Send a Message',
       text: 'Type your message in this box and press the send button to communicate with the student.',
       attachTo: { element: '#message-form', on: 'top' },
+      when: {
+        show: () => document.querySelector('#message-form')
+      },
       buttons: finalButton,
     },
   ],
