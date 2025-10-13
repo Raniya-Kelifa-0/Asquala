@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
+import { assessments } from '@/lib/data';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -8,21 +9,16 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     const { id } = params;
     const body = await req.json();
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
     
-    const response = await fetch(`${backendApiUrl}/assessments/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
-      body: JSON.stringify(body),
-    });
+    const assessmentIndex = assessments.findIndex(asm => asm.assessment_id === id);
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      return NextResponse.json({ error: errorData.error || 'Failed to update assessment' }, { status: response.status });
+    if (assessmentIndex === -1) {
+      return NextResponse.json({ error: 'Assessment not found' }, { status: 404 });
     }
-    
-    const data = await response.json();
-    return NextResponse.json(data);
+
+    assessments[assessmentIndex] = { ...assessments[assessmentIndex], ...body };
+
+    return NextResponse.json(assessments[assessmentIndex]);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -34,27 +30,20 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     
     const { id } = params;
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const assessmentIndex = assessments.findIndex(asm => asm.assessment_id === id);
 
-    const response = await fetch(`${backendApiUrl}/assessments/${id}`, {
-      method: 'DELETE',
-      headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      return NextResponse.json({ error: errorData.error || 'Failed to delete assessment' }, { status: response.status });
-    }
-
-    if (response.status === 204) {
-        return new NextResponse(null, { status: 204 });
+    if (assessmentIndex === -1) {
+       return NextResponse.json({ error: 'Assessment not found' }, { status: 404 });
     }
     
-    const data = await response.json();
-    return NextResponse.json(data);
+    const deleted = assessments.splice(assessmentIndex, 1);
+
+    if (deleted.length > 0) {
+      return new NextResponse(null, { status: 204 });
+    } else {
+      return NextResponse.json({ error: 'Failed to delete assessment' }, { status: 500 });
+    }
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
-
-    

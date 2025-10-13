@@ -18,7 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2, AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ManageGradesDialog } from "@/components/manage-grades-dialog";
-import type { User, Course, Grade } from "@/lib/types";
+import type { User, Course, Assessment, StudentAssessment } from "@/lib/types";
+import { users as mockUsers, courses as mockCourses, assessments as mockAssessments, studentAssessments as mockStudentAssessments } from "@/lib/data";
 
 const GradebookSkeleton = () => (
   <div className="space-y-8">
@@ -65,24 +66,18 @@ const GradebookSkeleton = () => (
   </div>
 );
 
-interface GradeWithPercentage extends Grade {
-  percentage: string;
-}
-
-
 export default function GradebookPage() {
   const { toast } = useToast();
 
+  const [teacher, setTeacher] = useState<User | null>(null);
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [gradesData, setGradesData] = useState<GradeWithPercentage[]>([]);
-
+  
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedSection, setSelectedSection] = useState("all");
   const [selectedQuarter, setSelectedQuarter] = useState("Quarter 1");
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isGradesLoading, setIsGradesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
@@ -102,7 +97,6 @@ export default function GradebookPage() {
     );
   }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
   
-  // Effect for fetching initial, non-changing data
   useEffect(() => {
     const fetchInitialData = async () => {
       setIsLoading(true);
@@ -115,37 +109,28 @@ export default function GradebookPage() {
       }
 
       try {
+        // Simulate a small delay for loading state
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Use mock data directly
+        const users = mockUsers;
+        const courses = mockCourses;
+        
         const sessionRes = await fetch('/api/auth/session', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
         const { user: loggedInUser } = await sessionRes.json();
-        
         if (!loggedInUser) throw new Error("Invalid token");
-        
-        const userId = loggedInUser.id || loggedInUser.username;
-        if (!userId) throw new Error("Invalid token");
 
-        const [usersRes, coursesRes] = await Promise.all([
-          fetch("/api/users", { headers: { Authorization: `Bearer ${token}` } }),
-          fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } }),
-        ]);
-
-        if (!usersRes.ok) throw new Error("Failed to fetch user data.");
-        if (!coursesRes.ok) throw new Error("Failed to fetch course data.");
-        
-        const usersData = await usersRes.json();
-        const coursesData = await coursesRes.json();
-        
-        const users = Array.isArray(usersData) ? usersData : (usersData.users || []);
-        const courses = Array.isArray(coursesData) ? coursesData : (coursesData.courses || []);
-        
         setAllUsers(users);
-        const teacher = users.find((u: User) => (u.id === userId || u.username === userId) && u.role === "teacher");
-        if (!teacher) throw new Error("Teacher not found");
+        const currentTeacher = users.find((u: User) => (u.id === loggedInUser.id) && u.role === "teacher");
+        if (!currentTeacher) throw new Error("Teacher not found");
+
+        setTeacher(currentTeacher);
         
-        const teacherClassesTaught = Array.isArray(teacher.classestaught) ? teacher.classestaught : [];
-        const teacherSubjects = Array.isArray(teacher.subjects) ? teacher.subjects : [];
+        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
 
         const assignedCourses = courses.filter((c: Course) => {
             const courseGradeString = `Grade ${c.grade}`;
@@ -166,39 +151,28 @@ export default function GradebookPage() {
     };
     fetchInitialData();
   }, []);
-  
-  const fetchGrades = useCallback(async () => {
-    if (!studentsInClass.length) {
-      setGradesData([]);
-      return;
-    }
 
-    setIsGradesLoading(true);
-    setGradesData([]);
-    const token = localStorage.getItem("authToken");
-    if (!token) return;
+  const calculateFinalScore = useCallback((studentId: string) => {
+    const relevantAssessments = mockAssessments.filter(
+      (asm) => asm.courseid === selectedCourseId && asm.quarter === selectedQuarter
+    );
+    const relevantScores = mockStudentAssessments.filter(
+      (score) => score.userid === studentId && relevantAssessments.some(asm => asm.assessment_id === score.assessment_id)
+    );
 
-    try {
-      const gradePromises = studentsInClass.map(student =>
-        fetch(`/api/grades/${student.id}?quarter=${selectedQuarter}`, { headers: { Authorization: `Bearer ${token}` } })
-          .then(res => res.ok ? res.json() : Promise.resolve([]))
-      );
-      const results = await Promise.all(gradePromises);
-      setGradesData(results.flat());
-    } catch (err: any) {
-      toast({ title: "Error fetching grades", description: err.message, variant: "destructive" });
-    } finally {
-      setIsGradesLoading(false);
-    }
-  }, [studentsInClass, toast, selectedQuarter]);
+    const totalStudentScore = relevantScores.reduce((sum, score) => sum + score.student_score, 0);
+    const totalMaxScore = relevantAssessments.reduce((sum, asm) => {
+      // Only include max_score if the student has a score for it
+      if (relevantScores.some(s => s.assessment_id === asm.assessment_id)) {
+        return sum + asm.max_score;
+      }
+      return sum;
+    }, 0);
 
+    if (totalMaxScore === 0) return "N/A";
 
-  // Effect for fetching grades whenever filters change
-  useEffect(() => {
-    if(!isLoading && selectedCourseId){
-        fetchGrades();
-    }
-  }, [isLoading, selectedCourseId, selectedSection, selectedQuarter, fetchGrades]);
+    return `${((totalStudentScore / totalMaxScore) * 100).toFixed(1)}%`;
+  }, [selectedCourseId, selectedQuarter]);
 
 
   const courseOptions = useMemo(() => teacherCourses.map((c) => ({
@@ -223,8 +197,9 @@ export default function GradebookPage() {
 
   const handleGradesSaved = useCallback(() => {
     toast({ title: "Grades updated" });
-    fetchGrades();
-  }, [fetchGrades]);
+    // No need to fetch, we can just re-render or assume mock data is updated in memory if dialog modifies it.
+    // For this mock setup, closing the dialog is enough. A real app would refetch here.
+  }, [toast]);
   
   if (isLoading) return <GradebookSkeleton />;
 
@@ -306,21 +281,9 @@ export default function GradebookPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {isGradesLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
-                      <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-                    </TableCell>
-                  </TableRow>
-                ) : studentsInClass.length > 0 ? (
+                {studentsInClass.length > 0 ? (
                   studentsInClass.map((student) => {
-                    const gradeEntry = gradesData.find(
-                      (g) =>
-                        g.userid === student.id &&
-                        g.courseid === selectedCourseId &&
-                        g.quarter === selectedQuarter
-                    );
-                    const finalScore = gradeEntry ? `${parseFloat(gradeEntry.percentage).toFixed(1)}%` : "N/A";
+                    const finalScore = calculateFinalScore(student.id);
                     
                     return (
                       <TableRow key={student.id}>
@@ -392,5 +355,3 @@ export default function GradebookPage() {
     </div>
   );
 }
-
-    

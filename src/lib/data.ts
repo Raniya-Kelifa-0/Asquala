@@ -1,5 +1,5 @@
 
-import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message, Assessment, StudentAssessment } from './types';
 
 export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
 
@@ -23,7 +23,7 @@ const teachers: User[] = [
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Eyob%20Tesfaye', 
     role: 'teacher',
     teacherid: 'T-004',
-    subjects: ['Mathematics', 'Social Studies'],
+    subjects: ['Mathematics', 'Social Studies (History & Geography)'],
     classestaught: ['Grade 7', 'Grade 8'],
     phone_number: '0912345678',
     homeroom_grade: 'Grade 8',
@@ -1322,10 +1322,29 @@ export const userProgress: UserProgress = {
 
 // --- GRADES & QUIZZES ---
 export let grades: Grade[] = [
-  { courseId: 'eng6', courseTitle: 'English', grade: 92, quarter: 'Quarter 1' },
-  { courseId: 'math6', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1' },
-  { courseId: 'phy8', courseTitle: 'Physics', grade: 78, quarter: 'Quarter 1' },
-  { courseId: 'chem8', courseTitle: 'Chemistry', grade: 82, quarter: 'Quarter 1' },
+  { userid: 'user-student-g8-2', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
+  { userid: 'user-student-g8-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', courseTitle: 'Social Studies (History & Geography)', grade: 92, quarter: 'Quarter 1', percentage: '92%' },
+];
+
+export let assessments: Assessment[] = [
+    { assessment_id: 'asm-math-q1-1', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', assessment_name: 'Quiz 1', max_score: 20, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-math-q1-2', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', assessment_name: 'Midterm Exam', max_score: 50, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-math-q1-3', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', assessment_name: 'Project', max_score: 30, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-social-q1-1', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Map Quiz', max_score: 25, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-social-q1-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Midterm', max_score: 75, quarter: 'Quarter 1' },
+];
+
+export let studentAssessments: StudentAssessment[] = [
+    // Scores for Dawit Lemma (user-student-g8-2) in Math
+    { student_assessment_id: 'sa-1', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-1', student_score: 18 },
+    { student_assessment_id: 'sa-2', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-2', student_score: 42 },
+    { student_assessment_id: 'sa-3', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-3', student_score: 28 },
+    // Scores for Dawit Lemma (user-student-g8-2) in Social Studies
+    { student_assessment_id: 'sa-4', userid: 'user-student-g8-2', assessment_id: 'asm-social-q1-1', student_score: 23 },
+    { student_assessment_id: 'sa-5', userid: 'user-student-g8-2', assessment_id: 'asm-social-q1-2', student_score: 69 },
+    // Scores for Genet Kebede (user-student-g8-1) in Math
+    { student_assessment_id: 'sa-6', userid: 'user-student-g8-1', assessment_id: 'asm-math-q1-1', student_score: 15 },
+    { student_assessment_id: 'sa-7', userid: 'user-student-g8-1', assessment_id: 'asm-math-q1-2', student_score: 35 },
 ];
 
 export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };
@@ -1377,5 +1396,3 @@ export let messages: Message[] = [
 // --- HELPERS ---
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
-
-    

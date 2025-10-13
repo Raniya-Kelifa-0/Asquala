@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import type { User, Course } from "@/lib/types";
+import type { User, Course, Assessment, StudentAssessment } from "@/lib/types";
 import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import {
   Table,
@@ -27,22 +27,8 @@ import {
 import { Skeleton } from './ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { AlertTriangle } from 'lucide-react';
+import { assessments as mockAssessments, studentAssessments as mockStudentAssessments } from '@/lib/data';
 
-
-interface Assessment {
-    assessment_id: string;
-    assessment_name: string;
-    max_score: number;
-    courseid: string;
-    quarter: string;
-}
-
-interface StudentScore {
-    student_assessment_id?: string;
-    userid: string;
-    assessment_id: string;
-    student_score: number | null;
-}
 
 interface CombinedAssessment extends Assessment {
     student_score: number | null;
@@ -77,26 +63,17 @@ export function ManageGradesDialog({
     setIsLoading(true);
     setError(null);
     try {
-        const token = localStorage.getItem('authToken');
-        if (!token) throw new Error("Authentication required.");
-
-        const [assessmentsRes, scoresRes] = await Promise.all([
-            fetch(`/api/assessments?courseId=${course.id}&quarter=${quarter}`, { headers: { 'Authorization': `Bearer ${token}` } }),
-            fetch(`/api/student-assessments?userId=${student.id}&courseId=${course.id}&quarter=${quarter}`, { headers: { 'Authorization': `Bearer ${token}` } })
-        ]);
-
-        if (!assessmentsRes.ok) {
-            const errorData = await assessmentsRes.json().catch(() => ({ error: "Failed to fetch assessments." }));
-            throw new Error(errorData.error);
-        }
-        if (!scoresRes.ok) {
-            const errorData = await scoresRes.json().catch(() => ({ error: "Failed to fetch student scores." }));
-            throw new Error(errorData.error);
-        }
-
-        const courseAssessments: Assessment[] = await assessmentsRes.json();
-        const studentScores: (StudentScore & Assessment)[] = await scoresRes.json();
+        // Simulate fetching data
+        await new Promise(resolve => setTimeout(resolve, 300));
         
+        const courseAssessments: Assessment[] = mockAssessments.filter(
+            asm => asm.courseid === course.id && asm.quarter === quarter
+        );
+        
+        const studentScores: StudentAssessment[] = mockStudentAssessments.filter(
+            sa => sa.userid === student.id && courseAssessments.some(ca => ca.assessment_id === sa.assessment_id)
+        );
+
         const combined = courseAssessments.map(asm => {
             const score = studentScores.find(s => s.assessment_id === asm.assessment_id);
             return {
@@ -108,7 +85,7 @@ export function ManageGradesDialog({
 
         setAssessments(combined);
     } catch (err: any) {
-        setError(err.message);
+        setError("Failed to load mock data.");
     } finally {
         setIsLoading(false);
     }
@@ -139,7 +116,7 @@ export function ManageGradesDialog({
         return;
     }
     
-    newAssessments[index] = { ...newAssessments[index], [field]: field.includes('score') ? (value === '' ? null : numValue) : value };
+    (newAssessments[index] as any)[field] = field.includes('score') ? (value === '' ? null : numValue) : value;
     setAssessments(newAssessments);
   };
 
@@ -154,104 +131,32 @@ export function ManageGradesDialog({
     }]);
   };
 
-  const removeAssessment = async (index: number) => {
+  const removeAssessment = (index: number) => {
     const assessmentToRemove = assessments[index];
-    if (String(assessmentToRemove.assessment_id).startsWith('new-')) {
-        setAssessments(assessments.filter((_, i) => i !== index));
-        return;
-    }
-
-    try {
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`/api/assessments/${assessmentToRemove.assessment_id}`, {
-            method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!response.ok) throw new Error("Failed to delete assessment.");
-        
-        toast({ title: 'Assessment Deleted', description: `"${assessmentToRemove.assessment_name}" was removed.` });
-        fetchAssessmentsAndScores();
-    } catch (err: any) {
-        toast({ title: 'Error', description: err.message, variant: 'destructive' });
-    }
+    // This will only remove from local state for the mock implementation
+    setAssessments(assessments.filter((_, i) => i !== index));
+     toast({ title: 'Assessment Removed', description: `"${assessmentToRemove.assessment_name}" was removed from this view.` });
   };
 
 const handleSave = async () => {
     setIsSaving(true);
     setError(null);
-    const token = localStorage.getItem('authToken');
-    if (!token) {
-        toast({ title: "Authentication Error", description: "Not logged in.", variant: "destructive" });
-        setIsSaving(false);
-        return;
-    }
 
     try {
-        for (const asm of assessments) {
-            let assessmentId = asm.assessment_id;
-            
-            // Step 1: Handle new or changed assessments first
-            if (String(asm.assessment_id).startsWith('new-')) {
-                const createAsmRes = await fetch('/api/assessments', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify({
-                        courseid: asm.courseid,
-                        assessment_name: asm.assessment_name,
-                        max_score: asm.max_score,
-                        quarter: asm.quarter,
-                    }),
-                });
-                if (!createAsmRes.ok) throw new Error(`Failed to create assessment: ${asm.assessment_name}`);
-                const newAsm = await createAsmRes.json();
-                assessmentId = newAsm.assessment_id;
-            }
-
-            // Step 2: Handle student scores (Create, Update, or Delete)
-            const scorePayload = { student_score: asm.student_score };
-
-            if (asm.student_assessment_id) { // If a score record already exists
-                if (asm.student_score !== null && asm.student_score !== undefined) { // Update it
-                    const updateRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                        body: JSON.stringify(scorePayload),
-                    });
-                     if (!updateRes.ok) throw new Error(`Failed to update score for ${asm.assessment_name}`);
-                } else { // Delete it because score is now null or undefined
-                    const deleteRes = await fetch(`/api/student-assessments/${asm.student_assessment_id}`, {
-                        method: 'DELETE',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                    });
-                     if (!deleteRes.ok) throw new Error(`Failed to delete score for ${asm.assessment_name}`);
-                }
-            } else if (asm.student_score !== null && asm.student_score !== undefined) { // If no score record exists and a score has been entered, create it
-                const createScorePayload = {
-                    userid: student.id,
-                    assessment_id: assessmentId,
-                    student_score: asm.student_score,
-                    courseid: asm.courseid,
-                    quarter: asm.quarter,
-                };
-                const createRes = await fetch('/api/student-assessments', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify(createScorePayload),
-                });
-                 if (!createRes.ok) throw new Error(`Failed to create score for ${asm.assessment_name}`);
-            }
-        }
+        // Simulate saving to mock data
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
+        console.log("Saving the following assessment data (mock):", assessments);
+
         toast({
             title: "Success",
-            description: `Grades for ${student.name} have been saved.`,
+            description: `Grades for ${student.name} have been saved (mock).`,
         });
 
         onGradesSaved();
         onOpenChange(false);
 
     } catch (err: any) {
-        console.error("Error saving grades:", err);
         setError(err.message);
         toast({ title: "Error Saving Grades", description: err.message, variant: "destructive" });
     } finally {
@@ -320,6 +225,13 @@ const handleSave = async () => {
                             </TableCell>
                         </TableRow>
                     ))}
+                     {assessments.length === 0 && (
+                        <TableRow>
+                            <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                                No assessments created for this quarter yet.
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
                  <TableFooter>
                     <TableRow>
@@ -345,5 +257,3 @@ const handleSave = async () => {
     </Dialog>
   );
 }
-
-    

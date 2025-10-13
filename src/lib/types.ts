@@ -139,5 +139,3 @@ export type StudentAssessment = {
     assessment_id: string;
     student_score: number;
 };
-
-    

@@ -1,6 +1,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
+import { assessments } from '@/lib/data';
 
+// Mock API using local data
 export async function GET(req: NextRequest) {
   try {
     const token = req.headers.get('Authorization');
@@ -13,20 +15,12 @@ export async function GET(req: NextRequest) {
     if (!courseId || !quarter) {
       return NextResponse.json({ error: 'courseId and quarter are required' }, { status: 400 });
     }
+    
+    const courseAssessments = assessments.filter(
+        (asm) => asm.courseid === courseId && asm.quarter === quarter
+    );
 
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-    const response = await fetch(`${backendApiUrl}/assessments?courseid=${courseId}&quarter=${quarter}`, {
-      headers: { 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
-      cache: 'no-store'
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ error: 'Failed to fetch assessments' }));
-      return NextResponse.json({ error: errorData.error || 'Failed to fetch assessments' }, { status: response.status });
-    }
-
-    const data = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(courseAssessments);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -38,24 +32,15 @@ export async function POST(req: NextRequest) {
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
-    const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const newAssessment = {
+      ...body,
+      assessment_id: `asm-${Date.now()}`,
+    };
     
-    const response = await fetch(`${backendApiUrl}/assessments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true', 'Authorization': token },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      return NextResponse.json({ error: errorData.error || 'Failed to create assessment' }, { status: response.status });
-    }
-
-    const data = await response.json();
-    return NextResponse.json(data, { status: 201 });
+    assessments.push(newAssessment);
+    
+    return NextResponse.json(newAssessment, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
-
-    
