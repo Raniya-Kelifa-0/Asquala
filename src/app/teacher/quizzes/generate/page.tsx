@@ -167,7 +167,7 @@ export default function GenerateQuizPage() {
       </div>
 
        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        <Card>
+        <Card id="quiz-config-card">
           <form onSubmit={handleSubmit}>
             <CardHeader>
               <CardTitle>Quiz Configuration</CardTitle>
@@ -176,48 +176,50 @@ export default function GenerateQuizPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                  <Label htmlFor="quiz-title">Quiz Title</Label>
-                  <Input 
-                    id="quiz-title"
-                    value={quizTitle}
-                    onChange={(e) => setQuizTitle(e.target.value)}
-                    placeholder="e.g., Chapter 1: The Renaissance"
-                    required
-                  />
-              </div>
-               <div className="space-y-2">
-                    <Label htmlFor="num-questions">Number of Questions</Label>
-                    <Input
-                        id="num-questions"
-                        type="number"
-                        value={numQuestions}
-                        onChange={(e) => setNumQuestions(Number(e.target.value))}
-                        min={1}
-                        max={100}
-                        className="w-24"
+              <div id="quiz-settings-section" className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="quiz-title">Quiz Title</Label>
+                    <Input 
+                      id="quiz-title"
+                      value={quizTitle}
+                      onChange={(e) => setQuizTitle(e.target.value)}
+                      placeholder="e.g., Chapter 1: The Renaissance"
+                      required
                     />
-               </div>
-              <div className="space-y-2">
-                  <Label htmlFor="quiz-type">Question Type(s)</Label>
-                  <MultiSelect
-                    options={quizTypes}
-                    selected={selectedQuizTypes}
-                    onChange={setSelectedQuizTypes}
-                    placeholder="Select question types..."
+                </div>
+                <div className="space-y-2">
+                      <Label htmlFor="num-questions">Number of Questions</Label>
+                      <Input
+                          id="num-questions"
+                          type="number"
+                          value={numQuestions}
+                          onChange={(e) => setNumQuestions(Number(e.target.value))}
+                          min={1}
+                          max={100}
+                          className="w-24"
+                      />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="quiz-type">Question Type(s)</Label>
+                    <MultiSelect
+                      options={quizTypes}
+                      selected={selectedQuizTypes}
+                      onChange={setSelectedQuizTypes}
+                      placeholder="Select question types..."
+                    />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="specifications">Additional Instructions (Optional)</Label>
+                  <Textarea
+                    id="specifications"
+                    placeholder="e.g., Focus on calculation problems, or test knowledge on the differences between planets..."
+                    className="min-h-[100px]"
+                    value={specifications}
+                    onChange={(e) => setSpecifications(e.target.value)}
                   />
+                </div>
               </div>
-               <div className="space-y-2">
-                <Label htmlFor="specifications">Additional Instructions (Optional)</Label>
-                <Textarea
-                  id="specifications"
-                  placeholder="e.g., Focus on calculation problems, or test knowledge on the differences between planets..."
-                  className="min-h-[100px]"
-                  value={specifications}
-                  onChange={(e) => setSpecifications(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
+              <div id="quiz-content-section" className="space-y-2">
                 <Label htmlFor="text-content">Source Content</Label>
                 <Textarea
                   id="text-content"
@@ -241,7 +243,7 @@ export default function GenerateQuizPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isGenerating || !textContent.trim() || selectedQuizTypes.length === 0}>
+              <Button id="generate-quiz-button" type="submit" disabled={isGenerating || !textContent.trim() || selectedQuizTypes.length === 0}>
                 {isGenerating ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -253,7 +255,7 @@ export default function GenerateQuizPage() {
           </form>
         </Card>
 
-        <Card className="sticky top-24">
+        <Card id="quiz-output-card" className="sticky top-24">
             <CardHeader>
                 <CardTitle>Generated Quiz</CardTitle>
                 <CardDescription>

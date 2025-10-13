@@ -105,6 +105,50 @@ export const tourData: Record<string, any[]> = {
       buttons: finalButton,
     }
   ],
+  "/teacher/quizzes/generate": [
+    {
+      id: 'quiz-gen-header',
+      title: 'AI Quiz Generator',
+      text: 'Welcome to the AI Quiz Generator! This tool helps you create quizzes from any text content in seconds.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Start Tour' }],
+    },
+    {
+      id: 'quiz-gen-config',
+      title: '1. Configure Your Quiz',
+      text: 'This is the main configuration panel. You\'ll set up your quiz details here.',
+      attachTo: { element: '#quiz-config-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'quiz-gen-settings',
+      title: 'Quiz Settings',
+      text: 'Start by giving your quiz a title, setting the number of questions, and choosing the question types you want (e.g., Multiple Choice, True/False).',
+      attachTo: { element: '#quiz-settings-section', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'quiz-gen-content',
+      title: '2. Provide Source Content',
+      text: 'You can either paste your lesson content directly into this text box or upload a document.',
+      attachTo: { element: '#quiz-content-section', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'quiz-gen-generate',
+      title: '3. Generate the Quiz',
+      text: 'Once you\'re ready, click this button. The AI will read your content and create the quiz based on your settings.',
+      attachTo: { element: '#generate-quiz-button', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'quiz-gen-output',
+      title: '4. Review and Assign',
+      text: 'Your generated quiz will appear here. You can review the questions, edit them if needed, and then click "Assign Quiz" to give it to your students.',
+      attachTo: { element: '#quiz-output-card', on: 'left' },
+      buttons: finalButton,
+    },
+  ],
   // --- Admin Tours ---
   "/admin/settings": [
     {
