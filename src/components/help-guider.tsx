@@ -42,7 +42,8 @@ export function HelpGuider() {
       defaultStepOptions: {
         cancelIcon: { enabled: true },
         classes: 'shadow-md bg-popover',
-        scrollTo: { behavior: 'smooth', block: 'center' }
+        scrollTo: { behavior: 'smooth', block: 'center' },
+        highlightClass: 'shepherd-target-wrapper',
       },
     });
 
