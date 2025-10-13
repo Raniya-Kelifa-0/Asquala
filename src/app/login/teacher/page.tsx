@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -65,7 +66,7 @@ export default function TeacherLoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="mx-auto w-full max-w-sm shadow-lg">
+      <Card id="login-card" className="mx-auto w-full max-w-sm shadow-lg">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
             <Logo />
@@ -77,7 +78,7 @@ export default function TeacherLoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="grid gap-4">
-            <div className="grid gap-2">
+            <div id="username-field" className="grid gap-2">
               <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
@@ -88,7 +89,7 @@ export default function TeacherLoginPage() {
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
-            <div className="grid gap-2">
+            <div id="password-field" className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative flex items-center">
                 <Input
@@ -115,7 +116,7 @@ export default function TeacherLoginPage() {
               </div>
             </div>
             {error && <p className="text-destructive text-sm text-center">{error}</p>}
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button id="signin-button" type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Sign In
             </Button>

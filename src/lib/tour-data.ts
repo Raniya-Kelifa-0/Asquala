@@ -82,6 +82,29 @@ export const tourData: Record<string, any[]> = {
       buttons: finalButton,
     }
   ],
+   "/login/teacher": [
+    {
+      id: 'teacher-login-welcome',
+      title: 'Teacher Portal Login',
+      text: 'Welcome to the teacher portal! Enter your credentials here. For this demo, they have been pre-filled for you.',
+      attachTo: { element: '#login-card', on: 'top' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+     {
+      id: 'teacher-login-fields',
+      title: 'Credentials',
+      text: 'Your username and password go here.',
+      attachTo: { element: '#username-field', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-login-submit',
+      title: 'Sign In',
+      text: 'Click here to access your dashboard.',
+      attachTo: { element: '#signin-button', on: 'bottom' },
+      buttons: finalButton,
+    }
+  ],
   // --- Admin Tours ---
   "/admin/settings": [
     {
