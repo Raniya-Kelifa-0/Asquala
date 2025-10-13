@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
 import type { GenerateQuizOutput } from "@/app/teacher/quizzes/generate/schema";
 import { Loader2 } from "lucide-react";
+import jwt from "jsonwebtoken";
 
 interface AssignQuizDialogProps {
   open: boolean;
@@ -55,15 +56,43 @@ export function AssignQuizDialog({
         }
 
         try {
-            const coursesRes = await fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } });
-            if (!coursesRes.ok) throw new Error("Failed to load courses");
-            const allCourses = await coursesRes.json();
+            const decodedToken = jwt.decode(token) as { id?: string; username?: string };
+            if (!decodedToken) throw new Error("Invalid token.");
 
-            // This is a simplification. In a real app, we'd filter by the current teacher.
-            setTeacherCourses(Array.isArray(allCourses) ? allCourses : []);
+            const userIdentifier = decodedToken.id || decodedToken.username;
+            if (!userIdentifier) throw new Error("Could not identify user from token.");
 
-        } catch (error) {
-            toast({ title: "Error", description: "Could not fetch necessary data.", variant: "destructive" });
+            const [usersRes, coursesRes] = await Promise.all([
+              fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
+              fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+            ]);
+
+            if (!usersRes.ok) throw new Error('Failed to fetch users');
+            if (!coursesRes.ok) throw new Error('Failed to fetch courses');
+
+            const allUsers: User[] = await usersRes.json();
+            const allCourses: Course[] = await coursesRes.json();
+            
+            const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
+            
+            if (!currentTeacher) {
+              throw new Error('Logged-in user is not a teacher or could not be found.');
+            }
+            
+            const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+            const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+
+            const assignedCourses = allCourses.filter(course => {
+                const courseGradeString = `Grade ${course.grade}`;
+                const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
+                const teachesSubject = teacherSubjects.includes(course.title);
+                return teachesGrade && teachesSubject;
+            });
+            
+            setTeacherCourses(assignedCourses);
+
+        } catch (error: any) {
+            toast({ title: "Error", description: `Could not fetch necessary data: ${error.message}`, variant: "destructive" });
         } finally {
             setIsLoading(false);
         }
@@ -80,8 +109,16 @@ export function AssignQuizDialog({
   const courseOptions = useMemo(() => {
     if (!selectedGrade) return [];
     const gradeNumber = selectedGrade.replace('Grade ', '');
-    return teacherCourses.filter(c => String(c.grade) === gradeNumber);
+    const coursesInGrade = teacherCourses.filter(c => String(c.grade) === gradeNumber);
+    // Return unique courses by title
+    const uniqueTitles = new Set(coursesInGrade.map(c => c.title));
+    return Array.from(uniqueTitles).map(title => coursesInGrade.find(c => c.title === title)!);
   }, [selectedGrade, teacherCourses]);
+
+  // Reset course selection when grade changes
+  useEffect(() => {
+    setSelectedCourseId("");
+  }, [selectedGrade]);
 
   const handleAssignQuiz = async () => {
     if (!selectedCourseId) {
@@ -112,41 +149,47 @@ export function AssignQuizDialog({
             Select the grade and course to assign this quiz to.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="grade" className="text-right">
-              Grade
-            </Label>
-            <Select onValueChange={setSelectedGrade}>
-              <SelectTrigger id="grade" className="col-span-3">
-                <SelectValue placeholder="Select Grade" />
-              </SelectTrigger>
-              <SelectContent>
-                {gradeOptions.map(grade => (
-                    <SelectItem key={grade} value={grade}>{grade}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {isLoading ? (
+          <div className="flex justify-center items-center h-24">
+            <Loader2 className="h-8 w-8 animate-spin" />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="course" className="text-right">
-              Course
-            </Label>
-            <Select onValueChange={setSelectedCourseId} disabled={!selectedGrade}>
-              <SelectTrigger id="course" className="col-span-3">
-                <SelectValue placeholder="Select Course" />
-              </SelectTrigger>
-              <SelectContent>
-                {courseOptions.map(course => (
-                    <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        ) : (
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="grade" className="text-right">
+                Grade
+              </Label>
+              <Select onValueChange={setSelectedGrade} value={selectedGrade}>
+                <SelectTrigger id="grade" className="col-span-3">
+                  <SelectValue placeholder="Select Grade" />
+                </SelectTrigger>
+                <SelectContent>
+                  {gradeOptions.map(grade => (
+                      <SelectItem key={grade} value={grade}>{grade}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="course" className="text-right">
+                Course
+              </Label>
+              <Select onValueChange={setSelectedCourseId} value={selectedCourseId} disabled={!selectedGrade || courseOptions.length === 0}>
+                <SelectTrigger id="course" className="col-span-3">
+                  <SelectValue placeholder="Select Course" />
+                </SelectTrigger>
+                <SelectContent>
+                  {courseOptions.map(course => (
+                      <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-        </div>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleAssignQuiz} disabled={isAssigning || !selectedCourseId}>
+          <Button onClick={handleAssignQuiz} disabled={isAssigning || isLoading || !selectedCourseId}>
             {isAssigning && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Confirm Assignment
           </Button>
