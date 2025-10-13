@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import type { Message, User } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { HelpGuider } from "@/components/help-guider";
 
 const MessagingSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
@@ -307,6 +308,9 @@ export default function TeacherMessagingPage() {
           )}
         </Card>
       </div>
+      <HelpGuider />
     </div>
   );
 }
+
+    
