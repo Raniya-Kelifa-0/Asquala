@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { HelpGuider } from '@/components/help-guider';
 
 export default function TeacherLoginPage() {
   const [username, setUsername] = useState('a.tsegaye');
@@ -128,6 +129,7 @@ export default function TeacherLoginPage() {
           </div>
         </CardContent>
       </Card>
+      <HelpGuider />
     </div>
   );
 }
