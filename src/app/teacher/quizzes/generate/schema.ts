@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 const QuizTypeSchema = z.enum([
@@ -14,6 +15,7 @@ export const GenerateQuizInputSchema = z.object({
   content: z.string().describe('The text content to generate a quiz from (can be from pasted text or file upload).'),
   numQuestions: z.number().optional().default(5).describe('The number of questions to generate.'),
   quizType: z.union([z.array(QuizTypeSchema), QuizTypeSchema]).default(['Multiple Choice']).describe('The desired type or types of quiz questions.'),
+  specifications: z.string().optional().describe('Specific instructions or focus for the quiz questions, e.g., "focus on calculations" or "test knowledge on the differences between planets".'),
 });
 export type GenerateQuizInput = z.infer<typeof GenerateQuizInputSchema>;
 

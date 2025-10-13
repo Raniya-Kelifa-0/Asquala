@@ -114,6 +114,7 @@ export default function GenerateQuizPage() {
   const [quizTitle, setQuizTitle] = useState('');
   const [numQuestions, setNumQuestions] = useState(5);
   const [selectedQuizTypes, setSelectedQuizTypes] = useState<string[]>(['Multiple Choice']);
+  const [specifications, setSpecifications] = useState('');
   const [generatedQuiz, setGeneratedQuiz] = useState<GenerateQuizOutput | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
   const [fileName, setFileName] = useState('');
@@ -153,6 +154,7 @@ export default function GenerateQuizPage() {
           content: textContent, 
           quizType: selectedQuizTypes, 
           numQuestions: numQuestions,
+          specifications: specifications,
       });
       setGeneratedQuiz(quiz);
     });
@@ -207,6 +209,16 @@ export default function GenerateQuizPage() {
                     onChange={setSelectedQuizTypes}
                     placeholder="Select question types..."
                   />
+              </div>
+               <div className="space-y-2">
+                <Label htmlFor="specifications">Additional Instructions (Optional)</Label>
+                <Textarea
+                  id="specifications"
+                  placeholder="e.g., Focus on calculation problems, or test knowledge on the differences between planets..."
+                  className="min-h-[100px]"
+                  value={specifications}
+                  onChange={(e) => setSpecifications(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="text-content">Source Content</Label>
