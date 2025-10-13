@@ -1332,19 +1332,32 @@ export let assessments: Assessment[] = [
     { assessment_id: 'asm-math-q1-3', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', assessment_name: 'Project', max_score: 30, quarter: 'Quarter 1' },
     { assessment_id: 'asm-social-q1-1', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Map Quiz', max_score: 25, quarter: 'Quarter 1' },
     { assessment_id: 'asm-social-q1-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Midterm', max_score: 75, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-physics-q1-1', courseid: 'a2b55dd7-ee31-4ce0-8ec6-33cab4b112a5', assessment_name: 'Quiz 1', max_score: 20, quarter: 'Quarter 1' },
 ];
 
 export let studentAssessments: StudentAssessment[] = [
-    // Scores for Dawit Lemma (user-student-g8-2) in Math
+    // Scores for Dawit Lemma (user-student-g8-2)
     { student_assessment_id: 'sa-1', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-1', student_score: 18 },
     { student_assessment_id: 'sa-2', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-2', student_score: 42 },
     { student_assessment_id: 'sa-3', userid: 'user-student-g8-2', assessment_id: 'asm-math-q1-3', student_score: 28 },
-    // Scores for Dawit Lemma (user-student-g8-2) in Social Studies
     { student_assessment_id: 'sa-4', userid: 'user-student-g8-2', assessment_id: 'asm-social-q1-1', student_score: 23 },
     { student_assessment_id: 'sa-5', userid: 'user-student-g8-2', assessment_id: 'asm-social-q1-2', student_score: 69 },
-    // Scores for Genet Kebede (user-student-g8-1) in Math
+    
+    // Scores for Genet Kebede (user-student-g8-1)
     { student_assessment_id: 'sa-6', userid: 'user-student-g8-1', assessment_id: 'asm-math-q1-1', student_score: 15 },
     { student_assessment_id: 'sa-7', userid: 'user-student-g8-1', assessment_id: 'asm-math-q1-2', student_score: 35 },
+    { student_assessment_id: 'sa-8', userid: 'user-student-g8-1', assessment_id: 'asm-social-q1-1', student_score: 20 },
+    { student_assessment_id: 'sa-9', userid: 'user-student-g8-1', assessment_id: 'asm-social-q1-2', student_score: 60 },
+
+    // Scores for Feven Teshome (user-student-g8-3)
+    { student_assessment_id: 'sa-10', userid: 'user-student-g8-3', assessment_id: 'asm-math-q1-1', student_score: 20 },
+    { student_assessment_id: 'sa-11', userid: 'user-student-g8-3', assessment_id: 'asm-math-q1-2', student_score: 48 },
+    { student_assessment_id: 'sa-12', userid: 'user-student-g8-3', assessment_id: 'asm-math-q1-3', student_score: 30 },
+    { student_assessment_id: 'sa-13', userid: 'user-student-g8-3', assessment_id: 'asm-social-q1-1', student_score: 25 },
+    { student_assessment_id: 'sa-14', userid: 'user-student-g8-3', assessment_id: 'asm-social-q1-2', student_score: 72 },
+
+    // Scores for Mekdes Hailu (user-student-g9-1)
+    { student_assessment_id: 'sa-15', userid: 'user-student-g9-1', assessment_id: 'asm-physics-q1-1', student_score: 19 },
 ];
 
 export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };
