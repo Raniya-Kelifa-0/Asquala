@@ -14,27 +14,28 @@ export async function GET(req: NextRequest) {
     }
     const token = authHeader.split(' ')[1];
 
-    // Safely decode and verify the token
-    const decoded = jwt.decode(token);
-    if (!decoded || typeof decoded !== 'object') {
-      throw new Error('Invalid token format');
+    let decoded: any;
+    try {
+        decoded = jwt.verify(token, SECRET_KEY);
+    } catch (error) {
+        return NextResponse.json({ error: "Invalid or expired token" }, { status: 401 });
     }
     
-    jwt.verify(token, SECRET_KEY); // Verify the token's signature
-    
-    const userId = decoded.id;
-    if (!userId) {
-       return NextResponse.json({ error: "Invalid token: User ID missing" }, { status: 400 });
+    if (typeof decoded !== 'object' || !decoded.id) {
+       return NextResponse.json({ error: "Invalid token format: User ID missing" }, { status: 400 });
     }
 
+    const userId = decoded.id;
+
     const userMessages = messages.filter(
-      msg => msg.senderid === userId || msg.recipientid === userId
+      (msg) => msg.senderid === userId || msg.recipientid === userId
     );
 
     return NextResponse.json(userMessages);
 
   } catch (error) {
-    return NextResponse.json({ error: "Invalid token or server error" }, { status: 500 });
+    console.error("Error in GET /api/messages:", error);
+    return NextResponse.json({ error: "An internal server error occurred" }, { status: 500 });
   }
 }
 
