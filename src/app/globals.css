@@ -17,9 +17,9 @@
 }
 
 .shepherd-target-wrapper {
-    border-radius: var(--radius);
-    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.5);
-    border: 2px solid hsl(var(--primary));
+  animation: shepherd-pulse 2s ease-in-out infinite;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.5);
 }
 
 .shepherd-element.shepherd-enabled {
@@ -287,5 +287,16 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+  @keyframes shepherd-pulse {
+    0% {
+      box-shadow: 0 0 0 0 hsl(var(--primary) / 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 10px hsl(var(--primary) / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
+    }
   }
 }
