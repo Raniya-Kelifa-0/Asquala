@@ -1,3 +1,4 @@
+
 import { NextResponse, NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { users, messages } from '@/lib/data';
@@ -12,8 +13,19 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, SECRET_KEY) as { id: string };
+
+    // Safely decode and verify the token
+    const decoded = jwt.decode(token);
+    if (!decoded || typeof decoded !== 'object') {
+      throw new Error('Invalid token format');
+    }
+    
+    jwt.verify(token, SECRET_KEY); // Verify the token's signature
+    
     const userId = decoded.id;
+    if (!userId) {
+       return NextResponse.json({ error: "Invalid token: User ID missing" }, { status: 400 });
+    }
 
     const userMessages = messages.filter(
       msg => msg.senderid === userId || msg.recipientid === userId
