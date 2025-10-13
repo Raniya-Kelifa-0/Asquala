@@ -607,6 +607,36 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Teacher Tours ---
+   "/teacher/calendar": [
+    {
+      id: 'calendar-header',
+      title: 'School Calendar',
+      text: 'This page displays the official school calendar, including important dates, holidays, and school-wide events.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'calendar-download',
+      title: 'Download Calendar',
+      text: 'You can download a PDF version of the academic year calendar for offline viewing or printing.',
+      attachTo: { element: '#calendar-download-button', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'calendar-view',
+      title: 'The Calendar',
+      text: 'Events are displayed on the calendar. Hover over a day to see event details.',
+      attachTo: { element: '#calendar-card', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'calendar-nav',
+      title: 'Navigate Months',
+      text: 'Use these buttons to move between months. The legend on the right explains what the colored dots mean.',
+      attachTo: { element: '#calendar-navigation', on: 'bottom' },
+      buttons: finalButton,
+    },
+  ],
   "/teacher/classes": [
     {
       id: 'teacher-classes-header',
