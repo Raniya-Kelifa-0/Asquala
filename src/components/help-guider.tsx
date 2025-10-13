@@ -39,7 +39,7 @@ export function HelpGuider() {
     }
 
     const tour = new Shepherd.Tour({
-      useModalOverlay: false, // This is the key change
+      useModalOverlay: false,
       defaultStepOptions: {
         cancelIcon: { enabled: true },
         classes: 'shadow-md bg-popover',
