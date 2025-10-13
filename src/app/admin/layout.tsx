@@ -71,7 +71,7 @@ export default function AdminLayout({
             <Logo />
             <span className="font-semibold text-lg ml-2 group-data-[state=collapsed]:hidden">{schoolName}</span>
           </SidebarHeader>
-          <SidebarSeparator />
+          <SidebarSeparator className="my-0" />
           <SidebarContent>
             <SidebarMenu>
               {menuItems.map((item) => (
