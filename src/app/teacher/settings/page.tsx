@@ -13,14 +13,14 @@ import { Switch } from "@/components/ui/switch";
 export default function TeacherSettingsPage() {
   return (
     <div className="space-y-8">
-      <div>
+      <div id="settings-header">
         <h1 className="text-3xl font-bold font-headline">Settings</h1>
         <p className="text-muted-foreground">
           Manage your account and dashboard preferences.
         </p>
       </div>
 
-      <Card>
+      <Card id="settings-appearance-card">
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
           <CardDescription>
@@ -37,7 +37,7 @@ export default function TeacherSettingsPage() {
         </CardContent>
       </Card>
 
-       <Card>
+       <Card id="settings-notifications-card">
         <CardHeader>
           <CardTitle>Notification Settings</CardTitle>
           <CardDescription>

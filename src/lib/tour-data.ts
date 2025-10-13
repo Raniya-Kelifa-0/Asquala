@@ -607,6 +607,29 @@ export const tourData: Record<string, any[]> = {
     }
   ],
   // --- Teacher Tours ---
+  "/teacher/settings": [
+    {
+      id: 'teacher-settings-header',
+      title: 'Settings',
+      text: 'This page allows you to manage your account and dashboard preferences.',
+      attachTo: { element: '#settings-header', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'teacher-settings-appearance',
+      title: 'Appearance Settings',
+      text: 'You can customize the look and feel of your dashboard here, including switching between light and dark themes.',
+      attachTo: { element: '#settings-appearance-card', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'teacher-settings-notifications',
+      title: 'Notification Preferences',
+      text: 'Choose how you want to be notified about student activities, such as new submissions or messages.',
+      attachTo: { element: '#settings-notifications-card', on: 'top' },
+      buttons: finalButton,
+    }
+  ],
   "/teacher/profile": [
     {
       id: 'teacher-profile-welcome',
