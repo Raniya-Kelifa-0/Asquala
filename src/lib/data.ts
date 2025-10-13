@@ -38,7 +38,7 @@ const teachers: User[] = [
     avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Abebe%20Tsegaye', 
     role: 'teacher',
     teacherid: 'T-001',
-    subjects: ['Physics', 'Chemistry', 'General Science'],
+    subjects: ['Physics', 'Chemistry', 'General Science', 'Biology'],
     classestaught: ['Grade 9', 'Grade 10'],
     phone_number: '0911223344',
     homeroom_grade: 'Grade 9',
@@ -1333,6 +1333,11 @@ export let assessments: Assessment[] = [
     { assessment_id: 'asm-social-q1-1', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Map Quiz', max_score: 25, quarter: 'Quarter 1' },
     { assessment_id: 'asm-social-q1-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', assessment_name: 'Midterm', max_score: 75, quarter: 'Quarter 1' },
     { assessment_id: 'asm-physics-q1-1', courseid: 'a2b55dd7-ee31-4ce0-8ec6-33cab4b112a5', assessment_name: 'Quiz 1', max_score: 20, quarter: 'Quarter 1' },
+    // Grade 10 Assessments
+    { assessment_id: 'asm-chem-g10-q1-1', courseid: 'eb764782-278e-4c61-acbb-73a7035990a6', assessment_name: 'Quiz 1', max_score: 20, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-chem-g10-q1-2', courseid: 'eb764782-278e-4c61-acbb-73a7035990a6', assessment_name: 'Midterm', max_score: 80, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-bio-g10-q1-1', courseid: 'c77816a1-f017-4890-9c36-1b1d36394bab', assessment_name: 'Lab Report', max_score: 40, quarter: 'Quarter 1' },
+    { assessment_id: 'asm-bio-g10-q1-2', courseid: 'c77816a1-f017-4890-9c36-1b1d36394bab', assessment_name: 'Final Exam', max_score: 60, quarter: 'Quarter 1' },
 ];
 
 export let studentAssessments: StudentAssessment[] = [
@@ -1358,6 +1363,18 @@ export let studentAssessments: StudentAssessment[] = [
 
     // Scores for Mekdes Hailu (user-student-g9-1)
     { student_assessment_id: 'sa-15', userid: 'user-student-g9-1', assessment_id: 'asm-physics-q1-1', student_score: 19 },
+
+    // Scores for Kalkidan Assefa (user-student-g10-1)
+    { student_assessment_id: 'sa-16', userid: 'user-student-g10-1', assessment_id: 'asm-chem-g10-q1-1', student_score: 18 },
+    { student_assessment_id: 'sa-17', userid: 'user-student-g10-1', assessment_id: 'asm-chem-g10-q1-2', student_score: 70 },
+    { student_assessment_id: 'sa-18', userid: 'user-student-g10-1', assessment_id: 'asm-bio-g10-q1-1', student_score: 35 },
+    { student_assessment_id: 'sa-19', userid: 'user-student-g10-1', assessment_id: 'asm-bio-g10-q1-2', student_score: 50 },
+
+    // Scores for Yohannes Girma (user-student-g10-2)
+    { student_assessment_id: 'sa-20', userid: 'user-student-g10-2', assessment_id: 'asm-chem-g10-q1-1', student_score: 20 },
+    { student_assessment_id: 'sa-21', userid: 'user-student-g10-2', assessment_id: 'asm-chem-g10-q1-2', student_score: 75 },
+    { student_assessment_id: 'sa-22', userid: 'user-student-g10-2', assessment_id: 'asm-bio-g10-q1-1', student_score: 38 },
+    { student_assessment_id: 'sa-23', userid: 'user-student-g10-2', assessment_id: 'asm-bio-g10-q1-2', student_score: 55 },
 ];
 
 export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };
