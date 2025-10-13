@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import type { User, Course } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import jwt from 'jsonwebtoken';
 
 const DashboardSkeleton = () => (
     <div className="space-y-8">
@@ -62,11 +62,16 @@ export default function TeacherDashboard() {
       }
       
       try {
-        const decodedToken = jwt.decode(token) as { id?: string; username?: string };
-        if (!decodedToken) throw new Error("Invalid token.");
+        // Fetch user from login API route to identify current user
+        const loginResponse = await fetch('/api/login');
+        const { user: loggedInUser } = await loginResponse.json();
 
-        const userIdentifier = decodedToken.id || decodedToken.username;
-        if (!userIdentifier) throw new Error("Could not identify user from token.");
+        if (!loggedInUser || loggedInUser.role !== 'teacher') {
+            throw new Error('Could not verify teacher account. Please log in again.');
+        }
+
+        const userIdentifier = loggedInUser.id || loggedInUser.username;
+        if (!userIdentifier) throw new Error("Could not identify user.");
 
         const [usersRes, coursesRes] = await Promise.all([
           fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
@@ -236,3 +241,5 @@ export default function TeacherDashboard() {
     </div>
   )
 }
+
+    

@@ -23,7 +23,6 @@ import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
 import type { GenerateQuizOutput } from "@/app/teacher/quizzes/generate/schema";
 import { Loader2 } from "lucide-react";
-import jwt from "jsonwebtoken";
 
 interface AssignQuizDialogProps {
   open: boolean;
@@ -56,10 +55,11 @@ export function AssignQuizDialog({
         }
 
         try {
-            const decodedToken = jwt.decode(token) as { id?: string; username?: string };
-            if (!decodedToken) throw new Error("Invalid token.");
+            const loginResponse = await fetch('/api/login');
+            const { user: loggedInUser } = await loginResponse.json();
+            if (!loggedInUser) throw new Error("Invalid token.");
 
-            const userIdentifier = decodedToken.id || decodedToken.username;
+            const userIdentifier = loggedInUser.id || loggedInUser.username;
             if (!userIdentifier) throw new Error("Could not identify user from token.");
 
             const [usersRes, coursesRes] = await Promise.all([
@@ -198,3 +198,5 @@ export function AssignQuizDialog({
     </Dialog>
   );
 }
+
+    

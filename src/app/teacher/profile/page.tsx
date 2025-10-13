@@ -17,7 +17,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@/lib/types";
 import { Loader2, Camera, User as UserIcon } from "lucide-react";
-import jwt from "jsonwebtoken";
 import { users } from "@/lib/data";
 
 export default function TeacherProfilePage() {
@@ -26,19 +25,22 @@ export default function TeacherProfilePage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      const decoded = jwt.decode(token) as { id?: string; username?: string };
-      const userId = decoded?.id || decoded?.username;
-      if (userId) {
-        // In a real app, you'd fetch this from an API
-        const userFromDb = users.find(
-          (u) => (u.id === userId || u.username === userId) && u.role === "teacher"
-        );
-        setUser(userFromDb || null);
-      }
+    const fetchUser = async () => {
+        const token = localStorage.getItem("authToken");
+        if (token) {
+            try {
+                const loginResponse = await fetch('/api/login');
+                const { user: loggedInUser } = await loginResponse.json();
+                if (loggedInUser && loggedInUser.role === 'teacher') {
+                    setUser(loggedInUser);
+                }
+            } catch (err) {
+                console.error("Failed to fetch user");
+            }
+        }
+        setIsLoading(false);
     }
-    setIsLoading(false);
+    fetchUser();
   }, []);
 
   const handleUpdateProfile = (e: React.FormEvent) => {
@@ -138,3 +140,5 @@ export default function TeacherProfilePage() {
     </div>
   );
 }
+
+    

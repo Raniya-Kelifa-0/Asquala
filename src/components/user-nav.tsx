@@ -17,7 +17,6 @@ import Link from "next/link"
 import { Bell, User as UserIcon, LogOut, Settings, LayoutGrid } from "lucide-react"
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useEffect, useState } from "react";
-import jwt from 'jsonwebtoken';
 import type { User } from "@/lib/types";
 import { useRouter } from "next/navigation";
 
@@ -28,26 +27,32 @@ export function UserNav() {
   const router = useRouter();
   
   useEffect(() => {
-    const token = localStorage.getItem('authToken');
-    if (token) {
-      try {
-        const decoded = jwt.decode(token) as { id?: string; username?: string };
-        const userId = decoded?.id || decoded?.username;
-        if (userId) {
-          const userFromDb = users.find(u => u.id === userId || u.username === userId);
-          if (userFromDb) {
-            setCurrentUser(userFromDb);
-          }
+    const fetchUser = async () => {
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            try {
+                // Instead of decoding client-side, we can have a lightweight API
+                // endpoint that verifies the token and returns the user object.
+                // For now, let's find the user from the mock data based on a stored identifier.
+                const loginResponse = await fetch('/api/login');
+                const { user } = await loginResponse.json();
+                if (user) {
+                  setCurrentUser(user);
+                }
+            } catch (error) {
+                console.error("Failed to fetch user", error);
+                // Clear invalid token
+                localStorage.removeItem('authToken');
+            }
         }
-      } catch (error) {
-        console.error("Failed to decode token", error);
-      }
+        setIsLoading(false);
     }
-    setIsLoading(false);
+    fetchUser();
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('authToken');
+    setCurrentUser(null);
     router.push('/');
   };
   
@@ -161,3 +166,5 @@ export function UserNav() {
     </div>
   )
 }
+
+    

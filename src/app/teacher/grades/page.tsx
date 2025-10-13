@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2, AlertTriangle } from "lucide-react";
-import jwt from "jsonwebtoken";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ManageGradesDialog } from "@/components/manage-grades-dialog";
 import type { User, Course, Grade } from "@/lib/types";
@@ -111,8 +110,11 @@ export default function GradebookPage() {
       }
 
       try {
-        const decoded = jwt.decode(token) as { id?: string; username?: string };
-        const userId = decoded?.id || decoded?.username;
+        const loginResponse = await fetch('/api/login');
+        const { user: loggedInUser } = await loginResponse.json();
+        if (!loggedInUser) throw new Error("Invalid token");
+        
+        const userId = loggedInUser.id || loggedInUser.username;
         if (!userId) throw new Error("Invalid token");
 
         const [usersRes, coursesRes] = await Promise.all([
@@ -381,3 +383,5 @@ export default function GradebookPage() {
     </div>
   );
 }
+
+    

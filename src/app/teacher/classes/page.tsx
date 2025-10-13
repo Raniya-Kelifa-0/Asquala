@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -8,7 +9,6 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { AlertTriangle, BookOpen, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import jwt from 'jsonwebtoken';
 
 const MyClassesSkeleton = () => (
     <div className="space-y-6">
@@ -49,10 +49,11 @@ export default function TeacherClassesPage() {
       }
       
       try {
-        const decodedToken = jwt.decode(token) as { id?: string; username?: string };
-        if (!decodedToken) throw new Error("Invalid token.");
+        const loginResponse = await fetch('/api/login');
+        const { user: loggedInUser } = await loginResponse.json();
+        if (!loggedInUser) throw new Error("Could not identify user from token.");
 
-        const userIdentifier = decodedToken.id || decodedToken.username;
+        const userIdentifier = loggedInUser.id || loggedInUser.username;
         if (!userIdentifier) throw new Error("Could not identify user from token.");
 
         const [usersRes, coursesRes] = await Promise.all([
@@ -173,3 +174,5 @@ export default function TeacherClassesPage() {
     </div>
   );
 }
+
+    

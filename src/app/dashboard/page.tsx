@@ -12,7 +12,6 @@ import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import jwt from 'jsonwebtoken';
 
 
 const DashboardSkeleton = () => (
@@ -69,45 +68,17 @@ export default function Dashboard() {
       }
 
       try {
-        // 1. Decode token to find user identifier
-        const decodedToken = jwt.decode(token) as { id?: string; userId?: string; username?: string };
-        if (!decodedToken) {
-            throw new Error("Invalid token.");
-        }
-        const userIdentifier = decodedToken.id || decodedToken.userId || decodedToken.username;
-        if (!userIdentifier) {
-            throw new Error("Could not identify user from token.");
+        // 1. Fetch current user info by verifying token on the backend
+        const loginResponse = await fetch('/api/login');
+        const { user: loggedInUser } = await loginResponse.json();
+
+        if (!loggedInUser || loggedInUser.role !== 'student') {
+            throw new Error('Access denied. This dashboard is for students.');
         }
 
-        // 2. Fetch all users from the backend
-        const userResponse = await fetch(`${backendApiUrl}/users`, { 
-            headers: { 
-                'Authorization': `Bearer ${token}`,
-                'ngrok-skip-browser-warning': 'true'
-            } 
-        });
+        setUser(loggedInUser);
 
-        if (!userResponse.ok) {
-            const errorData = await userResponse.json();
-            throw new Error(errorData.error || 'Failed to fetch user list');
-        }
-        
-        const allUsers: User[] = await userResponse.json();
-        
-        // 3. Find the current user in the list
-        const currentUser = allUsers.find(u => u.id === userIdentifier || u.username === userIdentifier);
-
-        if (!currentUser) {
-            throw new Error('Logged-in user not found in the user list.');
-        }
-
-        if (currentUser.role !== 'student') {
-             throw new Error('Access denied. This dashboard is for students.');
-        }
-
-        setUser(currentUser);
-
-        // 4. Fetch all courses
+        // 2. Fetch all courses
         const coursesResponse = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
         if (!coursesResponse.ok) {
              const errorData = await coursesResponse.json();
@@ -116,13 +87,13 @@ export default function Dashboard() {
         const coursesData = await coursesResponse.json();
         const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
 
-        // 5. Filter courses based on student's grade
-        if (currentUser && currentUser.grade) {
-          const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === currentUser.grade);
+        // 3. Filter courses based on student's grade
+        if (loggedInUser && loggedInUser.grade) {
+          const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === loggedInUser.grade);
           setEnrolledCourses(studentCourses);
         }
         
-        // 6. Mock user progress for now
+        // 4. Mock user progress for now
         setUserProgress({
             enrolledCourseIds: allCourses.map((c: Course) => c.id),
             completedLessonIds: {
@@ -284,3 +255,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    

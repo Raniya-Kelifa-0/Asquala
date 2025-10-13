@@ -13,7 +13,6 @@ import { format } from "date-fns";
 import type { Message, User } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import jwt from "jsonwebtoken";
 
 const MessagingSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
@@ -63,8 +62,11 @@ export default function TeacherMessagingPage() {
       }
 
       try {
-        const decoded = jwt.decode(token) as { id?: string, username?: string };
-        const userId = decoded?.id || decoded?.username;
+        const loginResponse = await fetch('/api/login');
+        const { user: loggedInUser } = await loginResponse.json();
+        if (!loggedInUser) throw new Error("Invalid token.");
+
+        const userId = loggedInUser.id || loggedInUser.username;
         if (!userId) throw new Error("Invalid token.");
 
         const [usersRes, messagesRes] = await Promise.all([
@@ -304,3 +306,5 @@ export default function TeacherMessagingPage() {
     </div>
   );
 }
+
+    
