@@ -810,15 +810,6 @@ export const courses: Course[] = [
         "lessons": []
     },
     {
-        "id": "708f902d-60a9-4c16-9060-53176c850b67",
-        "title": "Health and Physical Education",
-        "description": "Ethiopian Curriculum subject for Grade 6",
-        "category": "Core Subject",
-        "image": "https://picsum.photos/seed/Health-PE-6/600/400",
-        "grade": 6,
-        "lessons": []
-    },
-    {
         "id": "65ba168f-8b00-44d4-9539-6eb8b65af2d5",
         "title": "Health and Physical Education",
         "description": "Ethiopian Curriculum subject for Grade 4",
@@ -897,6 +888,15 @@ export const courses: Course[] = [
         "category": "Core Subject",
         "image": "https://picsum.photos/seed/Health-PE-5/600/400",
         "grade": 5,
+        "lessons": []
+    },
+    {
+        "id": "708f902d-60a9-4c16-9060-53176c850b67",
+        "title": "Health and Physical Education",
+        "description": "Ethiopian Curriculum subject for Grade 6",
+        "category": "Core Subject",
+        "image": "https://picsum.photos/seed/Health-PE-6/600/400",
+        "grade": 6,
         "lessons": []
     },
     {
@@ -1353,23 +1353,29 @@ export let announcements: Announcement[] = [
 
 // --- MESSAGES ---
 export let messages: Message[] = [
-  // Conversation between Teacher Abebe Tsegaye (user-teacher-2) and Student Genet Kebede (user-student-g8-1)
-  { id: 'msg-1', senderid: 'user-teacher-2', recipientid: 'user-student-g8-1', text: "Hi Genet, just a reminder about the upcoming physics test on Friday.", timestamp: new Date('2024-10-22T10:00:00Z') },
-  { id: 'msg-2', senderid: 'user-student-g8-1', recipientid: 'user-teacher-2', text: "Thanks, Dr. Abebe. I was wondering if we could go over the chapter on optics again?", timestamp: new Date('2024-10-22T10:05:00Z') },
-  { id: 'msg-3', senderid: 'user-teacher-2', recipientid: 'user-student-g8-1', text: "Of course. I have office hours tomorrow after school from 3:30 PM to 4:30 PM. Feel free to stop by.", timestamp: new Date('2024-10-22T10:10:00Z') },
+  // Conversation 1: Student asking about a grade
+  { id: 'msg-1', senderid: 'user-student-g8-1', recipientid: 'user-teacher-1', text: "Hello Mr. Eyob, I was checking my grades for Social Studies and was wondering if we could talk about the last test? I thought I did better.", timestamp: new Date('2024-10-22T10:00:00Z') },
+  { id: 'msg-2', senderid: 'user-teacher-1', recipientid: 'user-student-g8-1', text: "Hi Genet. Of course. I'm happy to discuss it with you. Can you come by my office after school tomorrow?", timestamp: new Date('2024-10-22T10:05:00Z') },
+  { id: 'msg-3', senderid: 'user-student-g8-1', recipientid: 'user-teacher-1', text: "Yes, that works for me. Thank you!", timestamp: new Date('2024-10-22T10:10:00Z') },
 
-  // Conversation between Teacher Fatuma Ahmed (user-teacher-4) and Student Yonas Getachew (user-student-g7-1)
-  { id: 'msg-4', senderid: 'user-student-g7-1', recipientid: 'user-teacher-4', text: "Hello Ms. Fatuma, I am having some trouble with the history homework. Can I ask for some clarification?", timestamp: new Date('2024-10-21T15:00:00Z') },
-  { id: 'msg-5', senderid: 'user-teacher-4', recipientid: 'user-student-g7-1', text: "Hi Yonas. Certainly. Which part are you struggling with?", timestamp: new Date('2024-10-21T15:02:00Z') },
-  { id: 'msg-6', senderid: 'user-student-g7-1', recipientid: 'user-teacher-4', text: "It's about the causes of the Industrial Revolution. I'm not sure I understand the main factors.", timestamp: new Date('2024-10-21T15:05:00Z') },
-  { id: 'msg-7', senderid: 'user-teacher-4', recipientid: 'user-student-g7-1', text: "A good place to start is to review the sections on agricultural changes and technological innovations in your textbook. We can also discuss it at the beginning of class tomorrow.", timestamp: new Date('2024-10-21T15:15:00Z') },
+  // Conversation 2: Student asking for clarification on homework
+  { id: 'msg-4', senderid: 'user-student-g7-1', recipientid: 'user-teacher-4', text: "Hello Ms. Fatuma, for the history homework, when you say 'analyze the causes,' do you want a list or a full paragraph for each cause?", timestamp: new Date('2024-10-21T15:00:00Z') },
+  { id: 'msg-5', senderid: 'user-teacher-4', recipientid: 'user-student-g7-1', text: "Hi Yonas. A few sentences for each cause explaining its importance would be perfect. No need for a full essay.", timestamp: new Date('2024-10-21T15:02:00Z') },
+  { id: 'msg-6', senderid: 'user-student-g7-1', recipientid: 'user-teacher-4', text: "Okay, that makes sense. Thank you for clarifying!", timestamp: new Date('2024-10-21T15:05:00Z') },
+  
+  // Conversation 3: Student asking about an upcoming exam
+  { id: 'msg-7', senderid: 'user-student-g9-1', recipientid: 'user-teacher-2', text: "Hi Mr. Abebe, for the chemistry exam next week, will the questions be more from the textbook chapters or from the lab experiments we did?", timestamp: new Date('2024-10-20T11:00:00Z') },
+  { id: 'msg-8', senderid: 'user-teacher-2', recipientid: 'user-student-g9-1', text: "Hello Mekdes. It will be a mix of both, but I'd recommend focusing on understanding the concepts from the labs, as the textbook chapters support that. About 60% will be based on lab principles.", timestamp: new Date('2024-10-20T11:15:00Z') },
+  { id: 'msg-9', senderid: 'user-student-g9-1', recipientid: 'user-teacher-2', text: "Great, thank you! That helps me focus my studying.", timestamp: new Date('2024-10-20T11:17:00Z') },
 
-  // Conversation between teachers
-  { id: 'msg-8', senderid: 'user-teacher-4', recipientid: 'user-teacher-1', text: "Hello Eyob, can we sync up on the Grade 7 curriculum planning tomorrow?", timestamp: new Date('2024-10-21T14:30:00Z') },
-  { id: 'msg-9', senderid: 'user-teacher-1', recipientid: 'user-teacher-4', text: "Hi Fatuma, absolutely. Does 1:00 PM work for you?", timestamp: new Date('2024-10-21T14:35:00Z') },
+  // Conversation 4: Teacher to Teacher
+  { id: 'msg-10', senderid: 'user-teacher-4', recipientid: 'user-teacher-1', text: "Hello Eyob, can we sync up on the Grade 7 curriculum planning tomorrow?", timestamp: new Date('2024-10-21T14:30:00Z') },
+  { id: 'msg-11', senderid: 'user-teacher-1', recipientid: 'user-teacher-4', text: "Hi Fatuma, absolutely. Does 1:00 PM work for you?", timestamp: new Date('2024-10-21T14:35:00Z') },
 ];
 
 
 // --- HELPERS ---
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
+
+    
