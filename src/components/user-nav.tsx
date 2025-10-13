@@ -31,11 +31,14 @@ export function UserNav() {
         const token = localStorage.getItem('authToken');
         if (token) {
             try {
-                // Instead of decoding client-side, we can have a lightweight API
-                // endpoint that verifies the token and returns the user object.
-                // For now, let's find the user from the mock data based on a stored identifier.
-                const loginResponse = await fetch('/api/login');
-                const { user } = await loginResponse.json();
+                const sessionRes = await fetch('/api/auth/session', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!sessionRes.ok) {
+                  throw new Error('Session validation failed');
+                }
+                const { user } = await sessionRes.json();
                 if (user) {
                   setCurrentUser(user);
                 }
@@ -166,5 +169,3 @@ export function UserNav() {
     </div>
   )
 }
-
-    

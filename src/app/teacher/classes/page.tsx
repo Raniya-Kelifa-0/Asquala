@@ -49,8 +49,12 @@ export default function TeacherClassesPage() {
       }
       
       try {
-        const loginResponse = await fetch('/api/login');
-        const { user: loggedInUser } = await loginResponse.json();
+        const sessionRes = await fetch('/api/auth/session', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
+        const { user: loggedInUser } = await sessionRes.json();
+        
         if (!loggedInUser) throw new Error("Could not identify user from token.");
 
         const userIdentifier = loggedInUser.id || loggedInUser.username;
@@ -174,5 +178,3 @@ export default function TeacherClassesPage() {
     </div>
   );
 }
-
-    

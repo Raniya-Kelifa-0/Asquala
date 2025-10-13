@@ -62,9 +62,15 @@ export default function TeacherDashboard() {
       }
       
       try {
-        // Fetch user from login API route to identify current user
-        const loginResponse = await fetch('/api/login');
-        const { user: loggedInUser } = await loginResponse.json();
+        const sessionRes = await fetch('/api/auth/session', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!sessionRes.ok) {
+            throw new Error('Session validation failed. Please log in again.');
+        }
+
+        const { user: loggedInUser } = await sessionRes.json();
 
         if (!loggedInUser || loggedInUser.role !== 'teacher') {
             throw new Error('Could not verify teacher account. Please log in again.');
@@ -241,5 +247,3 @@ export default function TeacherDashboard() {
     </div>
   )
 }
-
-    

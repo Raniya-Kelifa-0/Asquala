@@ -29,13 +29,19 @@ export default function StudentProfilePage() {
         const token = localStorage.getItem("authToken");
         if (token) {
             try {
-                const loginResponse = await fetch('/api/login');
-                const { user: loggedInUser } = await loginResponse.json();
+                const sessionRes = await fetch('/api/auth/session', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!sessionRes.ok) throw new Error('Session validation failed.');
+                const { user: loggedInUser } = await sessionRes.json();
+                
                 if (loggedInUser && loggedInUser.role === 'student') {
                     setUser(loggedInUser);
+                } else {
+                    throw new Error("User is not a student or could not be found.");
                 }
             } catch (err) {
-                console.error("Failed to fetch user");
+                console.error("Failed to fetch user", err);
             }
         }
         setIsLoading(false);
@@ -132,5 +138,3 @@ export default function StudentProfilePage() {
     </div>
   );
 }
-
-    

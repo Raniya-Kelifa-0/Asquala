@@ -69,8 +69,12 @@ export default function Dashboard() {
 
       try {
         // 1. Fetch current user info by verifying token on the backend
-        const loginResponse = await fetch('/api/login');
-        const { user: loggedInUser } = await loginResponse.json();
+        const sessionRes = await fetch('/api/auth/session', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
+
+        const { user: loggedInUser } = await sessionRes.json();
 
         if (!loggedInUser || loggedInUser.role !== 'student') {
             throw new Error('Access denied. This dashboard is for students.');
@@ -255,5 +259,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    
