@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
 import * as pdfjsLib from 'pdfjs-dist';
 import { Input } from './ui/input';
 import { Avatar, AvatarFallback } from './ui/avatar';
