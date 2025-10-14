@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import { CheckCircle, Sparkles, Loader2, Menu } from 'lucide-react';
+import { useState, useTransition, useEffect } from 'react';
+import { CheckCircle, Sparkles, Loader2, Menu, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,8 +19,8 @@ import {
 } from '@/components/ui/sheet';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { Lesson, Course } from '@/lib/types';
-import { summarizeLesson } from '@/lib/actions';
+import type { Lesson, Course, User } from '@/lib/types';
+import { summarizeLesson, generateExplanation } from '@/lib/actions';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -53,15 +53,55 @@ function LessonSidebarNav({ course, currentLessonId }: { course: Course, current
 
 export default function LessonView({ course, lesson, initialCompleted }: LessonViewProps) {
   const [isCompleted, setIsCompleted] = useState(initialCompleted);
-  const [summary, setSummary] = useState<string | null>(null);
-  const [isSummarizing, startSummarizeTransition] = useTransition();
-  const [showSummaryDialog, setShowSummaryDialog] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  
+  const [dialogContent, setDialogContent] = useState<string | null>(null);
+  const [dialogTitle, setDialogTitle] = useState('');
+  const [isGenerating, startGenerationTransition] = useTransition();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = localStorage.getItem('authToken');
+      if (token) {
+        try {
+          const res = await fetch('/api/auth/session', { headers: { 'Authorization': `Bearer ${token}` } });
+          if (res.ok) {
+            const { user } = await res.json();
+            setCurrentUser(user);
+          }
+        } catch (e) {
+          console.error("Failed to fetch user session", e);
+        }
+      }
+    };
+    fetchUser();
+  }, []);
 
   const handleSummarize = async () => {
-    setShowSummaryDialog(true);
-    startSummarizeTransition(async () => {
+    setDialogTitle(`AI Summary of "${lesson.title}"`);
+    setDialogContent(null);
+    setIsDialogOpen(true);
+    startGenerationTransition(async () => {
       const result = await summarizeLesson(lesson.content);
-      setSummary(result);
+      setDialogContent(result);
+    });
+  };
+
+  const handleExplain = async () => {
+    if (!currentUser?.grade) {
+        alert("Could not determine student grade to provide an explanation.");
+        return;
+    }
+    setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
+    setDialogContent(null);
+    setIsDialogOpen(true);
+    startGenerationTransition(async () => {
+      const result = await generateExplanation({
+        lessonContent: lesson.content,
+        studentGrade: currentUser.grade!,
+      });
+      setDialogContent(result);
     });
   };
 
@@ -127,14 +167,19 @@ export default function LessonView({ course, lesson, initialCompleted }: LessonV
               onClick={handleSummarize}
               variant="outline"
               size="lg"
-              disabled={isSummarizing}
+              disabled={isGenerating}
             >
-              {isSummarizing ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
                 <Sparkles className="mr-2 h-4 w-4 text-accent" />
-              )}
               Summarize Lesson
+            </Button>
+            <Button
+              onClick={handleExplain}
+              variant="outline"
+              size="lg"
+              disabled={isGenerating || !currentUser}
+            >
+                <BookOpen className="mr-2 h-4 w-4 text-accent" />
+              Get AI Helper
             </Button>
           </div>
 
@@ -149,26 +194,28 @@ export default function LessonView({ course, lesson, initialCompleted }: LessonV
           )}
         </main>
 
-        <Dialog open={showSummaryDialog} onOpenChange={setShowSummaryDialog}>
-          <DialogContent className="sm:max-w-[480px]">
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 font-headline">
                 <Sparkles className="h-5 w-5 text-accent" />
-                AI Lesson Summary
+                {dialogTitle}
               </DialogTitle>
               <DialogDescription>
-                Here are the key points from &quot;{lesson.title}&quot;.
+                Here is an AI-generated response to your request.
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
-              {isSummarizing ? (
+              {isGenerating || !dialogContent ? (
                 <div className="flex items-center justify-center h-32">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               ) : (
-                <div className="text-sm text-foreground whitespace-pre-wrap rounded-md bg-secondary p-4">
-                  {summary}
-                </div>
+                <ScrollArea className="max-h-[50vh]">
+                    <div className="text-sm text-foreground whitespace-pre-wrap rounded-md bg-secondary p-4">
+                        {dialogContent}
+                    </div>
+                </ScrollArea>
               )}
             </div>
           </DialogContent>
