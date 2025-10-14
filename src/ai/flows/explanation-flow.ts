@@ -29,6 +29,7 @@ export type GenerateExplanationOutput = z.infer<
 
 const explanationPrompt = ai.definePrompt({
   name: 'explanationPrompt',
+  model: 'googleai/gemini-2.5-flash',
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
   prompt: `You are a helpful reading assistant chatbot for a student.
