@@ -2,7 +2,8 @@
 export type Lesson = {
   id: string;
   title: string;
-  content: string;
+  pages?: string[]; // Changed content to pages
+  content?: string; // Keep for backward compatibility if needed elsewhere
 };
 
 export type Course = {

@@ -1,6 +1,6 @@
 
 import { notFound } from "next/navigation";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, getLessonById } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
 import {
   Breadcrumb,
@@ -21,9 +21,10 @@ export default function LessonPage({
     notFound();
   }
   
-  // Since we are now focusing on the textbook, we can use a mock/default lesson object.
-  // The actual content comes from the PDF viewer in the LessonView component.
-  const lesson = { id: params.lessonId, title: course.title, content: "" };
+  const lesson = getLessonById(course, params.lessonId);
+  if (!lesson) {
+    notFound();
+  }
 
   return (
     <div className="space-y-6">
@@ -38,7 +39,11 @@ export default function LessonPage({
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{course.title}</BreadcrumbPage>
+             <BreadcrumbLink href={`/dashboard/courses/${course.id}`}>{course.title}</BreadcrumbLink>
+          </BreadcrumbItem>
+           <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{lesson.title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>

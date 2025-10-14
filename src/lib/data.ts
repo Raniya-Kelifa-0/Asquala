@@ -1007,7 +1007,7 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
         "lessons": [
-             { "id": "textbook", "title": "Main Textbook", "content": "Full textbook content is viewed here." }
+             { "id": "textbook", "title": "Main Textbook", "pages": ["Page 1 content here", "Page 2 content here"] }
         ]
     },
     {
@@ -1297,7 +1297,7 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Social-Studies-8/600/400",
         "grade": 8,
         "lessons": [
-             { "id": "textbook", "title": "Main Textbook", "content": "Full textbook content is viewed here." }
+             { "id": "textbook", "title": "Main Textbook", "pages": ["Page 1 content here", "Page 2 content here"] }
         ]
     },
     {

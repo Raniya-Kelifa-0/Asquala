@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen, Volume2, Save, FileAudio } from 'lucide-react';
+import { Sparkles, Loader2, BookOpen, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,19 +10,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
-import { generateExplanation, generateAudio } from '@/lib/actions';
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
-import { CheckCircle } from 'lucide-react';
+import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
 interface LessonViewProps {
@@ -31,43 +20,15 @@ interface LessonViewProps {
   lesson: Lesson;
 }
 
-function LessonSidebarNav({ course, currentLessonId }: { course: Course, currentLessonId: string }) {
-  return (
-    <nav className="flex flex-col gap-1 pr-4">
-      {course.lessons.map(l => (
-        <Link
-          key={l.id}
-          href={`/dashboard/courses/${course.id}/${l.id}`}
-          className={cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-            currentLessonId === l.id &&
-              'bg-accent text-accent-foreground hover:text-accent-foreground'
-          )}
-        >
-          <CheckCircle className="h-4 w-4" />
-          {l.title}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 export default function LessonView({ course, lesson }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
   const [dialogContent, setDialogContent] = useState<string | null>(null);
   const [dialogTitle, setDialogTitle] = useState('');
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [isGeneratingAudio, startAudioGenerationTransition] = useTransition();
-  const [offlineAudioUrl, setOfflineAudioUrl] = useState<string | null>(null);
-  
   const { toast } = useToast();
-  const pdfPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
-
-  const offlineAudioKey = `offline-audio-${lesson.id}`;
-
+  
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem('authToken');
@@ -84,30 +45,16 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       }
     };
     
-    const savedAudio = localStorage.getItem(offlineAudioKey);
-    if (savedAudio) {
-      setOfflineAudioUrl(savedAudio);
-    }
-    
     fetchUser();
-  }, [lesson.id, offlineAudioKey]);
-
-  const handleSelection = () => {
-    const selection = document.getSelection()?.toString();
-    if (selection && selection.trim().length > 10) {
-      // This is a simplified simulation. A real implementation would be more robust.
-      return selection;
-    }
-    return null;
-  }
+  }, []);
 
   const handleExplain = () => {
-    const selectedText = handleSelection();
-    if (!selectedText) {
+    const pageContent = lesson.pages?.[currentPage];
+    if (!pageContent) {
       toast({
-        title: "No Text Selected",
-        description: "Please highlight a passage in the textbook to get an explanation.",
-        variant: "default"
+        title: "No content on this page",
+        description: "There is no text on the current page to explain.",
+        variant: "destructive"
       });
       return;
     }
@@ -121,7 +68,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     setIsDialogOpen(true);
     startGenerationTransition(async () => {
       const result = await generateExplanation({
-        lessonContent: selectedText,
+        lessonContent: pageContent,
         studentGrade: currentUser.grade!,
       });
       setDialogContent(result);
@@ -129,64 +76,24 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   };
 
   const handleReadAloud = () => {
-    const selectedText = handleSelection();
-    if (!selectedText) {
-      toast({
-        title: "No Text Selected",
-        description: "Please highlight the text you want the AI to read aloud.",
-        variant: "default"
-      });
+    const pageContent = lesson.pages?.[currentPage];
+    if (!pageContent) {
+      toast({ title: "No content on this page", variant: "destructive" });
       return;
     }
-
-    setAudioUrl(null);
-    startAudioGenerationTransition(async () => {
-        const result = await generateAudio(selectedText.substring(0, 4000)); // Limit for performance
-        if (result) {
-            setAudioUrl(result);
-        }
-    });
-  };
-
-  const saveAudioForOffline = () => {
-    if (audioUrl) {
-      try {
-        localStorage.setItem(offlineAudioKey, audioUrl);
-        setOfflineAudioUrl(audioUrl);
-        toast({
-          title: "Audio Saved!",
-          description: "You can now listen to this selection offline.",
-        });
-      } catch (error) {
-        toast({
-          title: "Could Not Save Audio",
-          description: "Your browser's storage might be full.",
-          variant: "destructive",
-        });
-      }
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(pageContent);
+      window.speechSynthesis.cancel(); // Stop any previous speech
+      window.speechSynthesis.speak(utterance);
+    } else {
+      toast({ title: "TTS Not Supported", description: "Your browser does not support the Web Speech API.", variant: "destructive"});
     }
   };
+
+  const totalPages = lesson.pages?.length || 0;
 
   return (
     <div>
-       <div className="md:hidden mb-4">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline">
-                <Menu className="h-4 w-4 mr-2" />
-                Course Menu
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[300px]">
-                <SheetHeader className='text-left'>
-                    <SheetTitle>{course.title}</SheetTitle>
-                </SheetHeader>
-                <ScrollArea className="h-[calc(100vh-8rem)] mt-6 pr-4">
-                    <LessonSidebarNav course={course} currentLessonId={lesson.id} />
-                </ScrollArea>
-            </SheetContent>
-          </Sheet>
-        </div>
       <div className="grid md:grid-cols-[280px_1fr] gap-8 items-start">
         <aside className="hidden md:block">
           <div className="sticky top-24">
@@ -198,73 +105,53 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
         <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
-            {course.title}
+            {lesson.title}
           </h1>
 
           <div className="mb-8">
             <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook
             </h2>
-            <div 
-              className="prose prose-lg max-w-none text-foreground/90 p-2 border rounded-md bg-muted/30 aspect-[8.5/11]"
-              onMouseUp={handleSelection}
-            >
-                <iframe src={pdfPath} width="100%" height="100%" title={lesson.title}></iframe>
-            </div>
-             <p className="text-sm text-muted-foreground mt-2 text-center">Highlight any text in the textbook above to use the AI tools.</p>
-          </div>
-
-
-          <div className="flex flex-col sm:flex-row gap-4">
-             <Button
-              onClick={handleReadAloud}
-              variant="outline"
-              size="lg"
-              disabled={isGeneratingAudio}
-            >
-              {isGeneratingAudio ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Volume2 className="mr-2 h-4 w-4" />
+            <div className="prose max-w-none text-foreground/90 p-6 border rounded-lg bg-muted/30 aspect-[8.5/11] flex flex-col">
+              <ScrollArea className="flex-grow">
+                <p className="whitespace-pre-wrap font-serif leading-relaxed">
+                  {lesson.pages?.[currentPage] || "This page is empty."}
+                </p>
+              </ScrollArea>
+              {totalPages > 0 && (
+                <div className="flex justify-center items-center pt-4 mt-auto border-t">
+                  <span className="text-sm text-muted-foreground">
+                    Page {currentPage + 1} of {totalPages}
+                  </span>
+                </div>
               )}
-              {isGeneratingAudio ? 'Generating Audio...' : 'Read Selection'}
-            </Button>
-            <Button
-              onClick={handleExplain}
-              variant="default"
-              size="lg"
-              disabled={isGenerating || !currentUser}
-            >
-                <Sparkles className="mr-2 h-4 w-4" />
-              Explain Selection
-            </Button>
+            </div>
+             <p className="text-sm text-muted-foreground mt-2 text-center">Use the AI tools to get help with the content on the current page.</p>
           </div>
-          {isGeneratingAudio && (
-            <div className="mt-4 text-center text-muted-foreground">
-              <p>The AI is warming up its voice. This might take a moment...</p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Button onClick={() => setCurrentPage(p => p - 1)} disabled={currentPage === 0}>
+                <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+              </Button>
+              <Button onClick={() => setCurrentPage(p => p + 1)} disabled={currentPage >= totalPages - 1}>
+                Next <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
             </div>
-          )}
-           {(audioUrl || offlineAudioUrl) && (
-            <div className="mt-6 p-4 border rounded-lg bg-muted/50 space-y-4">
-              <audio controls controlsList="nodownload" src={audioUrl || offlineAudioUrl || ''} className="w-full">
-                Your browser does not support the audio element.
-              </audio>
-              <div className="flex gap-2">
-                {audioUrl && !offlineAudioUrl && (
-                  <Button variant="secondary" onClick={saveAudioForOffline}>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save for Offline
-                  </Button>
+            <div className="flex items-center gap-4">
+              <Button onClick={handleReadAloud} variant="outline" size="lg">
+                <Volume2 className="mr-2 h-4 w-4" /> Read Page
+              </Button>
+              <Button onClick={handleExplain} variant="default" size="lg" disabled={isGenerating || !currentUser}>
+                {isGenerating ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Sparkles className="mr-2 h-4 w-4" />
                 )}
-                {offlineAudioUrl && (
-                  <Button variant="secondary" disabled>
-                    <FileAudio className="mr-2 h-4 w-4 text-green-500" />
-                    Audio Saved Offline
-                  </Button>
-                )}
-              </div>
+                AI Helper
+              </Button>
             </div>
-          )}
+          </div>
         </main>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -275,7 +162,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                 {dialogTitle}
               </DialogTitle>
               <DialogDescription>
-                Here is an AI-generated explanation of the text you selected.
+                Here is an AI-generated explanation of the text on the current page.
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
