@@ -17,10 +17,9 @@ import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { TourButton } from '@/components/tour-button';
 
 export default function StudentLoginPage() {
-  const [username, setUsername] = useState('r.girma');
+  const [username, setUsername] = useState('d.lemma');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -129,7 +128,6 @@ export default function StudentLoginPage() {
           </div>
         </CardContent>
       </Card>
-      <TourButton />
     </div>
   );
 }
