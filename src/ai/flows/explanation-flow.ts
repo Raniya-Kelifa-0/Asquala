@@ -31,12 +31,14 @@ const explanationPrompt = ai.definePrompt({
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
   prompt: `You are a helpful reading assistant. The user is currently on a specific page of their textbook.
-The content of the page is:
+Your task is to explain the content of this page to a student in {{{studentGrade}}}.
+
+Only answer based on the page content provided below.
+
+Page Content:
 ---
 {{{lessonContent}}}
 ---
-
-Your task is to explain this page's content to a student in {{{studentGrade}}}.
 
 You MUST adapt your explanation to be suitable for the student's grade level.
 For younger students (e.g., Grade 1-6), use simple vocabulary, short sentences, and relatable analogies.

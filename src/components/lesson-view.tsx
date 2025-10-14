@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useTransition, useEffect, useCallback, useRef } from 'react';
-import { Sparkles, Loader2, BookOpen, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Sparkles, Loader2, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -39,8 +40,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-
-  // Load the PDF textbook
   useEffect(() => {
     const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
     const loadingTask = pdfjsLib.getDocument(textbookPath);
@@ -56,14 +55,12 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     });
   }, [toast]);
 
-  // Render current page and extract text
   const renderPage = useCallback(async (pageNum: number) => {
     if (!pdf) return;
-
+    setIsPdfLoading(true);
     try {
       const page = await pdf.getPage(pageNum);
       
-      // Render PDF page to canvas
       const viewport = page.getViewport({ scale: 1.5 });
       const canvas = canvasRef.current;
       if (canvas) {
@@ -76,7 +73,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
         await page.render(renderContext).promise;
       }
       
-      // Extract text content
       const textContent = await page.getTextContent();
       const text = textContent.items.map(item => (item as any).str).join(' ');
       setPageText(text);
@@ -84,6 +80,8 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     } catch (error) {
       console.error("Failed to render or extract page text:", error);
       setPageText("Error loading page content.");
+    } finally {
+      setIsPdfLoading(false);
     }
   }, [pdf]);
 
@@ -108,7 +106,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
         }
       }
     };
-    
     fetchUser();
   }, []);
 
@@ -122,7 +119,11 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       return;
     }
     if (!currentUser?.grade) {
-      alert("Could not determine student grade to provide an explanation.");
+      toast({
+        title: "Cannot Determine Grade",
+        description: "Could not determine the student's grade level for a tailored explanation.",
+        variant: "destructive"
+      });
       return;
     }
 
@@ -143,61 +144,53 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
   return (
     <div>
-      <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
-          {course.title}
-        </h1>
-
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2">
-              <BookOpen className="h-5 w-5 text-muted-foreground"/>Student Textbook
-          </h2>
-          <Card>
-              <CardContent className="p-2 flex flex-col items-center">
-                  {isPdfLoading ? (
-                    <div className="h-[80vh] flex items-center justify-center">
-                        <Loader2 className="h-8 w-8 animate-spin" />
-                    </div>
-                  ) : (
-                    <>
-                      <div className="overflow-auto w-full">
-                        <canvas ref={canvasRef}></canvas>
-                      </div>
-                      <div className="flex items-center justify-center gap-4 mt-4">
-                        <Button onClick={goToPrevPage} disabled={pageNumber <= 1}>
-                          <ArrowLeft className="mr-2"/> Previous
-                        </Button>
-                        <span className="font-medium">
-                          Page {pageNumber} of {numPages}
-                        </span>
-                        <Button onClick={goToNextPage} disabled={pageNumber >= numPages}>
-                          Next <ArrowRight className="ml-2"/>
-                        </Button>
-                      </div>
-                    </>
-                  )}
-              </CardContent>
-          </Card>
+      <div className="flex items-center justify-between mb-4">
+        <div>
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline">{course.title}</h1>
+            <p className="text-muted-foreground">{lesson.title}</p>
         </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-4">
-          <div className="flex items-center gap-4">
-            <Button onClick={handleExplain} variant="default" size="lg" disabled={isGenerating || !currentUser || isPdfLoading}>
+        <div className="flex items-center justify-end gap-2">
+            <Button onClick={handleExplain} variant="default" size="sm" disabled={isGenerating || !currentUser || isPdfLoading}>
               {isGenerating ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                   <Sparkles className="mr-2 h-4 w-4" />
               )}
-              AI Helper for This Page
+              AI Helper
             </Button>
-            {/*
-            <Button variant="outline" size="icon" disabled={isPdfLoading}>
-                <Volume2 />
+            {/* 
+            <Button onClick={handleReadAloud} variant="outline" size="icon" disabled={isGenerating || isPdfLoading || isSpeaking}>
+                {isSpeaking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
             </Button>
             */}
-          </div>
         </div>
-      </main>
+      </div>
+      
+      <Card>
+        <CardContent className="p-2 flex flex-col items-center">
+            {isPdfLoading && (!pdf || !canvasRef.current?.toDataURL()) ? (
+              <div className="h-[80vh] w-full flex items-center justify-center bg-muted rounded-md">
+                  <Loader2 className="h-8 w-8 animate-spin" />
+              </div>
+            ) : null}
+            <div className={isPdfLoading ? 'hidden' : 'w-full'}>
+              <div className="overflow-auto w-full">
+                  <canvas ref={canvasRef}></canvas>
+              </div>
+              <div className="flex items-center justify-center gap-4 mt-4">
+                <Button onClick={goToPrevPage} disabled={pageNumber <= 1}>
+                  <ArrowLeft className="mr-2"/> Previous
+                </Button>
+                <span className="font-medium text-muted-foreground">
+                  Page {pageNumber} of {numPages}
+                </span>
+                <Button onClick={goToNextPage} disabled={pageNumber >= numPages}>
+                  Next <ArrowRight className="ml-2"/>
+                </Button>
+              </div>
+            </div>
+        </CardContent>
+      </Card>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-lg">
