@@ -1006,10 +1006,7 @@ export const courses: Course[] = [
         "category": "Core Subject",
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
-        "lessons": [
-            { "id": "math8-1", "title": "Unit 1: Rational Numbers", "content": "A rational number is any number that can be expressed as a fraction p/q of two integers, where p is the numerator and q is the non-zero denominator. This includes integers, terminating decimals, and repeating decimals. For example, -3, 0.5 (which is 1/2), and 0.333... (which is 1/3) are all rational numbers. We can perform operations like addition, subtraction, multiplication, and division on rational numbers. When adding or subtracting, we find a common denominator. For multiplication, we multiply the numerators and denominators. For division, we multiply by the reciprocal of the divisor. Rational numbers can be ordered and compared on a number line." },
-            { "id": "math8-2", "title": "Unit 2: Squares, Square Roots, Cubes, and Cube Roots", "content": "The square of a number is the result of multiplying the number by itself. For example, the square of 5 is 5 x 5 = 25. The square root of a number is a value that, when multiplied by itself, gives the original number. The square root of 25 is 5. A perfect square is an integer that is the square of an integer. Similarly, the cube of a number is the result of multiplying the number by itself three times. For example, the cube of 3 is 3 x 3 x 3 = 27. The cube root of a number is a value that, when cubed, gives the original number. The cube root of 27 is 3. We can find the square roots and cube roots of rational numbers, including fractions and decimals, using methods like prime factorization." }
-        ]
+        "lessons": []
     },
     {
         "id": "f7e47e57-2227-47ac-b3e9-85912cc39550",
