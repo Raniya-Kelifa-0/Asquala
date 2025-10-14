@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { TourButton } from '@/components/tour-button';
 
 export default function StudentLoginPage() {
-  const [username, setUsername] = useState('d.lemma');
+  const [username, setUsername] = useState('r.girma');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
