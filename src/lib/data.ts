@@ -1,4 +1,5 @@
 
+
 import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message, Assessment, StudentAssessment } from './types';
 
 export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
@@ -1005,7 +1006,10 @@ export const courses: Course[] = [
         "category": "Core Subject",
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
-        "lessons": []
+        "lessons": [
+            { "id": "math8-1", "title": "Unit 1: Rational Numbers", "content": "This unit introduces the concept of rational numbers, including their properties, operations (addition, subtraction, multiplication, and division), and their representation on the number line." },
+            { "id": "math8-2", "title": "Unit 2: Squares, Square Roots, Cubes, and Cube Roots", "content": "This unit covers the concepts of squares and square roots, as well as cubes and cube roots, of rational numbers. It includes methods for finding square roots and cube roots." }
+        ]
     },
     {
         "id": "f7e47e57-2227-47ac-b3e9-85912cc39550",
@@ -1293,7 +1297,10 @@ export const courses: Course[] = [
         "category": "Core Subject",
         "image": "https://picsum.photos/seed/Social-Studies-8/600/400",
         "grade": 8,
-        "lessons": []
+        "lessons": [
+            { "id": "ss8-1", "title": "Unit 1: Africa and the Wider World", "content": "This unit explores the historical connections between Africa and other parts of the world, focusing on trade, migration, and cultural exchange." },
+            { "id": "ss8-2", "title": "Unit 2: The Scramble for Africa", "content": "This unit examines the European colonization of Africa in the late 19th century, discussing its causes, processes, and immediate consequences." }
+        ]
     },
     {
         "id": "254497fa-5af1-4a7f-ae08-643e1d4f363c",
