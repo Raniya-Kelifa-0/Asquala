@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { CheckCircle, Sparkles, Loader2, Menu, BookOpen } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,17 +17,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
-import { summarizeLesson, generateExplanation } from '@/lib/actions';
+import { generateExplanation } from '@/lib/actions';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { CheckCircle } from 'lucide-react';
 
 interface LessonViewProps {
   course: Course;
   lesson: Lesson;
-  initialCompleted: boolean;
 }
 
 function LessonSidebarNav({ course, currentLessonId }: { course: Course, currentLessonId: string }) {
@@ -51,8 +50,7 @@ function LessonSidebarNav({ course, currentLessonId }: { course: Course, current
   );
 }
 
-export default function LessonView({ course, lesson, initialCompleted }: LessonViewProps) {
-  const [isCompleted, setIsCompleted] = useState(initialCompleted);
+export default function LessonView({ course, lesson }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   
   const [dialogContent, setDialogContent] = useState<string | null>(null);
@@ -77,16 +75,6 @@ export default function LessonView({ course, lesson, initialCompleted }: LessonV
     };
     fetchUser();
   }, []);
-
-  const handleSummarize = async () => {
-    setDialogTitle(`AI Summary of "${lesson.title}"`);
-    setDialogContent(null);
-    setIsDialogOpen(true);
-    startGenerationTransition(async () => {
-      const result = await summarizeLesson(lesson.content);
-      setDialogContent(result);
-    });
-  };
 
   const handleExplain = async () => {
     if (!currentUser?.grade) {
@@ -156,42 +144,16 @@ export default function LessonView({ course, lesson, initialCompleted }: LessonV
 
           <div className="flex flex-col sm:flex-row gap-4">
             <Button
-              onClick={() => setIsCompleted(!isCompleted)}
-              variant={isCompleted ? 'secondary' : 'default'}
-              size="lg"
-            >
-              <CheckCircle className="mr-2 h-4 w-4" />
-              {isCompleted ? 'Mark as Incomplete' : 'Mark as Complete'}
-            </Button>
-            <Button
-              onClick={handleSummarize}
-              variant="outline"
-              size="lg"
-              disabled={isGenerating}
-            >
-                <Sparkles className="mr-2 h-4 w-4 text-accent" />
-              Summarize Lesson
-            </Button>
-            <Button
               onClick={handleExplain}
-              variant="outline"
+              variant="default"
               size="lg"
               disabled={isGenerating || !currentUser}
             >
-                <BookOpen className="mr-2 h-4 w-4 text-accent" />
+                <Sparkles className="mr-2 h-4 w-4" />
               Get AI Helper
             </Button>
           </div>
 
-          {isCompleted && (
-            <Alert className="mt-8 border-primary/50 bg-primary/5">
-              <CheckCircle className="h-4 w-4 !text-primary" />
-              <AlertTitle className="text-primary">Lesson Completed!</AlertTitle>
-              <AlertDescription>
-                Great job! You can now proceed to the next lesson.
-              </AlertDescription>
-            </Alert>
-          )}
         </main>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
