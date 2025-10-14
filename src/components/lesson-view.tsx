@@ -144,10 +144,14 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
             {lesson.title}
           </h1>
-          
-          <div className="prose prose-lg max-w-none text-foreground/90 mb-8 p-4 border rounded-md bg-muted/30">
-            <p>{lesson.content}</p>
+
+          <div className="mb-8">
+            <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2"><BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook</h2>
+            <div className="prose prose-lg max-w-none text-foreground/90 p-4 border rounded-md bg-muted/30">
+              <p>{lesson.content}</p>
+            </div>
           </div>
+
 
           <div className="flex flex-col sm:flex-row gap-4">
              <Button

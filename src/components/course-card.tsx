@@ -13,7 +13,15 @@ interface CourseCardProps {
 
 export function CourseCard({ course, progress, role = 'student' }: CourseCardProps) {
   const isTeacher = role === 'teacher';
-  const linkHref = isTeacher ? `/teacher/classes/${course.id}` : `/dashboard/courses/${course.id}`;
+  const firstLessonId = course.lessons && course.lessons.length > 0 ? course.lessons[0].id : null;
+  
+  // For students, link to the first lesson if it exists, otherwise link to the main course page.
+  // For teachers, always link to the class management page.
+  const linkHref = isTeacher
+    ? `/teacher/classes/${course.id}`
+    : firstLessonId
+    ? `/dashboard/courses/${course.id}/${firstLessonId}`
+    : `/dashboard/courses/${course.id}`;
   
   const getButtonText = () => {
     if (isTeacher) return 'View Class';
