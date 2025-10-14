@@ -7,11 +7,45 @@ import { announcements, exams as mockExams } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, ClipboardCheck, Clock, Award } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO, isValid } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress, Exam } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+
+const Countdown = ({ date, label }: { date: Date, label: string }) => {
+  const [days, setDays] = useState(0);
+
+  useEffect(() => {
+    const calculateDays = () => {
+      if (!isValid(date)) {
+        setDays(0);
+        return;
+      }
+      
+      const today = new Date();
+      const todayUTC = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+      const examDateUTC = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+
+      const diffTime = examDateUTC.getTime() - todayUTC.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      setDays(diffDays >= 0 ? diffDays : 0);
+    };
+
+    calculateDays();
+    const interval = setInterval(calculateDays, 1000 * 60 * 60);
+    return () => clearInterval(interval);
+  }, [date]);
+
+  return (
+    <div className="text-center bg-primary-foreground/20 text-primary-foreground p-3 rounded-lg w-32 h-32 flex flex-col items-center justify-center shadow-lg backdrop-blur-sm">
+      <div className="text-5xl font-bold tracking-tighter">{days}</div>
+      <div className="text-sm uppercase tracking-wider mt-1">{days === 1 ? 'Day' : 'Days'}</div>
+       <div className="text-xs">{label}</div>
+    </div>
+  );
+};
 
 
 const DashboardSkeleton = () => (
@@ -45,6 +79,7 @@ const DashboardSkeleton = () => (
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [upcomingExams, setUpcomingExams] = useState<Exam[]>([]);
+  const [nationalExamDate, setNationalExamDate] = useState<Date | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +117,15 @@ export default function Dashboard() {
             exam.grade === loggedInUser.grade && exam.status === 'Scheduled'
           ).sort((a,b) => a.startDate.getTime() - b.startDate.getTime());
           setUpcomingExams(studentExams);
+
+          // 4. Set national exam date
+           if (loggedInUser.grade === 'Grade 6') {
+             setNationalExamDate(parseISO(process.env.NEXT_PUBLIC_GRADE_6_EXAM || ''));
+           } else if (loggedInUser.grade === 'Grade 8') {
+             setNationalExamDate(parseISO(process.env.NEXT_PUBLIC_GRADE_8_EXAM || ''));
+           } else if (loggedInUser.grade === 'Grade 12') {
+             setNationalExamDate(parseISO(process.env.NEXT_PUBLIC_GRADE_12_EXAM || ''));
+           }
         }
 
       } catch (err: any) {
@@ -129,14 +173,19 @@ export default function Dashboard() {
          <Card className="relative overflow-hidden bg-gradient-to-r from-primary to-accent border-0 text-primary-foreground">
              <div className="absolute inset-0 bg-black/20"></div>
              <CardContent className="relative z-10 p-6">
-                <div className="flex items-center gap-4">
-                    <Award className="h-12 w-12 text-yellow-300" />
-                    <div>
-                        <CardTitle className="font-bold text-xl">Milestone: National Exam Year!</CardTitle>
-                        <CardDescription className="text-primary-foreground/90">
-                            This is a key academic year. Your performance in the Grade {nationalExamGrade} national exam is crucial for your progression. Stay focused!
-                        </CardDescription>
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div className="flex items-center gap-4">
+                        <Award className="h-12 w-12 text-yellow-300 flex-shrink-0" />
+                        <div>
+                            <CardTitle className="font-bold text-xl">Milestone: National Exam Year!</CardTitle>
+                            <CardDescription className="text-primary-foreground/90 mt-1">
+                                This is a key academic year. Your performance in the Grade {nationalExamGrade} national exam is crucial for your progression. Stay focused!
+                            </CardDescription>
+                        </div>
                     </div>
+                     {nationalExamDate && isValid(nationalExamDate) && (
+                        <Countdown date={nationalExamDate} label="until exam day" />
+                     )}
                 </div>
             </CardContent>
         </Card>
@@ -240,3 +289,5 @@ export default function Dashboard() {
     </div>
   )
 }
+
+    
