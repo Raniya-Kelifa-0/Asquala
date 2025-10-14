@@ -63,8 +63,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [isGeneratingAudio, startAudioGenerationTransition] = useTransition();
   const [offlineAudioUrl, setOfflineAudioUrl] = useState<string | null>(null);
   
-  const [pdfTextContent, setPdfTextContent] = useState<string | null>(null);
-  const [isParsingPdf, setIsParsingPdf] = useState(false);
   const { toast } = useToast();
   const pdfPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
 
@@ -94,86 +92,59 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     fetchUser();
   }, [lesson.id, offlineAudioKey]);
 
-  const extractTextFromPdf = async (file: File): Promise<string> => {
-    setIsParsingPdf(true);
-    const formData = new FormData();
-    formData.append('file', file);
-    try {
-      const response = await fetch('/api/parse-pdf', {
-        method: 'POST',
-        body: formData,
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to parse PDF');
-      }
-      const data = await response.json();
-      toast({ title: "PDF Processed", description: "Text has been extracted for the AI tools." });
-      return data.text;
-    } catch (error: any) {
-      toast({ title: "Error", description: `Could not process PDF: ${error.message}`, variant: "destructive" });
-      return "";
-    } finally {
-      setIsParsingPdf(false);
+  const handleSelection = () => {
+    const selection = document.getSelection()?.toString();
+    if (selection && selection.trim().length > 10) {
+      // This is a simplified simulation. A real implementation would be more robust.
+      return selection;
     }
-  };
-
-  const processAndUsePdfContent = async (action: (content: string) => void) => {
-    let contentToUse = pdfTextContent;
-
-    if (!contentToUse) {
-      toast({ title: "Processing PDF...", description: "Please wait while we extract text from the textbook."});
-      try {
-        const response = await fetch(pdfPath);
-        const blob = await response.blob();
-        const file = new File([blob], "lesson.pdf", { type: "application/pdf" });
-        contentToUse = await extractTextFromPdf(file);
-        if (contentToUse) {
-          setPdfTextContent(contentToUse);
-        }
-      } catch (error) {
-        toast({ title: "Failed to load PDF", variant: "destructive"});
-        return;
-      }
-    }
-    
-    if (!contentToUse) {
-        toast({ title: "No content", description: "The PDF appears to be empty or could not be read.", variant: "destructive"});
-        return;
-    }
-
-    action(contentToUse);
-  };
+    return null;
+  }
 
   const handleExplain = () => {
+    const selectedText = handleSelection();
+    if (!selectedText) {
+      toast({
+        title: "No Text Selected",
+        description: "Please highlight a passage in the textbook to get an explanation.",
+        variant: "default"
+      });
+      return;
+    }
     if (!currentUser?.grade) {
       alert("Could not determine student grade to provide an explanation.");
       return;
     }
 
-    processAndUsePdfContent((content) => {
-        setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
-        setDialogContent(null);
-        setIsDialogOpen(true);
-        startGenerationTransition(async () => {
-        const result = await generateExplanation({
-            lessonContent: content,
-            studentGrade: currentUser.grade!,
-        });
-        setDialogContent(result);
-        });
+    setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
+    setDialogContent(null);
+    setIsDialogOpen(true);
+    startGenerationTransition(async () => {
+      const result = await generateExplanation({
+        lessonContent: selectedText,
+        studentGrade: currentUser.grade!,
+      });
+      setDialogContent(result);
     });
   };
 
   const handleReadAloud = () => {
-    processAndUsePdfContent((content) => {
-        setAudioUrl(null);
-        startAudioGenerationTransition(async () => {
-            const result = await generateAudio(content.substring(0, 4000)); // Limit for performance
-            if (result) {
-                setAudioUrl(result);
-            }
-        });
+    const selectedText = handleSelection();
+    if (!selectedText) {
+      toast({
+        title: "No Text Selected",
+        description: "Please highlight the text you want the AI to read aloud.",
+        variant: "default"
+      });
+      return;
+    }
+
+    setAudioUrl(null);
+    startAudioGenerationTransition(async () => {
+        const result = await generateAudio(selectedText.substring(0, 4000)); // Limit for performance
+        if (result) {
+            setAudioUrl(result);
+        }
     });
   };
 
@@ -184,7 +155,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
         setOfflineAudioUrl(audioUrl);
         toast({
           title: "Audio Saved!",
-          description: "You can now listen to this lesson offline.",
+          description: "You can now listen to this selection offline.",
         });
       } catch (error) {
         toast({
@@ -222,9 +193,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
             <h3 className="text-lg font-semibold mb-4 font-headline">
               {course.title}
             </h3>
-            <ScrollArea className="h-[calc(100vh-12rem)]">
-              <LessonSidebarNav course={course} currentLessonId={lesson.id} />
-            </ScrollArea>
           </div>
         </aside>
 
@@ -237,9 +205,13 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
             <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook
             </h2>
-            <div className="prose prose-lg max-w-none text-foreground/90 p-2 border rounded-md bg-muted/30 aspect-[8.5/11]">
+            <div 
+              className="prose prose-lg max-w-none text-foreground/90 p-2 border rounded-md bg-muted/30 aspect-[8.5/11]"
+              onMouseUp={handleSelection}
+            >
                 <iframe src={pdfPath} width="100%" height="100%" title={lesson.title}></iframe>
             </div>
+             <p className="text-sm text-muted-foreground mt-2 text-center">Highlight any text in the textbook above to use the AI tools.</p>
           </div>
 
 
@@ -248,23 +220,23 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               onClick={handleReadAloud}
               variant="outline"
               size="lg"
-              disabled={isGeneratingAudio || isParsingPdf}
+              disabled={isGeneratingAudio}
             >
               {isGeneratingAudio ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Volume2 className="mr-2 h-4 w-4" />
               )}
-              {isGeneratingAudio ? 'Generating Audio...' : 'Read Aloud'}
+              {isGeneratingAudio ? 'Generating Audio...' : 'Read Selection'}
             </Button>
             <Button
               onClick={handleExplain}
               variant="default"
               size="lg"
-              disabled={isGenerating || !currentUser || isParsingPdf}
+              disabled={isGenerating || !currentUser}
             >
                 <Sparkles className="mr-2 h-4 w-4" />
-              Get AI Helper
+              Explain Selection
             </Button>
           </div>
           {isGeneratingAudio && (
@@ -303,7 +275,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                 {dialogTitle}
               </DialogTitle>
               <DialogDescription>
-                Here is an AI-generated response based on the provided content.
+                Here is an AI-generated explanation of the text you selected.
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">

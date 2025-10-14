@@ -21,10 +21,9 @@ export default function LessonPage({
     notFound();
   }
   
-  const lesson = course.lessons.find(l => l.id === params.lessonId) || course.lessons[0];
-   if (!lesson) {
-      notFound();
-  }
+  // Since we are now focusing on the textbook, we can use a mock/default lesson object.
+  // The actual content comes from the PDF viewer in the LessonView component.
+  const lesson = { id: params.lessonId, title: course.title, content: "" };
 
   return (
     <div className="space-y-6">
