@@ -65,7 +65,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [pdfTextContent, setPdfTextContent] = useState<string | null>(null);
   const [isParsingPdf, setIsParsingPdf] = useState(false);
   const { toast } = useToast();
-  const [pdfPath, setPdfPath] = useState(`/textbooks/math-grade-8.pdf`);
+  const [pdfPath, setPdfPath] = useState(`/textbooks/Grade 8_Mathematics_Textbook.pdf`);
 
   useEffect(() => {
     const fetchUser = async () => {
