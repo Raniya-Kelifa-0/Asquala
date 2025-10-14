@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCourseById, getLessonById, userProgress } from "@/lib/data";
+import { getCourseById, getLessonById } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
 import {
   Breadcrumb,
@@ -25,9 +25,6 @@ export default function LessonPage({
     notFound();
   }
 
-  const completedLessons = userProgress.completedLessonIds[course.id] || [];
-  const isCompleted = completedLessons.includes(lesson.id);
-
   return (
     <div className="space-y-6">
        <Breadcrumb>
@@ -49,7 +46,7 @@ export default function LessonPage({
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <LessonView course={course} lesson={lesson} initialCompleted={isCompleted} />
+      <LessonView course={course} lesson={lesson} />
     </div>
   );
 }

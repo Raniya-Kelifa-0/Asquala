@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen, Volume2 } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen, Volume2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -24,6 +24,9 @@ import { generateExplanation, generateAudio } from '@/lib/actions';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CheckCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { Label } from './ui/label';
+import { Input } from './ui/input';
 
 interface LessonViewProps {
   course: Course;
@@ -53,14 +56,16 @@ function LessonSidebarNav({ course, currentLessonId }: { course: Course, current
 
 export default function LessonView({ course, lesson }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  
   const [dialogContent, setDialogContent] = useState<string | null>(null);
   const [dialogTitle, setDialogTitle] = useState('');
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isGeneratingAudio, startAudioGenerationTransition] = useTransition();
+  const [pdfTextContent, setPdfTextContent] = useState<string | null>(null);
+  const [isParsingPdf, setIsParsingPdf] = useState(false);
+  const { toast } = useToast();
+  const [pdfPath, setPdfPath] = useState(`/textbooks/math-grade-8.pdf`);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -80,17 +85,63 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     fetchUser();
   }, []);
 
+  const extractTextFromPdf = async (file: File): Promise<string> => {
+    setIsParsingPdf(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const response = await fetch('/api/parse-pdf', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to parse PDF');
+      }
+      const data = await response.json();
+      toast({ title: "PDF Processed", description: "Text has been extracted for the AI tools." });
+      return data.text;
+    } catch (error: any) {
+      toast({ title: "Error", description: `Could not process PDF: ${error.message}`, variant: "destructive" });
+      return "";
+    } finally {
+      setIsParsingPdf(false);
+    }
+  };
+
   const handleExplain = async () => {
     if (!currentUser?.grade) {
-        alert("Could not determine student grade to provide an explanation.");
+      alert("Could not determine student grade to provide an explanation.");
+      return;
+    }
+
+    let contentToExplain = pdfTextContent;
+
+    if (!contentToExplain) {
+      toast({ title: "Processing PDF...", description: "Please wait while we extract text from the textbook."});
+      try {
+        const response = await fetch(pdfPath);
+        const blob = await response.blob();
+        const file = new File([blob], "lesson.pdf", { type: "application/pdf" });
+        contentToExplain = await extractTextFromPdf(file);
+        setPdfTextContent(contentToExplain);
+      } catch (error) {
+        toast({ title: "Failed to load PDF", variant: "destructive"});
+        return;
+      }
+    }
+    
+    if (!contentToExplain) {
+        toast({ title: "No content", description: "The PDF appears to be empty or could not be read.", variant: "destructive"});
         return;
     }
+
     setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
     setDialogContent(null);
     setIsDialogOpen(true);
     startGenerationTransition(async () => {
       const result = await generateExplanation({
-        lessonContent: lesson.content,
+        lessonContent: contentToExplain!,
         studentGrade: currentUser.grade!,
       });
       setDialogContent(result);
@@ -98,15 +149,35 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   };
 
   const handleReadAloud = async () => {
+     let contentToRead = pdfTextContent;
+
+    if (!contentToRead) {
+      toast({ title: "Processing PDF...", description: "Please wait while we extract text from the textbook for the reader."});
+      try {
+        const response = await fetch(pdfPath);
+        const blob = await response.blob();
+        const file = new File([blob], "lesson.pdf", { type: "application/pdf" });
+        contentToRead = await extractTextFromPdf(file);
+        setPdfTextContent(contentToRead);
+      } catch (error) {
+        toast({ title: "Failed to load PDF", variant: "destructive"});
+        return;
+      }
+    }
+
+    if (!contentToRead) {
+        toast({ title: "No content", description: "The PDF appears to be empty or could not be read.", variant: "destructive"});
+        return;
+    }
+
     setAudioUrl(null);
     startAudioGenerationTransition(async () => {
-      const result = await generateAudio(lesson.content);
+      const result = await generateAudio(contentToRead!.substring(0, 4000)); // Limit for performance
       if (result) {
         setAudioUrl(result);
       }
     });
   };
-
 
   return (
     <div>
@@ -146,9 +217,11 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
           </h1>
 
           <div className="mb-8">
-            <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2"><BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook</h2>
-            <div className="prose prose-lg max-w-none text-foreground/90 p-4 border rounded-md bg-muted/30">
-              <p>{lesson.content}</p>
+            <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook
+            </h2>
+            <div className="prose prose-lg max-w-none text-foreground/90 p-2 border rounded-md bg-muted/30 aspect-[8.5/11]">
+                <iframe src={pdfPath} width="100%" height="100%" title={lesson.title}></iframe>
             </div>
           </div>
 
@@ -158,7 +231,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               onClick={handleReadAloud}
               variant="outline"
               size="lg"
-              disabled={isGeneratingAudio || !lesson.content}
+              disabled={isGeneratingAudio || isParsingPdf}
             >
               {isGeneratingAudio ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -171,7 +244,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               onClick={handleExplain}
               variant="default"
               size="lg"
-              disabled={isGenerating || !currentUser || !lesson.content}
+              disabled={isGenerating || !currentUser || isParsingPdf}
             >
                 <Sparkles className="mr-2 h-4 w-4" />
               Get AI Helper
