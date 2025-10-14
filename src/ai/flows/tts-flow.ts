@@ -50,7 +50,8 @@ const audioFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            // Using a different, potentially more "interesting" voice
+            prebuiltVoiceConfig: { voiceName: 'Achernar' },
           },
         },
       },

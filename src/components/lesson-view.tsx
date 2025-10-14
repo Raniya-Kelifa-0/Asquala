@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen, Volume2, Upload } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen, Volume2, Upload, Save, FileAudio } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -60,12 +60,17 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [dialogTitle, setDialogTitle] = useState('');
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isGeneratingAudio, startAudioGenerationTransition] = useTransition();
+  const [offlineAudioUrl, setOfflineAudioUrl] = useState<string | null>(null);
+  
   const [pdfTextContent, setPdfTextContent] = useState<string | null>(null);
   const [isParsingPdf, setIsParsingPdf] = useState(false);
   const { toast } = useToast();
   const [pdfPath, setPdfPath] = useState(`/textbooks/Grade 8_Mathematics_Textbook.pdf`);
+
+  const offlineAudioKey = `offline-audio-${lesson.id}`;
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -82,8 +87,15 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
         }
       }
     };
+    
+    // Check for saved offline audio on component mount
+    const savedAudio = localStorage.getItem(offlineAudioKey);
+    if (savedAudio) {
+      setOfflineAudioUrl(savedAudio);
+    }
+    
     fetchUser();
-  }, []);
+  }, [lesson.id, offlineAudioKey]);
 
   const extractTextFromPdf = async (file: File): Promise<string> => {
     setIsParsingPdf(true);
@@ -179,6 +191,25 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     });
   };
 
+  const saveAudioForOffline = () => {
+    if (audioUrl) {
+      try {
+        localStorage.setItem(offlineAudioKey, audioUrl);
+        setOfflineAudioUrl(audioUrl);
+        toast({
+          title: "Audio Saved!",
+          description: "You can now listen to this lesson offline.",
+        });
+      } catch (error) {
+        toast({
+          title: "Could Not Save Audio",
+          description: "Your browser's storage might be full.",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
   return (
     <div>
        <div className="md:hidden mb-4">
@@ -255,11 +286,25 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               <p>The AI is warming up its voice. This might take a moment...</p>
             </div>
           )}
-          {audioUrl && (
-            <div className="mt-6">
-              <audio controls autoPlay src={audioUrl} className="w-full">
+           {(audioUrl || offlineAudioUrl) && (
+            <div className="mt-6 p-4 border rounded-lg bg-muted/50 space-y-4">
+              <audio controls controlsList="nodownload" src={audioUrl || offlineAudioUrl || ''} className="w-full">
                 Your browser does not support the audio element.
               </audio>
+              <div className="flex gap-2">
+                {audioUrl && !offlineAudioUrl && (
+                  <Button variant="secondary" onClick={saveAudioForOffline}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save for Offline
+                  </Button>
+                )}
+                {offlineAudioUrl && (
+                  <Button variant="secondary" disabled>
+                    <FileAudio className="mr-2 h-4 w-4 text-green-500" />
+                    Audio Saved Offline
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </main>
