@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Shepherd from "shepherd.js";
 import { tourData } from "@/lib/tour-data";
@@ -15,7 +15,7 @@ export function HelpGuider() {
   const [showBubble, setShowBubble] = useState(false);
   const [isBubbleVisible, setIsBubbleVisible] = useState(false);
 
-  const startTour = (isAutomatic = false) => {
+  const startTour = useCallback((isAutomatic = false) => {
     if (activeTourRef.current && activeTourRef.current.isActive()) {
       activeTourRef.current.cancel();
     }
@@ -38,6 +38,19 @@ export function HelpGuider() {
         }
     }
 
+    // Check if all elements for the tour are present before starting
+    const allElementsExist = tourSteps.every(step => {
+        const element = typeof step.attachTo?.element === 'string' 
+            ? document.querySelector(step.attachTo.element)
+            : step.attachTo?.element;
+        return !!element;
+    });
+
+    if (!allElementsExist) {
+      console.warn("Shepherd tour could not start because some tour elements were not found on the page. Will retry...");
+      return; // It will be retried by the useEffect's interval
+    }
+
     const tour = new Shepherd.Tour({
       defaultStepOptions: {
         cancelIcon: { enabled: true },
@@ -49,14 +62,7 @@ export function HelpGuider() {
 
     activeTourRef.current = tour;
 
-    const tourStepsWithButtons = tourSteps.map(step => ({
-      ...step,
-      buttons: step.buttons 
-        ? (typeof step.buttons === 'function' ? step.buttons(tour) : step.buttons)
-        : [],
-    }));
-
-    tour.addSteps(tourStepsWithButtons);
+    tour.addSteps(tourSteps);
 
     tour.on('complete', () => {
       localStorage.setItem(tourKey, 'true');
@@ -67,45 +73,83 @@ export function HelpGuider() {
       activeTourRef.current = null;
     });
     
-    const allElementsExist = tourSteps.every(step => document.querySelector(step.attachTo.element));
-    if (allElementsExist) {
-        setTimeout(() => tour.start(), 500);
-    } else {
-        console.warn("Shepherd tour could not start because some tour elements were not found on the page.");
-        activeTourRef.current = null;
-    }
-  };
+    tour.start();
+  }, [pathname]);
 
   useEffect(() => {
     setIsBubbleVisible(true);
-    const bubbleTimer = setTimeout(() => {
-      setShowBubble(true);
-    }, 1000);
+    const bubbleTimer = setTimeout(() => setShowBubble(true), 1000);
+    const fadeTimer = setTimeout(() => setShowBubble(false), 7000);
+    const visibilityTimer = setTimeout(() => setIsBubbleVisible(false), 8000);
 
-    const fadeTimer = setTimeout(() => {
-      setShowBubble(false);
-    }, 7000);
-
-    const visibilityTimer = setTimeout(() => {
-      setIsBubbleVisible(false);
-    }, 8000);
-
+    // Cancel any ongoing tour when the path changes
     if (activeTourRef.current && activeTourRef.current.isActive()) {
       activeTourRef.current.cancel();
     }
 
-    const tourTimeoutId = setTimeout(() => startTour(true), 500);
+    // Retry starting the tour until elements are found or a timeout is reached
+    const maxRetries = 10;
+    let retryCount = 0;
+    const retryInterval = setInterval(() => {
+        if (retryCount >= maxRetries) {
+            clearInterval(retryInterval);
+            return;
+        }
+        
+        const matchingPath = Object.keys(tourData)
+            .filter(path => pathname.startsWith(path))
+            .sort((a, b) => b.length - a.length)[0];
+        const tourSteps = tourData[matchingPath];
+        
+        if (tourSteps) {
+            const allElementsExist = tourSteps.every(step => !!(step.attachTo?.element && document.querySelector(step.attachTo.element)));
+            if (allElementsExist) {
+                startTour(true);
+                clearInterval(retryInterval);
+            }
+        }
+        
+        retryCount++;
+    }, 500);
 
     return () => {
-      clearTimeout(tourTimeoutId);
       clearTimeout(bubbleTimer);
       clearTimeout(fadeTimer);
       clearTimeout(visibilityTimer);
+      clearInterval(retryInterval);
       if (activeTourRef.current && activeTourRef.current.isActive()) {
         activeTourRef.current.cancel();
       }
     };
-  }, [pathname]);
+  }, [pathname, startTour]);
+
+  const handleManualStart = () => {
+    const maxRetries = 10;
+    let retryCount = 0;
+    const retryInterval = setInterval(() => {
+       if (retryCount >= maxRetries) {
+            clearInterval(retryInterval);
+            alert("Help guide could not be loaded for this page. Some elements may not be ready.");
+            return;
+        }
+
+        const matchingPath = Object.keys(tourData)
+            .filter(path => pathname.startsWith(path))
+            .sort((a, b) => b.length - a.length)[0];
+        const tourSteps = tourData[matchingPath];
+        
+        if (tourSteps) {
+             const allElementsExist = tourSteps.every(step => !!(step.attachTo?.element && document.querySelector(step.attachTo.element)));
+            if (allElementsExist) {
+                startTour(false);
+                clearInterval(retryInterval);
+            }
+        } else {
+             clearInterval(retryInterval); // No tour for this path
+        }
+        retryCount++;
+    }, 200);
+  }
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-end gap-2">
@@ -123,7 +167,7 @@ export function HelpGuider() {
         variant="outline"
         size="icon"
         className="h-14 w-14 rounded-full shadow-lg animate-pulse"
-        onClick={() => startTour(false)}
+        onClick={handleManualStart}
         aria-label="Start interactive tour"
       >
         <HelpCircle className="h-7 w-7 text-primary" />
