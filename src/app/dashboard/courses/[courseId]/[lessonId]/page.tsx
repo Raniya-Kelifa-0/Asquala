@@ -1,5 +1,6 @@
+
 import { notFound } from "next/navigation";
-import { getCourseById, getLessonById } from "@/lib/data";
+import { getCourseById } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
 import {
   Breadcrumb,
@@ -19,10 +20,9 @@ export default function LessonPage({
   if (!course) {
     notFound();
   }
-
-  // The lessonId is still used for routing, but we show the whole course textbook
-  const lesson = getLessonById(course, params.lessonId);
-  if (!lesson) {
+  
+  const lesson = course.lessons.find(l => l.id === params.lessonId) || course.lessons[0];
+   if (!lesson) {
       notFound();
   }
 

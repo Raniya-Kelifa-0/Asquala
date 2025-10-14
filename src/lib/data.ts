@@ -1003,10 +1003,12 @@ export const courses: Course[] = [
         "id": "dd51fe7b-cc9c-4d23-b803-284468778cd5",
         "title": "Mathematics",
         "description": "Ethiopian Curriculum subject for Grade 8",
-        "category": "Core Subject",
+        "category": "Mathematics",
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
-        "lessons": []
+        "lessons": [
+             { "id": "textbook", "title": "Main Textbook", "content": "Full textbook content is viewed here." }
+        ]
     },
     {
         "id": "f7e47e57-2227-47ac-b3e9-85912cc39550",
@@ -1295,8 +1297,7 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Social-Studies-8/600/400",
         "grade": 8,
         "lessons": [
-            { "id": "ss8-1", "title": "Unit 1: Africa and the Wider World", "content": "This unit explores the historical connections between Africa and other parts of the world, focusing on trade, migration, and cultural exchange." },
-            { "id": "ss8-2", "title": "Unit 2: The Scramble for Africa", "content": "This unit examines the European colonization of Africa in the late 19th century, discussing its causes, processes, and immediate consequences." }
+             { "id": "textbook", "title": "Main Textbook", "content": "Full textbook content is viewed here." }
         ]
     },
     {

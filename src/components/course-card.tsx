@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import type { Course } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
@@ -13,15 +14,12 @@ interface CourseCardProps {
 
 export function CourseCard({ course, progress, role = 'student' }: CourseCardProps) {
   const isTeacher = role === 'teacher';
-  const firstLessonId = course.lessons && course.lessons.length > 0 ? course.lessons[0].id : null;
+  // We'll use a consistent ID for the main textbook view page.
+  const lessonId = "textbook";
   
-  // For students, link to the first lesson if it exists, otherwise link to the main course page.
-  // For teachers, always link to the class management page.
   const linkHref = isTeacher
     ? `/teacher/classes/${course.id}`
-    : firstLessonId
-    ? `/dashboard/courses/${course.id}/${firstLessonId}`
-    : `/dashboard/courses/${course.id}`;
+    : `/dashboard/courses/${course.id}/${lessonId}`;
   
   const getButtonText = () => {
     if (isTeacher) return 'View Class';
