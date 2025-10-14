@@ -31,6 +31,7 @@ import {
 import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Separator } from "@/components/ui/separator"
+import { TourButton } from "@/components/tour-button"
 
 export default function TeacherLayout({
   children,
@@ -125,6 +126,7 @@ export default function TeacherLayout({
           </main>
         </div>
       </div>
+      <TourButton />
     </SidebarProvider>
   )
 }
