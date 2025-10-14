@@ -67,6 +67,29 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     }
   ],
+  "/login/student": [
+    {
+      id: 'student-login-welcome',
+      title: 'Student Portal Login',
+      text: 'Welcome to the student portal! Enter your credentials here to access your dashboard. For this demo, they have been pre-filled for you.',
+      attachTo: { element: '#login-card', on: 'top' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'student-login-fields',
+      title: 'Credentials',
+      text: 'Your username and password go here. These are provided by the school administration.',
+      attachTo: { element: '#username-field', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'student-login-submit',
+      title: 'Sign In',
+      text: 'Click here to access your dashboard.',
+      attachTo: { element: '#signin-button', on: 'bottom' },
+      buttons: finalButton,
+    }
+  ],
   "/login/admin": [
     {
       id: 'admin-login-welcome',
@@ -757,6 +780,9 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Messaging Portal',
       text: 'Welcome to the messaging hub. Here you can communicate directly and securely with your students.',
       attachTo: { element: '#messaging-header', on: 'bottom' },
+       when: {
+        show: () => document.querySelector('#conversations-list'),
+      },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
