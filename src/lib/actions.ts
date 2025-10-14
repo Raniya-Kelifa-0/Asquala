@@ -6,6 +6,7 @@ import { type GenerateQuizInput, type GenerateQuizOutput } from "@/app/teacher/q
 import { generateQuiz as generateQuizFlow } from "@/ai/flows/quiz-flow";
 import type { GenerateExplanationInput } from "@/ai/flows/explanation-flow";
 import { generateExplanation as generateExplanationFlow } from "@/ai/flows/explanation-flow";
+import { generateAudio as generateAudioFlow } from "@/ai/flows/tts-flow";
 
 
 export async function summarizeLesson(lessonContent: string) {
@@ -39,4 +40,9 @@ export async function generateQuiz(input: GenerateQuizInput): Promise<GenerateQu
 export async function generateExplanation(input: GenerateExplanationInput): Promise<string> {
   const result = await generateExplanationFlow(input);
   return result.explanation;
+}
+
+export async function generateAudio(text: string): Promise<string | null> {
+    const result = await generateAudioFlow(text);
+    return result?.media ?? null;
 }

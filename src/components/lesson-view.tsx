@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
-import { generateExplanation } from '@/lib/actions';
+import { generateExplanation, generateAudio } from '@/lib/actions';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CheckCircle } from 'lucide-react';
@@ -59,6 +59,9 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isGeneratingAudio, startAudioGenerationTransition] = useTransition();
+
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem('authToken');
@@ -93,6 +96,17 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       setDialogContent(result);
     });
   };
+
+  const handleReadAloud = async () => {
+    setAudioUrl(null);
+    startAudioGenerationTransition(async () => {
+      const result = await generateAudio(lesson.content);
+      if (result) {
+        setAudioUrl(result);
+      }
+    });
+  };
+
 
   return (
     <div>
@@ -136,6 +150,19 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
+             <Button
+              onClick={handleReadAloud}
+              variant="outline"
+              size="lg"
+              disabled={isGeneratingAudio || !lesson.content}
+            >
+              {isGeneratingAudio ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Volume2 className="mr-2 h-4 w-4" />
+              )}
+              {isGeneratingAudio ? 'Generating Audio...' : 'Read Aloud'}
+            </Button>
             <Button
               onClick={handleExplain}
               variant="default"
@@ -146,7 +173,18 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               Get AI Helper
             </Button>
           </div>
-
+          {isGeneratingAudio && (
+            <div className="mt-4 text-center text-muted-foreground">
+              <p>The AI is warming up its voice. This might take a moment...</p>
+            </div>
+          )}
+          {audioUrl && (
+            <div className="mt-6">
+              <audio controls autoPlay src={audioUrl} className="w-full">
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          )}
         </main>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
