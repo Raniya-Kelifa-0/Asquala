@@ -1007,7 +1007,63 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
         "lessons": [
-             { "id": "textbook", "title": "Main Textbook", "pages": ["Page 1 content here", "Page 2 content here"] }
+             { "id": "textbook", "title": "Unit 1: Rational Numbers", "pages": [
+                `UNIT 1: RATIONAL NUMBERS
+
+                1.1 Introduction to Rational Numbers
+
+                In previous grades, you learned about integers and fractions. Rational numbers are an extension of these concepts.
+                
+                Definition: A rational number is any number that can be expressed as a fraction p/q, where p and q are integers and q is not equal to 0.
+                
+                The set of rational numbers is denoted by the symbol Q.
+                
+                Examples of rational numbers:
+                - All integers are rational numbers: 5 can be written as 5/1, -3 can be written as -3/1.
+                - All fractions are rational numbers: 1/2, 3/4, -7/5.
+                - Terminating decimals are rational numbers: 0.5 can be written as 1/2, 0.75 can be written as 3/4.
+                - Repeating decimals are rational numbers: 0.333... can be written as 1/3.
+                
+                The number line can be used to represent rational numbers. Positive rational numbers are to the right of zero, and negative rational numbers are to the left.`,
+                `1.2 Operations on Rational Numbers
+
+                1.2.1 Addition and Subtraction
+                
+                To add or subtract rational numbers, you must first find a common denominator.
+                
+                Rule: For any rational numbers a/b and c/d:
+                a/b + c/d = (ad + bc) / bd
+                a/b - c/d = (ad - bc) / bd
+                
+                Example 1: Add 1/3 and 2/5.
+                Solution:
+                The common denominator is 3 * 5 = 15.
+                1/3 + 2/5 = (1*5 + 2*3) / (3*5) = (5 + 6) / 15 = 11/15.
+                
+                Example 2: Subtract 1/4 from 3/2.
+                Solution:
+                The common denominator is 4.
+                3/2 - 1/4 = (3*2)/4 - 1/4 = 6/4 - 1/4 = 5/4.`,
+                `1.2.2 Multiplication and Division
+
+                Multiplication of rational numbers is straightforward. Multiply the numerators and multiply the denominators.
+                
+                Rule: For any rational numbers a/b and c/d:
+                (a/b) * (c/d) = (a*c) / (b*d)
+                
+                Example 3: Multiply 2/3 by 4/5.
+                Solution:
+                (2/3) * (4/5) = (2 * 4) / (3 * 5) = 8/15.
+                
+                Division involves multiplying by the reciprocal of the second number.
+                
+                Rule: For any rational numbers a/b and c/d (where c is not 0):
+                (a/b) / (c/d) = (a/b) * (d/c) = (a*d) / (b*c)
+                
+                Example 4: Divide 3/4 by 2/5.
+                Solution:
+                (3/4) / (2/5) = (3/4) * (5/2) = (3 * 5) / (4 * 2) = 15/8.`
+             ] }
         ]
     },
     {

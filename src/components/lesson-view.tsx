@@ -94,14 +94,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
   return (
     <div>
-      <div className="grid md:grid-cols-[280px_1fr] gap-8 items-start">
-        <aside className="hidden md:block">
-          <div className="sticky top-24">
-            <h3 className="text-lg font-semibold mb-4 font-headline">
-              {course.title}
-            </h3>
-          </div>
-        </aside>
+      <div className="grid md:grid-cols-[1fr] gap-8 items-start">
 
         <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
@@ -139,9 +132,9 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               </Button>
             </div>
             <div className="flex items-center gap-4">
-              <Button onClick={handleReadAloud} variant="outline" size="lg">
+              {/* <Button onClick={handleReadAloud} variant="outline" size="lg">
                 <Volume2 className="mr-2 h-4 w-4" /> Read Page
-              </Button>
+              </Button> */}
               <Button onClick={handleExplain} variant="default" size="lg" disabled={isGenerating || !currentUser}>
                 {isGenerating ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
