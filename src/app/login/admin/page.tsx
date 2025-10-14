@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { HelpGuider } from '@/components/help-guider';
+import { TourButton } from '@/components/tour-button';
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('admin');
@@ -129,7 +128,7 @@ export default function AdminLoginPage() {
           </div>
         </CardContent>
       </Card>
-      <HelpGuider />
+      <TourButton />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link"
@@ -13,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import Logo from "@/components/logo"
-import { HelpGuider } from "@/components/help-guider"
+import { TourButton } from "@/components/tour-button"
 
 export default function RoleSelectionPage() {
   const roles = [
@@ -47,7 +46,7 @@ export default function RoleSelectionPage() {
           </div>
         </CardContent>
       </Card>
-      <HelpGuider />
+      <TourButton />
     </div>
   )
 }

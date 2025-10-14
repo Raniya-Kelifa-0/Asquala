@@ -1,4 +1,3 @@
-
 "use client"
 import Link from "next/link"
 import {
@@ -37,7 +36,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { schoolName } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { HelpGuider } from "@/components/help-guider"
+import { TourButton } from "@/components/tour-button"
 
 export default function AdminLayout({
   children,
@@ -130,7 +129,7 @@ export default function AdminLayout({
           <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 bg-muted/40">
             {children}
           </main>
-          <HelpGuider />
+          <TourButton />
         </div>
       </div>
     </SidebarProvider>
