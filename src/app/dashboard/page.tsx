@@ -170,7 +170,7 @@ export default function Dashboard() {
       </div>
       
        {isNationalExamYear && (
-         <Card className="relative overflow-hidden bg-gradient-to-r from-primary to-accent border-0 text-primary-foreground">
+         <Card id="national-exam-card" className="relative overflow-hidden bg-gradient-to-r from-primary to-accent border-0 text-primary-foreground">
              <div className="absolute inset-0 bg-black/20"></div>
              <CardContent className="relative z-10 p-6">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -191,7 +191,7 @@ export default function Dashboard() {
         </Card>
        )}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+      <div id="dashboard-stats-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Upcoming Exams</CardTitle>
@@ -215,7 +215,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section className="lg:col-span-2">
+        <section id="upcoming-exams-section" className="lg:col-span-2">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-2xl font-semibold font-headline">Upcoming Exams & Deadlines</h2>
           </div>
@@ -252,7 +252,7 @@ export default function Dashboard() {
           )}
         </section>
 
-        <aside>
+        <aside id="announcements-section">
            <h2 className="text-2xl font-semibold font-headline mb-4">Recent Announcements</h2>
            <Card>
                 <CardHeader>
@@ -289,5 +289,3 @@ export default function Dashboard() {
     </div>
   )
 }
-
-    

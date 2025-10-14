@@ -604,31 +604,53 @@ export const tourData: Record<string, TourStep[]> = {
   ],
   "/dashboard": [
     {
-      id: 'welcome',
-      title: 'Student Dashboard',
-      text: "Welcome to your personal dashboard! This is where you'll find everything you need for your classes.",
+      id: 'student-dashboard-welcome',
+      title: 'Welcome to Your Dashboard!',
+      text: "This is your personal dashboard. Here's a quick look at what's most important right now.",
       attachTo: { element: 'h1', on: 'bottom' },
-       buttons: [
-          {
-            action() { return this.next(); },
-            text: 'Next',
-          },
-      ],
+      when: {
+        show: () => document.querySelector('#dashboard-stats-grid'),
+      },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
-      id: 'courses',
-      title: 'Your Courses',
-      text: "Here are the courses you're currently enrolled in. Click on any card to view lessons and your progress.",
-      attachTo: { element: 'section.lg\\:col-span-2', on: 'bottom' },
+      id: 'student-dashboard-national-exam',
+      title: 'National Exam Countdown',
+      text: 'Since you are in a national exam year, this special card shows you exactly how much time you have left to prepare. Keep an eye on it!',
+      attachTo: { element: '#national-exam-card', on: 'bottom' },
+      when: {
+        show: () => document.querySelector('#national-exam-card'),
+      },
       buttons: defaultButtons,
     },
     {
-      id: 'announcements',
-      title: 'Announcements',
-      text: 'Check here for important updates and news from the school administration.',
-      attachTo: { element: 'aside', on: 'left' },
+      id: 'student-dashboard-stats',
+      title: 'Your Stats',
+      text: 'These cards give you a quick summary of your upcoming exams and your current overall average score.',
+      attachTo: { element: '#dashboard-stats-grid', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'student-dashboard-exams',
+      title: 'Upcoming Exams & Deadlines',
+      text: 'This section lists all your scheduled school exams and their dates so you can stay prepared.',
+      attachTo: { element: '#upcoming-exams-section', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'student-dashboard-announcements',
+      title: 'Recent Announcements',
+      text: "Stay up-to-date with the latest news and updates from the school's administration.",
+      attachTo: { element: '#announcements-section', on: 'left' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'student-dashboard-sidebar',
+      title: 'Navigate Your Portal',
+      text: 'Use the sidebar to explore your courses, check your detailed grades, send messages, and more.',
+      attachTo: { element: '[data-sidebar="sidebar"]', on: 'right' },
       buttons: finalButton,
-    }
+    },
   ],
   // --- Teacher Tours ---
   "/teacher/settings": [
