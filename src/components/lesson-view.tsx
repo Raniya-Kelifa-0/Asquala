@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, BookOpen, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Sparkles, Loader2, BookOpen, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent } from './ui/card';
 
 interface LessonViewProps {
   course: Course;
@@ -22,13 +24,12 @@ interface LessonViewProps {
 
 export default function LessonView({ course, lesson }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState(0);
   const [dialogContent, setDialogContent] = useState<string | null>(null);
   const [dialogTitle, setDialogTitle] = useState('');
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
-  
+
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem('authToken');
@@ -49,11 +50,13 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   }, []);
 
   const handleExplain = () => {
-    const pageContent = lesson.pages?.[currentPage];
-    if (!pageContent) {
+    const selection = window.getSelection();
+    const selectedText = selection ? selection.toString().trim() : '';
+
+    if (!selectedText) {
       toast({
-        title: "No content on this page",
-        description: "There is no text on the current page to explain.",
+        title: "No Text Selected",
+        description: "Please highlight the text you want an explanation for.",
         variant: "destructive"
       });
       return;
@@ -68,29 +71,14 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     setIsDialogOpen(true);
     startGenerationTransition(async () => {
       const result = await generateExplanation({
-        lessonContent: pageContent,
+        lessonContent: selectedText,
         studentGrade: currentUser.grade!,
       });
       setDialogContent(result);
     });
   };
 
-  const handleReadAloud = () => {
-    const pageContent = lesson.pages?.[currentPage];
-    if (!pageContent) {
-      toast({ title: "No content on this page", variant: "destructive" });
-      return;
-    }
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(pageContent);
-      window.speechSynthesis.cancel(); // Stop any previous speech
-      window.speechSynthesis.speak(utterance);
-    } else {
-      toast({ title: "TTS Not Supported", description: "Your browser does not support the Web Speech API.", variant: "destructive"});
-    }
-  };
-
-  const totalPages = lesson.pages?.length || 0;
+  const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
 
   return (
     <div>
@@ -98,43 +86,29 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
         <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
-            {lesson.title}
+            {course.title}
           </h1>
 
           <div className="mb-8">
             <h2 className="text-xl font-semibold mb-2 font-headline flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-muted-foreground"/>Textbook
+                <BookOpen className="h-5 w-5 text-muted-foreground"/>Student Textbook
             </h2>
-            <div className="prose max-w-none text-foreground/90 p-6 border rounded-lg bg-muted/30 aspect-[8.5/11] flex flex-col">
-              <ScrollArea className="flex-grow">
-                <p className="whitespace-pre-wrap font-serif leading-relaxed">
-                  {lesson.pages?.[currentPage] || "This page is empty."}
-                </p>
-              </ScrollArea>
-              {totalPages > 0 && (
-                <div className="flex justify-center items-center pt-4 mt-auto border-t">
-                  <span className="text-sm text-muted-foreground">
-                    Page {currentPage + 1} of {totalPages}
-                  </span>
-                </div>
-              )}
-            </div>
-             <p className="text-sm text-muted-foreground mt-2 text-center">Use the AI tools to get help with the content on the current page.</p>
+            <Card>
+                <CardContent className="p-2">
+                    <iframe
+                        src={textbookPath}
+                        className="w-full h-full aspect-[8.5/11] rounded-md"
+                        title={`${course.title} Textbook`}
+                    ></iframe>
+                </CardContent>
+            </Card>
+             <p className="text-sm text-muted-foreground mt-2 text-center">
+                Highlight any text in the PDF above, then click the AI Helper button to get an explanation.
+            </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <Button onClick={() => setCurrentPage(p => p - 1)} disabled={currentPage === 0}>
-                <ArrowLeft className="mr-2 h-4 w-4" /> Previous
-              </Button>
-              <Button onClick={() => setCurrentPage(p => p + 1)} disabled={currentPage >= totalPages - 1}>
-                Next <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
+          <div className="flex flex-col sm:flex-row items-center justify-end gap-4">
             <div className="flex items-center gap-4">
-              {/* <Button onClick={handleReadAloud} variant="outline" size="lg">
-                <Volume2 className="mr-2 h-4 w-4" /> Read Page
-              </Button> */}
               <Button onClick={handleExplain} variant="default" size="lg" disabled={isGenerating || !currentUser}>
                 {isGenerating ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -155,7 +129,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                 {dialogTitle}
               </DialogTitle>
               <DialogDescription>
-                Here is an AI-generated explanation of the text on the current page.
+                Here is an AI-generated explanation of the text you selected.
               </DialogDescription>
             </DialogHeader>
             <div className="py-4">
