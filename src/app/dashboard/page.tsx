@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { announcements, exams as mockExams } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, ClipboardCheck, Clock } from "lucide-react";
+import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, ClipboardCheck, Clock, Award } from "lucide-react";
 import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress, Exam } from '@/lib/types';
@@ -125,6 +125,23 @@ export default function Dashboard() {
         </p>
       </div>
       
+       {isNationalExamYear && (
+         <Card className="relative overflow-hidden bg-gradient-to-r from-primary to-accent border-0 text-primary-foreground">
+             <div className="absolute inset-0 bg-black/20"></div>
+             <CardContent className="relative z-10 p-6">
+                <div className="flex items-center gap-4">
+                    <Award className="h-12 w-12 text-yellow-300" />
+                    <div>
+                        <CardTitle className="font-bold text-xl">Milestone: National Exam Year!</CardTitle>
+                        <CardDescription className="text-primary-foreground/90">
+                            This is a key academic year. Your performance in the Grade {nationalExamGrade} national exam is crucial for your progression. Stay focused!
+                        </CardDescription>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+       )}
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -147,21 +164,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
-
-       {isNationalExamYear && (
-        <Alert className="relative overflow-hidden border-0 bg-gradient-to-r from-primary via-accent to-primary text-primary-foreground">
-            <div className="absolute inset-0 bg-black/20"></div>
-            <div className="relative z-10 flex items-start gap-3">
-                <span className="text-2xl" role="img" aria-label="Trophy Emoji">🏆</span>
-                <div>
-                    <AlertTitle className="font-bold">Milestone: National Exam Year!</AlertTitle>
-                    <AlertDescription>
-                        This is a key academic year. Your performance in the Grade {nationalExamGrade} national exam is crucial for your progression. Stay focused!
-                    </AlertDescription>
-                </div>
-            </div>
-        </Alert>
-       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2">
