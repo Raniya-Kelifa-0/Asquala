@@ -3,15 +3,15 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { CourseCard } from "@/components/course-card";
-import { announcements } from "@/lib/data"; // announcements can still come from mock data
+import { announcements, exams as mockExams } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight } from "lucide-react";
+import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, ClipboardCheck, Clock } from "lucide-react";
 import { format } from "date-fns";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { User, Course, UserProgress } from '@/lib/types';
+import type { User, Course, UserProgress, Exam } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 
 
 const DashboardSkeleton = () => (
@@ -44,8 +44,7 @@ const DashboardSkeleton = () => (
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
-  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
-  const [userProgress, setUserProgress] = useState<UserProgress>({ enrolledCourseIds: [], completedLessonIds: {} });
+  const [upcomingExams, setUpcomingExams] = useState<Exam[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,15 +59,8 @@ export default function Dashboard() {
         return;
       }
 
-      const backendApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-      if (!backendApiUrl) {
-          setError("Backend API URL is not configured.");
-          setIsLoading(false);
-          return;
-      }
-
       try {
-        // 1. Fetch current user info by verifying token on the backend
+        // 1. Fetch current user info
         const sessionRes = await fetch('/api/auth/session', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -79,32 +71,18 @@ export default function Dashboard() {
         if (!loggedInUser || loggedInUser.role !== 'student') {
             throw new Error('Access denied. This dashboard is for students.');
         }
-
         setUser(loggedInUser);
 
-        // 2. Fetch all courses
-        const coursesResponse = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
-        if (!coursesResponse.ok) {
-             const errorData = await coursesResponse.json();
-            throw new Error(errorData.error || 'Failed to fetch courses');
-        }
-        const coursesData = await coursesResponse.json();
-        const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
+        // 2. Fetch all exams (using mock data for simplicity)
+        const allExams: Exam[] = mockExams;
 
-        // 3. Filter courses based on student's grade
+        // 3. Filter exams relevant to the student's grade
         if (loggedInUser && loggedInUser.grade) {
-          const studentCourses = allCourses.filter((course: Course) => `Grade ${course.grade}` === loggedInUser.grade);
-          setEnrolledCourses(studentCourses);
+          const studentExams = allExams.filter(exam => 
+            exam.grade === loggedInUser.grade && exam.status === 'Scheduled'
+          ).sort((a,b) => a.startDate.getTime() - b.startDate.getTime());
+          setUpcomingExams(studentExams);
         }
-        
-        // 4. Mock user progress for now
-        setUserProgress({
-            enrolledCourseIds: allCourses.map((c: Course) => c.id),
-            completedLessonIds: {
-                'eng6': ['eng6-1'],
-                'math6': ['math6-1', 'math6-2'],
-            },
-        });
 
       } catch (err: any) {
         setError(err.message);
@@ -117,12 +95,6 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
-  const getProgress = (courseId: string, totalLessons?: number) => {
-    if (!totalLessons) return 0;
-    const completed = userProgress.completedLessonIds[courseId]?.length || 0;
-    return (completed / totalLessons) * 100;
-  }
-  
   if (isLoading) {
     return <DashboardSkeleton />;
   }
@@ -156,12 +128,12 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Courses Enrolled</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Upcoming Exams</CardTitle>
+            <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{enrolledCourses.length}</div>
-            <p className="text-xs text-muted-foreground">for {user.grade}</p>
+            <div className="text-2xl font-bold">{upcomingExams.length}</div>
+            <p className="text-xs text-muted-foreground">scheduled this term</p>
           </CardContent>
         </Card>
         <Card>
@@ -194,29 +166,36 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-semibold font-headline">My Courses</h2>
-            {enrolledCourses.length > 4 && (
-                <Button variant="ghost" asChild>
-                    <Link href="/dashboard/courses">
-                        View All
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-            )}
+            <h2 className="text-2xl font-semibold font-headline">Upcoming Exams & Deadlines</h2>
           </div>
-          {enrolledCourses.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {enrolledCourses.slice(0, 4).map((course) => (
-                <CourseCard key={course.id} course={course} progress={getProgress(course.id, course.lessons?.length)} />
-              ))}
-            </div>
+          {upcomingExams.length > 0 ? (
+            <Card>
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                      {upcomingExams.map((exam) => (
+                        <div key={exam.id} className="flex items-center justify-between p-4 rounded-lg border">
+                           <div className="flex items-center gap-4">
+                            <div className="flex flex-col items-center justify-center bg-muted rounded-md p-2 w-16">
+                                <span className="text-sm font-bold text-primary">{format(exam.startDate, 'MMM')}</span>
+                                <span className="text-2xl font-bold">{format(exam.startDate, 'dd')}</span>
+                            </div>
+                            <div>
+                                <h3 className="font-semibold">{exam.name}</h3>
+                                <p className="text-sm text-muted-foreground">
+                                  {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
+                                </p>
+                            </div>
+                           </div>
+                           <Badge variant="outline">{exam.status}</Badge>
+                        </div>
+                      ))}
+                  </div>
+                </CardContent>
+            </Card>
           ) : (
             <Card>
                 <CardContent className="p-6 text-center text-muted-foreground">
-                    <p>You are not enrolled in any courses for your grade yet.</p>
-                    <Button variant="link" asChild className="mt-2">
-                        <Link href="/dashboard/courses">Explore all courses</Link>
-                    </Button>
+                    <p>No upcoming exams scheduled for your grade yet.</p>
                 </CardContent>
             </Card>
           )}
