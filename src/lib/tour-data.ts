@@ -767,7 +767,7 @@ export const tourData: Record<string, any[]> = {
       text: 'All your conversations are listed here. Click on a student\'s name to open the chat.',
       attachTo: { element: '#conversations-list', on: 'right' },
       when: {
-        show: () => document.querySelector('#conversations-list')
+        show: () => document.querySelector('#conversations-list button')
       },
       buttons: defaultButtons,
     },
@@ -777,7 +777,7 @@ export const tourData: Record<string, any[]> = {
       text: 'The selected conversation appears here. You can see the message history.',
       attachTo: { element: '#chat-window', on: 'left' },
       when: {
-        show: () => document.querySelector('#chat-window')
+        show: () => document.querySelector('#chat-window [role="log"]')
       },
       buttons: defaultButtons,
     },
@@ -786,7 +786,7 @@ export const tourData: Record<string, any[]> = {
       title: 'Send a Message',
       text: 'Type your message in this box and press the send button to communicate with the student.',
       attachTo: { element: '#message-form', on: 'top' },
-      when: {
+       when: {
         show: () => document.querySelector('#message-form')
       },
       buttons: finalButton,
