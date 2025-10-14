@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen, Volume2, Upload, Save, FileAudio } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen, Volume2, Save, FileAudio } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,8 +25,6 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Label } from './ui/label';
-import { Input } from './ui/input';
 
 interface LessonViewProps {
   course: Course;
@@ -68,7 +66,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [pdfTextContent, setPdfTextContent] = useState<string | null>(null);
   const [isParsingPdf, setIsParsingPdf] = useState(false);
   const { toast } = useToast();
-  const [pdfPath, setPdfPath] = useState(`/textbooks/Grade 8_Mathematics_Textbook.pdf`);
+  const pdfPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
 
   const offlineAudioKey = `offline-audio-${lesson.id}`;
 
@@ -88,7 +86,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       }
     };
     
-    // Check for saved offline audio on component mount
     const savedAudio = localStorage.getItem(offlineAudioKey);
     if (savedAudio) {
       setOfflineAudioUrl(savedAudio);
@@ -121,73 +118,62 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     }
   };
 
-  const handleExplain = async () => {
-    if (!currentUser?.grade) {
-      alert("Could not determine student grade to provide an explanation.");
-      return;
-    }
+  const processAndUsePdfContent = async (action: (content: string) => void) => {
+    let contentToUse = pdfTextContent;
 
-    let contentToExplain = pdfTextContent;
-
-    if (!contentToExplain) {
+    if (!contentToUse) {
       toast({ title: "Processing PDF...", description: "Please wait while we extract text from the textbook."});
       try {
         const response = await fetch(pdfPath);
         const blob = await response.blob();
         const file = new File([blob], "lesson.pdf", { type: "application/pdf" });
-        contentToExplain = await extractTextFromPdf(file);
-        setPdfTextContent(contentToExplain);
+        contentToUse = await extractTextFromPdf(file);
+        if (contentToUse) {
+          setPdfTextContent(contentToUse);
+        }
       } catch (error) {
         toast({ title: "Failed to load PDF", variant: "destructive"});
         return;
       }
     }
     
-    if (!contentToExplain) {
+    if (!contentToUse) {
         toast({ title: "No content", description: "The PDF appears to be empty or could not be read.", variant: "destructive"});
         return;
     }
 
-    setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
-    setDialogContent(null);
-    setIsDialogOpen(true);
-    startGenerationTransition(async () => {
-      const result = await generateExplanation({
-        lessonContent: contentToExplain!,
-        studentGrade: currentUser.grade!,
-      });
-      setDialogContent(result);
+    action(contentToUse);
+  };
+
+  const handleExplain = () => {
+    if (!currentUser?.grade) {
+      alert("Could not determine student grade to provide an explanation.");
+      return;
+    }
+
+    processAndUsePdfContent((content) => {
+        setDialogTitle(`AI Explanation for a ${currentUser.grade} Student`);
+        setDialogContent(null);
+        setIsDialogOpen(true);
+        startGenerationTransition(async () => {
+        const result = await generateExplanation({
+            lessonContent: content,
+            studentGrade: currentUser.grade!,
+        });
+        setDialogContent(result);
+        });
     });
   };
 
-  const handleReadAloud = async () => {
-     let contentToRead = pdfTextContent;
-
-    if (!contentToRead) {
-      toast({ title: "Processing PDF...", description: "Please wait while we extract text from the textbook for the reader."});
-      try {
-        const response = await fetch(pdfPath);
-        const blob = await response.blob();
-        const file = new File([blob], "lesson.pdf", { type: "application/pdf" });
-        contentToRead = await extractTextFromPdf(file);
-        setPdfTextContent(contentToRead);
-      } catch (error) {
-        toast({ title: "Failed to load PDF", variant: "destructive"});
-        return;
-      }
-    }
-
-    if (!contentToRead) {
-        toast({ title: "No content", description: "The PDF appears to be empty or could not be read.", variant: "destructive"});
-        return;
-    }
-
-    setAudioUrl(null);
-    startAudioGenerationTransition(async () => {
-      const result = await generateAudio(contentToRead!.substring(0, 4000)); // Limit for performance
-      if (result) {
-        setAudioUrl(result);
-      }
+  const handleReadAloud = () => {
+    processAndUsePdfContent((content) => {
+        setAudioUrl(null);
+        startAudioGenerationTransition(async () => {
+            const result = await generateAudio(content.substring(0, 4000)); // Limit for performance
+            if (result) {
+                setAudioUrl(result);
+            }
+        });
     });
   };
 
@@ -244,7 +230,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
         <main className="bg-card p-4 sm:p-6 md:p-8 rounded-lg shadow-md">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 font-headline text-primary">
-            {lesson.title}
+            {course.title}
           </h1>
 
           <div className="mb-8">

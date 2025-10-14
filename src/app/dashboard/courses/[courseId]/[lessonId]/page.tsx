@@ -20,9 +20,10 @@ export default function LessonPage({
     notFound();
   }
 
+  // The lessonId is still used for routing, but we show the whole course textbook
   const lesson = getLessonById(course, params.lessonId);
   if (!lesson) {
-    notFound();
+      notFound();
   }
 
   return (
@@ -38,11 +39,7 @@ export default function LessonPage({
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink href={`/dashboard/courses/${course.id}`}>{course.title}</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{lesson.title}</BreadcrumbPage>
+            <BreadcrumbPage>{course.title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
