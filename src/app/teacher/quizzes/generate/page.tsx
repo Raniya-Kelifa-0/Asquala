@@ -113,32 +113,71 @@ export default function GenerateQuizPage() {
   const [specifications, setSpecifications] = useState('');
   const [generatedQuiz, setGeneratedQuiz] = useState<GenerateQuizOutput | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
+  const [isFileLoading, setIsFileLoading] = useState(false);
   const [fileName, setFileName] = useState('');
   const { toast } = useToast();
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
+    if (!file) return;
+
+    setFileName(file.name);
+    setIsFileLoading(true);
+
+    if (file.type === 'application/pdf') {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch('/api/parse-pdf', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to parse PDF');
+        }
+
+        const data = await response.json();
+        setTextContent(data.text);
+        toast({
+          title: 'PDF Loaded Successfully',
+          description: `Extracted text from ${file.name}.`,
+        });
+      } catch (error: any) {
+        toast({
+          title: 'PDF Parsing Failed',
+          description: error.message,
+          variant: 'destructive',
+        });
+      } finally {
+        setIsFileLoading(false);
+      }
+    } else {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
         setTextContent(text);
         toast({
-          title: "File Loaded",
-          description: `Successfully loaded content from ${file.name}.`
-        })
+          title: 'File Loaded',
+          description: `Successfully loaded content from ${file.name}.`,
+        });
+        setIsFileLoading(false);
       };
       reader.onerror = () => {
         toast({
-          title: "File Error",
+          title: 'File Error',
           description: `Could not read the file ${file.name}.`,
-          variant: "destructive"
-        })
-      }
+          variant: 'destructive',
+        });
+        setIsFileLoading(false);
+      };
       reader.readAsText(file);
     }
+     // Reset file input to allow uploading the same file again
+    event.target.value = '';
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -232,24 +271,28 @@ export default function GenerateQuizPage() {
                  <div className="flex items-center justify-center">
                     <Label htmlFor="file-upload" className="w-full">
                         <div className="flex items-center justify-center w-full px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted">
-                            <Upload className="h-5 w-5 text-muted-foreground mr-2" />
+                            {isFileLoading ? (
+                                <Loader2 className="h-5 w-5 text-muted-foreground mr-2 animate-spin" />
+                            ) : (
+                                <Upload className="h-5 w-5 text-muted-foreground mr-2" />
+                            )}
                             <span className="text-sm font-medium text-muted-foreground">
-                                {fileName || 'Upload a document (.txt, .md)'}
+                                {fileName || 'Upload a document (.txt, .md, .pdf)'}
                             </span>
                         </div>
-                        <Input id="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept=".txt,.md,.pdf" />
+                        <Input id="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept=".txt,.md,.pdf" disabled={isFileLoading} />
                     </Label>
                 </div>
               </div>
             </CardContent>
             <CardFooter>
-              <Button id="generate-quiz-button" type="submit" disabled={isGenerating || !textContent.trim() || selectedQuizTypes.length === 0}>
-                {isGenerating ? (
+              <Button id="generate-quiz-button" type="submit" disabled={isGenerating || isFileLoading || !textContent.trim() || selectedQuizTypes.length === 0}>
+                {isGenerating || isFileLoading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Wand2 className="mr-2 h-4 w-4" />
                 )}
-                Generate Quiz
+                {isGenerating ? 'Generating...' : (isFileLoading ? 'Loading File...' : 'Generate Quiz')}
               </Button>
             </CardFooter>
           </form>
