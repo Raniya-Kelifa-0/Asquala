@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
-import { Sparkles, Loader2, Menu, BookOpen, Upload } from 'lucide-react';
+import { Sparkles, Loader2, Menu, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -24,10 +24,6 @@ import { generateExplanation } from '@/lib/actions';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CheckCircle } from 'lucide-react';
-import { Textarea } from './ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
 
 interface LessonViewProps {
   course: Course;
@@ -57,16 +53,11 @@ function LessonSidebarNav({ course, currentLessonId }: { course: Course, current
 
 export default function LessonView({ course, lesson }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [lessonContent, setLessonContent] = useState(lesson.content);
   
   const [dialogContent, setDialogContent] = useState<string | null>(null);
   const [dialogTitle, setDialogTitle] = useState('');
   const [isGenerating, startGenerationTransition] = useTransition();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { toast } = useToast();
-  const [isFileLoading, setIsFileLoading] = useState(false);
-  const [fileName, setFileName] = useState('');
-
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -85,56 +76,6 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     };
     fetchUser();
   }, []);
-  
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setFileName(file.name);
-    setIsFileLoading(true);
-
-    if (file.type === 'application/pdf') {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      try {
-        const response = await fetch('/api/parse-pdf', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to parse PDF');
-        }
-
-        const data = await response.json();
-        setLessonContent(data.text);
-        toast({
-          title: 'PDF Loaded Successfully',
-          description: `Extracted text from ${file.name}. You can now use the AI Helper.`,
-        });
-      } catch (error: any) {
-        toast({
-          title: 'PDF Parsing Failed',
-          description: error.message,
-          variant: 'destructive',
-        });
-      } finally {
-        setIsFileLoading(false);
-      }
-    } else {
-       toast({
-          title: 'Invalid File Type',
-          description: `Please upload a PDF file.`,
-          variant: 'destructive',
-        });
-        setIsFileLoading(false);
-    }
-     // Reset file input to allow uploading the same file again
-    event.target.value = '';
-  };
-
 
   const handleExplain = async () => {
     if (!currentUser?.grade) {
@@ -146,7 +87,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     setIsDialogOpen(true);
     startGenerationTransition(async () => {
       const result = await generateExplanation({
-        lessonContent: lessonContent,
+        lessonContent: lesson.content,
         studentGrade: currentUser.grade!,
       });
       setDialogContent(result);
@@ -190,32 +131,8 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
             {lesson.title}
           </h1>
           
-           <div className="space-y-4 mb-8">
-                <Label htmlFor="file-upload" className="font-semibold">Upload Your Textbook/Notes</Label>
-                <div className="flex items-center justify-center">
-                    <Label htmlFor="file-upload" className="w-full">
-                        <div className="flex items-center justify-center w-full px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted">
-                            {isFileLoading ? (
-                                <Loader2 className="h-5 w-5 text-muted-foreground mr-2 animate-spin" />
-                            ) : (
-                                <Upload className="h-5 w-5 text-muted-foreground mr-2" />
-                            )}
-                            <span className="text-sm font-medium text-muted-foreground">
-                                {fileName || 'Upload a PDF document to get help'}
-                            </span>
-                        </div>
-                        <Input id="file-upload" type="file" className="sr-only" onChange={handleFileChange} accept=".pdf" disabled={isFileLoading} />
-                    </Label>
-                </div>
-            </div>
-
-          <div className="prose prose-lg max-w-none text-foreground/90 mb-8">
-            <Textarea
-              className="min-h-[400px] w-full border rounded-md p-4 bg-muted/30"
-              value={lessonContent}
-              onChange={(e) => setLessonContent(e.target.value)}
-              placeholder="Lesson content will appear here..."
-            />
+          <div className="prose prose-lg max-w-none text-foreground/90 mb-8 p-4 border rounded-md bg-muted/30">
+            <p>{lesson.content}</p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -223,7 +140,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
               onClick={handleExplain}
               variant="default"
               size="lg"
-              disabled={isGenerating || !currentUser || !lessonContent}
+              disabled={isGenerating || !currentUser || !lesson.content}
             >
                 <Sparkles className="mr-2 h-4 w-4" />
               Get AI Helper
