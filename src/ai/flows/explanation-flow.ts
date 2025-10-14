@@ -12,7 +12,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
 const GenerateExplanationInputSchema = z.object({
-  lessonContent: z.string().describe('The selected text content from the lesson.'),
+  lessonContent: z.string().describe('The selected text content from the lesson page.'),
   studentGrade: z.string().describe("The student's grade level (e.g., 'Grade 5', 'Grade 11')."),
 });
 export type GenerateExplanationInput = z.infer<typeof GenerateExplanationInputSchema>;
@@ -30,19 +30,19 @@ const explanationPrompt = ai.definePrompt({
   name: 'explanationPrompt',
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
-  prompt: `You are a friendly and skilled AI Tutor. Your task is to explain a piece of text from a textbook to a student.
-
-You MUST adapt your explanation to be suitable for the student's grade level, which is: {{{studentGrade}}}.
-
-For younger students (e.g., Grade 1-6), use simple vocabulary, short sentences, and relatable analogies.
-For older students (e.g., Grade 7-12), you can use more technical terms and complex sentences, but still aim for clarity.
-
-Here is the text you need to explain:
+  prompt: `You are a helpful reading assistant. The user is currently on a specific page of their textbook.
+The content of the page is:
 ---
 {{{lessonContent}}}
 ---
 
-Generate a clear and helpful explanation of this content for a {{{studentGrade}}} student.
+Your task is to explain this page's content to a student in {{{studentGrade}}}.
+
+You MUST adapt your explanation to be suitable for the student's grade level.
+For younger students (e.g., Grade 1-6), use simple vocabulary, short sentences, and relatable analogies.
+For older students (e.g., Grade 7-12), you can use more technical terms and complex sentences, but still aim for clarity.
+
+Generate a clear and helpful explanation of this page's content.
 `,
 });
 

@@ -21,10 +21,8 @@ export default function LessonPage({
     notFound();
   }
   
-  const lesson = getLessonById(course, params.lessonId);
-  if (!lesson) {
-    notFound();
-  }
+  // Even if the lesson isn't in the data, we proceed because content comes from the PDF
+  const lesson = getLessonById(course, params.lessonId) || { id: params.lessonId, title: "Textbook" };
 
   return (
     <div className="space-y-6">

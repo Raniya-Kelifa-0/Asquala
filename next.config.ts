@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
     JWT_SECRET: process.env.JWT_SECRET,
     BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   },
+  webpack: (config) => {
+    // Required for pdfjs-dist
+    config.resolve.alias.canvas = false;
+    return config;
+  }
 };
 
 export default nextConfig;
