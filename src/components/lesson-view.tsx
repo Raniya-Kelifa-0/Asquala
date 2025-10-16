@@ -78,7 +78,7 @@ const ChatInterface = ({
                     </Avatar>
                     )}
                     <div className={`rounded-lg p-3 max-w-sm text-sm ${
-                    message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background border'
+                    message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background border whitespace-pre-wrap'
                     }`}>
                         {message.content}
                     </div>

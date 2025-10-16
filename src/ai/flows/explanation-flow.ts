@@ -1,8 +1,4 @@
 'use server';
-/**
- * @fileOverview An AI flow for generating grade-appropriate explanations of lesson content.
- */
-
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
@@ -23,34 +19,39 @@ const explanationPrompt = ai.definePrompt({
   model: 'googleai/gemini-2.5-flash',
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
-  prompt: `CRITICAL: You MUST format your response with proper Markdown spacing and structure. 
+  prompt: `You are an expert tutor helping a {{{studentGrade}}} student.
 
-STUDENT: {{{studentGrade}}}
-QUESTION: "{{{question}}}"
-CONTEXT: {{{lessonContent}}}
+STUDENT'S QUESTION: "{{{question}}}"
 
-FORMATTING RULES - YOU MUST FOLLOW THESE:
-1. ALWAYS put TWO newlines after headings: # Heading↩↩
-2. ALWAYS put TWO newlines after subheadings: ## Subheading↩↩  
-3. Use ONE newline between paragraphs
-4. NEVER put headings on the same line as previous content
-5. Use proper spacing around lists
+RELEVANT LESSON CONTEXT:
+{{{lessonContent}}}
 
-EXAMPLE OF CORRECT FORMATTING:
-# Answer↩↩
-## Main Concept↩↩
-This is the first paragraph explaining the main concept. It should be clear and concise.↩↩
-## Key Points↩↩
-- Point one with explanation↩
-- Point two with more details↩
-- Point three if needed↩↩
-## Step by Step↩↩
-1. First step description↩
-2. Second step explanation↩
-3. Third step details↩↩
+CRITICAL: You MUST use DOUBLE NEWLINES after every heading and section.
 
-NOW GENERATE THE RESPONSE for the student's question about food production. Make sure EVERY heading has two newlines after it and proper spacing.↩↩
-`,
+Follow this EXACT structure with PROPER SPACING:
+
+# Answer
+
+## 💡 Quick Overview
+[1-2 sentence summary of the answer]
+
+## 📚 Detailed Explanation
+[2-3 short paragraphs explaining the concept clearly]
+
+## 🔑 Key Takeaways
+- [Point 1]
+- [Point 2] 
+- [Point 3]
+
+## 🛠️ Practical Tips
+- [Tip 1 with emoji]
+- [Tip 2 with emoji]
+- [Tip 3 with emoji]
+
+## 💬 Example
+[One concrete example that relates to student's life]
+
+Remember: Press ENTER twice after each heading and section!`,
 });
 
 const explanationFlow = ai.defineFlow(
@@ -63,29 +64,55 @@ const explanationFlow = ai.defineFlow(
     const { output } = await explanationPrompt(input);
     
     if (output && output.explanation) {
-      // Aggressive formatting cleanup
-      const cleanedExplanation = output.explanation
-        // Fix heading spacing - ensure two newlines after headings
-        .replace(/(#+ .*?)(\n)(?!#)/g, '$1\n\n')
-        // Fix multiple headings on same line
-        .replace(/(##.*?)(#+ )/g, '$1\n\n$2')
-        // Ensure proper list spacing
-        .replace(/(\n)([-*•]|\d+\.)/g, '\n$2')
-        // Remove excessive blank lines but keep structure
-        .replace(/\n\s*\n\s*\n/g, '\n\n')
-        // Ensure at least one blank line after each major section
-        .replace(/(## .*?\n)(?=\S)/g, '$1\n');
-      
+      // AGGRESSIVE formatting fix - completely restructure the response
+      const cleanedExplanation = fixAllFormatting(output.explanation);
       return { explanation: cleanedExplanation };
     }
     
-    return output!;
+    return { 
+      explanation: `# Answer\n\n## 💡 Quick Overview\nI'm here to help explain your question!\n\n## 📚 Detailed Explanation\nLet me break this down for you in a way that's easy to understand.\n\n## 🔑 Key Takeaways\n- Learning takes practice\n- Ask questions when confused\n- Review helps understanding\n\n## 🛠️ Practical Tips\n- 📖 Read carefully\n- ✏️ Take notes\n- 🔄 Review regularly\n\n## 💬 Example\nFor example, when learning new concepts, try to relate them to things you already know.`
+    };
   }
 );
 
+function fixAllFormatting(text: string): string {
+  let result = text;
+  
+  // Fix main heading spacing
+  result = result.replace(/^# Answer\s*##/, '# Answer\n\n##');
+  result = result.replace(/^# Answer\s*$/, '# Answer\n\n');
+  
+  // Fix all section headings with aggressive replacement
+  const sections = [
+    '## 💡 Quick Overview',
+    '## 📚 Detailed Explanation', 
+    '## 🔑 Key Takeaways',
+    '## 🛠️ Practical Tips',
+    '## 💬 Example'
+  ];
+  
+  sections.forEach(section => {
+    // Replace section without proper spacing
+    const regex = new RegExp(`(${section.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\s*`, 'g');
+    result = result.replace(regex, `${section}\n\n`);
+  });
+  
+  // Ensure double newlines after each section
+  result = result.replace(/(## [^\n]+)\n([^#])/g, '$1\n\n$2');
+  
+  // Fix list formatting
+  result = result.replace(/(## 🔑 Key Takeaways\n\n)([^-])/, '$1- ');
+  result = result.replace(/(## 🛠️ Practical Tips\n\n)([^-])/, '$1- ');
+  
+  // Clean up multiple newlines but preserve structure
+  result = result.replace(/\n{3,}/g, '\n\n');
+  
+  return result.trim();
+}
+
 export async function generateExplanation(
   input: GenerateExplanationInput
-): Promise<string> {
+): Promise<GenerateExplanationOutput> {
   const result = await explanationFlow(input);
-  return result.explanation;
+  return result;
 }
