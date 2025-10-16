@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from './ui/card';
 import * as pdfjsLib from 'pdfjs-dist';
 import { Input } from './ui/input';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -126,6 +126,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [numPages, setNumPages] = useState(0);
   const [pageText, setPageText] = useState("");
   const [isPdfLoading, setIsPdfLoading] = useState(true);
+  const [isRendering, setIsRendering] = useState(false);
 
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [userQuestion, setUserQuestion] = useState("");
@@ -133,7 +134,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mobileDialogRef = useRef<HTMLDialogElement>(null);
   const renderTask = useRef<pdfjsLib.RenderTask | null>(null);
-  const [isRendering, setIsRendering] = useState(false);
+  
 
   useEffect(() => {
     const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
@@ -151,7 +152,8 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   }, [toast]);
 
   const renderPage = useCallback(async (pageNum: number) => {
-    if (!pdf || isRendering) return;
+    if (!pdf) return;
+    if (isRendering) return;
 
     if (renderTask.current) {
         renderTask.current.cancel();
@@ -163,13 +165,15 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     try {
       const page = await pdf.getPage(pageNum);
       
-      const viewport = page.getViewport({ scale: 1.5 });
+      const viewport = page.getViewport({ scale: 2 }); // Increased scale for better quality
       const canvas = canvasRef.current;
       if (canvas) {
+        const context = canvas.getContext('2d')!;
         canvas.height = viewport.height;
         canvas.width = viewport.width;
+        
         const renderContext = {
-          canvasContext: canvas.getContext('2d')!,
+          canvasContext: context,
           viewport: viewport,
         };
         renderTask.current = page.render(renderContext);
@@ -190,7 +194,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       setIsRendering(false);
       renderTask.current = null;
     }
-  }, [pdf, isRendering]);
+  }, [pdf]);
 
   useEffect(() => {
     if (pdf) {
@@ -248,19 +252,19 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <CardTitle>{course.title}</CardTitle>
                     <CardDescription>{lesson.title}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow relative p-0 overflow-hidden">
+                <CardContent className="flex-grow relative p-0 flex justify-center items-start overflow-hidden">
                     {isPdfLoading && (
                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
                             <Loader2 className="h-8 w-8 animate-spin" />
                         </div>
                     )}
                     <ScrollArea className="h-full w-full">
-                        <div className="w-full flex justify-center p-4">
-                            <canvas ref={canvasRef} className="shadow-lg"></canvas>
+                        <div className="p-4">
+                           <canvas ref={canvasRef} className="shadow-lg mx-auto"></canvas>
                         </div>
                     </ScrollArea>
                 </CardContent>
-                <div className="flex items-center justify-center gap-4 border-t p-4">
+                <CardFooter className="flex items-center justify-center gap-4">
                      <Button onClick={goToPrevPage} disabled={pageNumber <= 1 || isRendering}>
                         <ArrowLeft className="mr-2"/> Previous
                     </Button>
@@ -270,7 +274,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <Button onClick={goToNextPage} disabled={pageNumber >= numPages || isRendering}>
                         Next <ArrowRight className="ml-2"/>
                     </Button>
-                </div>
+                </CardFooter>
             </Card>
         </div>
 
