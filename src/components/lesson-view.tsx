@@ -132,6 +132,8 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mobileDialogRef = useRef<HTMLDialogElement>(null);
+  const renderTask = useRef<pdfjsLib.RenderTask | null>(null);
+  const [isRendering, setIsRendering] = useState(false);
 
   useEffect(() => {
     const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
@@ -149,8 +151,15 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   }, [toast]);
 
   const renderPage = useCallback(async (pageNum: number) => {
-    if (!pdf) return;
+    if (!pdf || isRendering) return;
+
+    if (renderTask.current) {
+        renderTask.current.cancel();
+    }
+    
     setIsPdfLoading(true);
+    setIsRendering(true);
+    
     try {
       const page = await pdf.getPage(pageNum);
       
@@ -163,20 +172,25 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
           canvasContext: canvas.getContext('2d')!,
           viewport: viewport,
         };
-        await page.render(renderContext).promise;
+        renderTask.current = page.render(renderContext);
+        await renderTask.current.promise;
       }
       
       const textContent = await page.getTextContent();
       const text = textContent.items.map(item => (item as any).str).join(' ');
       setPageText(text);
 
-    } catch (error) {
-      console.error("Failed to render or extract page text:", error);
-      setPageText("Error loading page content.");
+    } catch (error: any) {
+      if (error.name !== 'RenderingCancelledException') {
+        console.error("Failed to render or extract page text:", error);
+        setPageText("Error loading page content.");
+      }
     } finally {
       setIsPdfLoading(false);
+      setIsRendering(false);
+      renderTask.current = null;
     }
-  }, [pdf]);
+  }, [pdf, isRendering]);
 
   useEffect(() => {
     if (pdf) {
@@ -247,13 +261,13 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     </ScrollArea>
                 </CardContent>
                 <CardFooter className="flex items-center justify-center gap-4">
-                     <Button onClick={goToPrevPage} disabled={pageNumber <= 1}>
+                     <Button onClick={goToPrevPage} disabled={pageNumber <= 1 || isRendering}>
                         <ArrowLeft className="mr-2"/> Previous
                     </Button>
                     <span className="font-medium text-muted-foreground">
                         Page {pageNumber} of {numPages}
                     </span>
-                    <Button onClick={goToNextPage} disabled={pageNumber >= numPages}>
+                    <Button onClick={goToNextPage} disabled={pageNumber >= numPages || isRendering}>
                         Next <ArrowRight className="ml-2"/>
                     </Button>
                 </CardFooter>
