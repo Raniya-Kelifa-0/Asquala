@@ -1,11 +1,6 @@
-
 'use server';
 /**
  * @fileOverview An AI flow for generating grade-appropriate explanations of lesson content.
- *
- * - generateExplanation - A function that handles the explanation generation process.
- * - GenerateExplanationInput - The input type for the generateExplanation function.
- * - GenerateExplanationOutput - The return type for the generateExplanation function.
  */
 
 import { ai } from '@/ai/genkit';
@@ -21,7 +16,7 @@ export type GenerateExplanationInput = z.infer<typeof GenerateExplanationInputSc
 const GenerateExplanationOutputSchema = z.object({
   explanation: z
     .string()
-    .describe('A helpful answer to the student\'s question, tailored to their grade level and well-formatted.'),
+    .describe('A well-structured answer to the student\'s question with proper formatting.'),
 });
 export type GenerateExplanationOutput = z.infer<
   typeof GenerateExplanationOutputSchema
@@ -33,7 +28,7 @@ const explanationPrompt = ai.definePrompt({
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
   prompt: `You are an expert tutor and a helpful reading assistant for a student.
-Your task is to answer the student's question in a clear and helpful way.
+Your task is to answer the student's question in a clear, structured, and helpful way.
 The student is in {{{studentGrade}}}.
 
 The student is currently viewing a page with the following content. Use this as context for the question, but do not be limited by it. You can use your general knowledge to answer questions, especially for solving exercises or explaining broader concepts.
@@ -46,19 +41,47 @@ Page Content:
 Student's Question:
 "{{{question}}}"
 
-You MUST adapt your answer to be suitable for the student's grade level.
-For younger students (e.g., Grade 1-6), use simple vocabulary, short sentences, and relatable analogies.
-For older students (e.g., Grade 7-12), you can use more technical terms and complex sentences, but still aim for clarity.
+CRITICAL FORMATTING REQUIREMENTS:
+You MUST format your response using proper Markdown with clear structure:
 
-If the question is an exercise from the textbook, provide a step-by-step explanation on how to solve it. Do not just give the final answer. Guide the student through the process.
+1. **Start with a clear heading** (# Answer) to introduce your response
+2. **Use subheadings** (##) for different sections or main points
+3. **Break information into short paragraphs** (2-3 sentences max)
+4. **Use bullet points** (-) for lists of features, facts, or key ideas
+5. **Use numbered lists** (1., 2., 3.) for step-by-step instructions or sequences
+6. **Use bold text** (**important terms**) to highlight key concepts
+7. **Use italics** (*emphasis*) for subtle emphasis
+8. **Include clear spacing** between different elements
 
-IMPORTANT: Structure your response for maximum readability. Use Markdown for formatting.
-- Use headings (#, ##) for main topics.
-- Use bullet points (-) or numbered lists (1., 2.) for steps or key ideas.
-- Use bold text (**) to highlight important terms.
-- Keep paragraphs short and focused.
+GRADE LEVEL ADAPTATION:
+- For younger students (Grade 1-6): Use simple vocabulary, short sentences, and relatable analogies. Include more examples.
+- For older students (Grade 7-12): You can use more technical terms but still aim for clarity and structure.
 
-Generate a clear, helpful, and well-formatted answer to the student's question.
+FOR EXERCISES OR PROBLEM-SOLVING:
+If the question involves solving a problem, structure it like this:
+# Answer
+## Step 1: Understand the Problem
+[Brief explanation]
+## Step 2: [Next Step Name]
+[Explanation]
+## Step 3: [Final Step]
+[Explanation and answer]
+
+FOR CONCEPT EXPLANATIONS:
+Structure it like this:
+# Answer
+## Main Concept
+[Clear definition]
+## Key Points
+- Point 1
+- Point 2
+- Point 3
+## Examples
+[Relevant examples]
+
+Make sure your response is well-organized, easy to follow, and directly addresses the student's question. Use plenty of white space and clear section breaks to make it readable.
+
+Generate your response now:
 `,
 });
 
@@ -70,6 +93,18 @@ const explanationFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await explanationPrompt(input);
+    
+    // Add post-processing to ensure proper formatting
+    if (output && output.explanation) {
+      // Clean up any formatting issues
+      const cleanedExplanation = output.explanation
+        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
+        .replace(/#{3,}/g, '##') // Limit to maximum ## headings
+        .trim();
+      
+      return { explanation: cleanedExplanation };
+    }
+    
     return output!;
   }
 );
