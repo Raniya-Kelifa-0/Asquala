@@ -21,7 +21,7 @@ export type GenerateExplanationInput = z.infer<typeof GenerateExplanationInputSc
 const GenerateExplanationOutputSchema = z.object({
   explanation: z
     .string()
-    .describe('A helpful answer to the student\'s question, tailored to their grade level.'),
+    .describe('A helpful answer to the student\'s question, tailored to their grade level and well-formatted.'),
 });
 export type GenerateExplanationOutput = z.infer<
   typeof GenerateExplanationOutputSchema
@@ -52,7 +52,13 @@ For older students (e.g., Grade 7-12), you can use more technical terms and comp
 
 If the question is an exercise from the textbook, provide a step-by-step explanation on how to solve it. Do not just give the final answer. Guide the student through the process.
 
-Generate a clear and helpful answer to the student's question.
+IMPORTANT: Structure your response for maximum readability. Use Markdown for formatting.
+- Use headings (#, ##) for main topics.
+- Use bullet points (-) or numbered lists (1., 2.) for steps or key ideas.
+- Use bold text (**) to highlight important terms.
+- Keep paragraphs short and focused.
+
+Generate a clear, helpful, and well-formatted answer to the student's question.
 `,
 });
 
