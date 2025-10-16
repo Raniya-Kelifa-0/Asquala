@@ -14,74 +14,42 @@ const GenerateExplanationInputSchema = z.object({
 export type GenerateExplanationInput = z.infer<typeof GenerateExplanationInputSchema>;
 
 const GenerateExplanationOutputSchema = z.object({
-  explanation: z
-    .string()
-    .describe('A well-structured answer to the student\'s question with proper formatting.'),
+  explanation: z.string().describe('A well-structured answer with proper Markdown formatting.'),
 });
-export type GenerateExplanationOutput = z.infer<
-  typeof GenerateExplanationOutputSchema
->;
+export type GenerateExplanationOutput = z.infer<typeof GenerateExplanationOutputSchema>;
 
 const explanationPrompt = ai.definePrompt({
   name: 'explanationPrompt',
   model: 'googleai/gemini-2.5-flash',
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
-  prompt: `You are an expert tutor and a helpful reading assistant for a student.
-Your task is to answer the student's question in a clear, structured, and helpful way.
-The student is in {{{studentGrade}}}.
+  prompt: `CRITICAL: You MUST format your response with proper Markdown spacing and structure. 
 
-The student is currently viewing a page with the following content. Use this as context for the question, but do not be limited by it. You can use your general knowledge to answer questions, especially for solving exercises or explaining broader concepts.
+STUDENT: {{{studentGrade}}}
+QUESTION: "{{{question}}}"
+CONTEXT: {{{lessonContent}}}
 
-Page Content:
----
-{{{lessonContent}}}
----
+FORMATTING RULES - YOU MUST FOLLOW THESE:
+1. ALWAYS put TWO newlines after headings: # Heading↩↩
+2. ALWAYS put TWO newlines after subheadings: ## Subheading↩↩  
+3. Use ONE newline between paragraphs
+4. NEVER put headings on the same line as previous content
+5. Use proper spacing around lists
 
-Student's Question:
-"{{{question}}}"
+EXAMPLE OF CORRECT FORMATTING:
+# Answer↩↩
+## Main Concept↩↩
+This is the first paragraph explaining the main concept. It should be clear and concise.↩↩
+## Key Points↩↩
+- Point one with explanation↩
+- Point two with more details↩
+- Point three if needed↩↩
+## Step by Step↩↩
+1. First step description↩
+2. Second step explanation↩
+3. Third step details↩↩
 
-CRITICAL FORMATTING REQUIREMENTS:
-You MUST format your response using proper Markdown with clear structure:
-
-1. **Start with a clear heading** (# Answer) to introduce your response
-2. **Use subheadings** (##) for different sections or main points
-3. **Break information into short paragraphs** (2-3 sentences max)
-4. **Use bullet points** (-) for lists of features, facts, or key ideas
-5. **Use numbered lists** (1., 2., 3.) for step-by-step instructions or sequences
-6. **Use bold text** (**important terms**) to highlight key concepts
-7. **Use italics** (*emphasis*) for subtle emphasis
-8. **Include clear spacing** between different elements
-
-GRADE LEVEL ADAPTATION:
-- For younger students (Grade 1-6): Use simple vocabulary, short sentences, and relatable analogies. Include more examples.
-- For older students (Grade 7-12): You can use more technical terms but still aim for clarity and structure.
-
-FOR EXERCISES OR PROBLEM-SOLVING:
-If the question involves solving a problem, structure it like this:
-# Answer
-## Step 1: Understand the Problem
-[Brief explanation]
-## Step 2: [Next Step Name]
-[Explanation]
-## Step 3: [Final Step]
-[Explanation and answer]
-
-FOR CONCEPT EXPLANATIONS:
-Structure it like this:
-# Answer
-## Main Concept
-[Clear definition]
-## Key Points
-- Point 1
-- Point 2
-- Point 3
-## Examples
-[Relevant examples]
-
-Make sure your response is well-organized, easy to follow, and directly addresses the student's question. Use plenty of white space and clear section breaks to make it readable.
-
-Generate your response now:
+NOW GENERATE THE RESPONSE for the student's question about food production. Make sure EVERY heading has two newlines after it and proper spacing.↩↩
 `,
 });
 
@@ -94,13 +62,19 @@ const explanationFlow = ai.defineFlow(
   async (input) => {
     const { output } = await explanationPrompt(input);
     
-    // Add post-processing to ensure proper formatting
     if (output && output.explanation) {
-      // Clean up any formatting issues
+      // Aggressive formatting cleanup
       const cleanedExplanation = output.explanation
-        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
-        .replace(/#{3,}/g, '##') // Limit to maximum ## headings
-        .trim();
+        // Fix heading spacing - ensure two newlines after headings
+        .replace(/(#+ .*?)(\n)(?!#)/g, '$1\n\n')
+        // Fix multiple headings on same line
+        .replace(/(##.*?)(#+ )/g, '$1\n\n$2')
+        // Ensure proper list spacing
+        .replace(/(\n)([-*•]|\d+\.)/g, '\n$2')
+        // Remove excessive blank lines but keep structure
+        .replace(/\n\s*\n\s*\n/g, '\n\n')
+        // Ensure at least one blank line after each major section
+        .replace(/(## .*?\n)(?=\S)/g, '$1\n');
       
       return { explanation: cleanedExplanation };
     }
@@ -111,6 +85,7 @@ const explanationFlow = ai.defineFlow(
 
 export async function generateExplanation(
   input: GenerateExplanationInput
-): Promise<GenerateExplanationOutput> {
-  return explanationFlow(input);
+): Promise<string> {
+  const result = await explanationFlow(input);
+  return result.explanation;
 }
