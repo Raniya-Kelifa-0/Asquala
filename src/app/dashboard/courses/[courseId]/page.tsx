@@ -21,7 +21,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
   }
   
   const Icon = subjectIcons[course.category] || subjectIcons.Default;
-  const hasTextbook = course.title === 'Mathematics' && course.grade === 8;
+  const hasTextbook = (course.title === 'Mathematics' && course.grade === 8) || (course.title === 'Biology' && course.grade === 8);
   const textbookLink = `/dashboard/courses/${course.id}/textbook`;
 
 

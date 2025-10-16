@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from './ui/card';
 import * as pdfjsLib from 'pdfjs-dist';
 import { Input } from './ui/input';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -136,19 +136,28 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [isRendering, setIsRendering] = useState(false);
 
   useEffect(() => {
-    const textbookPath = `/textbooks/G8_Maths.pdf`;
-    const loadingTask = pdfjsLib.getDocument(textbookPath);
+    let textbookPath = '';
+    if (course.title === 'Mathematics' && course.grade === 8) {
+      textbookPath = '/textbooks/G8_Maths.pdf';
+    } else if (course.title === 'Biology' && course.grade === 8) {
+      textbookPath = '/textbooks/G8_Biology.pdf';
+    }
 
-    loadingTask.promise.then(loadedPdf => {
-      setPdf(loadedPdf);
-      setNumPages(loadedPdf.numPages);
-      setIsPdfLoading(false);
-    }).catch(error => {
-        console.error("Error loading PDF:", error);
-        toast({ title: "Failed to load textbook", description: "The PDF file could not be found or is corrupted.", variant: "destructive"});
+    if (textbookPath) {
+      const loadingTask = pdfjsLib.getDocument(textbookPath);
+      loadingTask.promise.then(loadedPdf => {
+        setPdf(loadedPdf);
+        setNumPages(loadedPdf.numPages);
         setIsPdfLoading(false);
-    });
-  }, [toast]);
+      }).catch(error => {
+          console.error("Error loading PDF:", error);
+          toast({ title: "Failed to load textbook", description: "The PDF file could not be found or is corrupted.", variant: "destructive"});
+          setIsPdfLoading(false);
+      });
+    } else {
+        setIsPdfLoading(false);
+    }
+  }, [course, toast]);
 
   const renderPage = useCallback(async (pageNum: number) => {
     if (!pdf) return;
@@ -249,7 +258,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <CardTitle>{course.title}</CardTitle>
                     <CardDescription>{lesson.title}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow relative p-0 flex justify-center items-center overflow-hidden bg-muted">
+                <CardContent className="flex-grow relative p-0 flex justify-center items-start overflow-hidden bg-muted">
                     {(isPdfLoading || isRendering) && (
                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
                             <Loader2 className="h-8 w-8 animate-spin" />
@@ -261,7 +270,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                         </div>
                     </ScrollArea>
                 </CardContent>
-                <div className="flex items-center justify-center gap-4 p-4 border-t">
+                {pdf && <CardFooter className="flex items-center justify-center gap-4 p-4 border-t">
                      <Button onClick={goToPrevPage} disabled={pageNumber <= 1 || isRendering}>
                         <ArrowLeft className="mr-2"/> Previous
                     </Button>
@@ -271,7 +280,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <Button onClick={goToNextPage} disabled={pageNumber >= numPages || isRendering}>
                         Next <ArrowRight className="ml-2"/>
                     </Button>
-                </div>
+                </CardFooter>}
             </Card>
         </div>
 
