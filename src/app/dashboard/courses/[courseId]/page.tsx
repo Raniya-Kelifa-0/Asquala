@@ -29,7 +29,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-        <div className="md:col-span-2 space-y-3">
+        <div id="course-header" className="md:col-span-2 space-y-3">
           <Badge variant="secondary">{course.category}</Badge>
           <h1 className="text-3xl md:text-4xl font-bold font-headline">{course.title}</h1>
           <p className="text-md md:text-lg text-muted-foreground">{course.description}</p>
@@ -39,7 +39,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
         </div>
       </div>
       
-      <Card>
+      <Card id="course-content-card">
         <CardHeader>
           <CardTitle>Course Content</CardTitle>
         </CardHeader>
@@ -47,6 +47,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
           <div className="space-y-4">
             {hasTextbook ? (
                 <Link
+                  id="course-textbook-link"
                   href={textbookLink}
                   className="block p-4 rounded-md transition-colors border hover:bg-accent/50"
                 >
@@ -71,7 +72,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
                 </div>
             )}
             {hasModelExams && (
-              <div className="mt-6">
+              <div id="course-model-exams-section" className="mt-6">
                 <h3 className="text-lg font-semibold mb-2 ml-1">Model Exams</h3>
                  <div className="space-y-2">
                     {course.modelExams?.map(exam => (

@@ -602,28 +602,28 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-  "/dashboard/courses/[^/]+$": [ 
+  "/dashboard/courses/[^/]+$": [
     {
       id: 'course-detail-header',
       title: 'Course Details',
       text: "You've entered a course page. This page shows the course description and provides links to all available learning materials.",
-      attachTo: { element: '.space-y-3', on: 'bottom' },
+      attachTo: { element: '#course-header', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'course-detail-content',
       title: 'Course Content',
       text: 'This card contains all the materials for the course, such as the main textbook and any available model exams.',
-      attachTo: { element: '.bg-card:has(> .p-6.pt-0)', on: 'top' },
+      attachTo: { element: '#course-content-card', on: 'top' },
       buttons: defaultButtons,
     },
     {
       id: 'course-detail-textbook',
       title: 'Student Textbook',
       text: 'Click here to open the official PDF textbook for this course. You can read it and even ask our AI for help!',
-      attachTo: { element: '.space-y-4 > a:first-child', on: 'bottom' },
+      attachTo: { element: '#course-textbook-link', on: 'bottom' },
       when: {
-        show: () => document.querySelector('.space-y-4 > a:first-child'),
+        show: () => document.querySelector('#course-textbook-link'),
       },
       buttons: defaultButtons,
     },
@@ -631,9 +631,9 @@ export const tourData: Record<string, TourStep[]> = {
       id: 'course-detail-exams',
       title: 'Model Exams',
       text: 'This section contains practice exams to help you prepare. Click to open one.',
-      attachTo: { element: '.mt-6', on: 'top' },
+      attachTo: { element: '#course-model-exams-section', on: 'top' },
       when: {
-        show: () => document.querySelector('.mt-6'),
+        show: () => document.querySelector('#course-model-exams-section'),
       },
       buttons: finalButton,
     },
@@ -940,5 +940,3 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
-
-    
