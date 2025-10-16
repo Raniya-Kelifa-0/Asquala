@@ -14,12 +14,10 @@ interface CourseCardProps {
 
 export function CourseCard({ course, progress, role = 'student' }: CourseCardProps) {
   const isTeacher = role === 'teacher';
-  // We'll use a consistent ID for the main textbook view page.
-  const lessonId = "textbook";
   
   const linkHref = isTeacher
     ? `/teacher/classes/${course.id}`
-    : `/dashboard/courses/${course.id}/${lessonId}`;
+    : `/dashboard/courses/${course.id}`;
   
   const getButtonText = () => {
     if (isTeacher) return 'View Class';
