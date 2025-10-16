@@ -638,7 +638,7 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-   "/dashboard/courses/[^/]+/(textbook|exams)": [ 
+   "/dashboard/courses/[^/]+/(textbook|exams)/[^/]+": [ 
      {
       id: 'lesson-view-welcome',
       title: 'Document Viewer',
