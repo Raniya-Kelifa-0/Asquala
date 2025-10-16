@@ -579,6 +579,81 @@ export const tourData: Record<string, TourStep[]> = {
     },
   ],
   // --- Student Tours ---
+  "/dashboard/courses": [
+     {
+      id: 'courses-welcome',
+      title: 'Your Courses',
+      text: "This is your course catalog. Let's explore how to find your subjects.",
+      attachTo: { element: '.space-y-8 > div:first-child', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'courses-search',
+      title: 'Search and Filter',
+      text: 'You can search for a specific course by name or filter the list by category using these controls.',
+      attachTo: { element: '.flex.flex-col.md\\:flex-row.gap-4', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'courses-card',
+      title: 'Course Card',
+      text: 'Each subject you are enrolled in is shown on a card like this. Click "Start Course" to view its content.',
+      attachTo: { element: '.grid .flex.h-full:first-child', on: 'bottom' },
+      buttons: finalButton,
+    },
+  ],
+  "/dashboard/courses/": [ // Matches /dashboard/courses/[courseId]
+    {
+      id: 'course-detail-header',
+      title: 'Course Content',
+      text: 'You\'ve entered a course page. Here you will find all the learning materials for this subject.',
+      attachTo: { element: '.space-y-3', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'course-detail-textbook',
+      title: 'Student Textbook',
+      text: 'Click here to open the official PDF textbook for this course. You can read it and even ask our AI for help!',
+      attachTo: { element: '.space-y-4 > a:first-child', on: 'bottom' },
+      when: {
+        show: () => document.querySelector('.space-y-4 > a:first-child'),
+      },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'course-detail-exams',
+      title: 'Model Exams',
+      text: 'This section contains practice exams to help you prepare. Click to open one.',
+      attachTo: { element: '.mt-6', on: 'top' },
+      when: {
+        show: () => document.querySelector('.mt-6'),
+      },
+      buttons: finalButton,
+    },
+  ],
+   "/dashboard/courses/": [ // Matches /dashboard/courses/[courseId]/[lessonId] & exams
+     {
+      id: 'lesson-view-welcome',
+      title: 'Document Viewer',
+      text: 'You are now viewing a document. This could be a textbook chapter or a model exam.',
+      attachTo: { element: '.lg\\:col-span-2.h-full.flex.flex-col', on: 'top' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'lesson-view-nav',
+      title: 'Page Navigation',
+      text: 'Use these buttons to move between pages in the document.',
+      attachTo: { element: '.flex.items-center.justify-center.gap-4.p-4.border-t', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'lesson-view-ai-helper',
+      title: 'AI Helper',
+      text: 'Stuck on a concept? Ask the AI Helper! You can ask for summaries, definitions, or examples related to the content on the current page.',
+      attachTo: { element: '.hidden.lg\\:flex.flex-col.h-full', on: 'left' },
+      buttons: finalButton,
+    },
+  ],
   "/dashboard/grades": [
      {
       id: 'grades-header',
@@ -858,3 +933,5 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
+
+    
