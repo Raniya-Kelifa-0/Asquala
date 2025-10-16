@@ -1390,6 +1390,14 @@ export const userProgress: UserProgress = {
 export let grades: Grade[] = [
   { userid: 'user-student-g8-2', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
   { userid: 'user-student-g8-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', courseTitle: 'Social Studies (History & Geography)', grade: 92, quarter: 'Quarter 1', percentage: '92%' },
+  { userid: 'user-student-g8-2', courseid: '47aac921-cd3c-4ae4-a0ce-339dc8d7f2f4', courseTitle: 'Biology', grade: 85, quarter: 'Quarter 1', percentage: '85%' },
+  { userid: 'user-student-g8-2', courseid: 'a2b55dd7-ee31-4ce0-8ec6-33cab4b112a5', courseTitle: 'Physics', grade: 78, quarter: 'Quarter 1', percentage: '78%' },
+  { userid: 'user-student-g8-2', courseid: '149e284d-90b0-45eb-adbb-6bacb14cbc83', courseTitle: 'Chemistry', grade: 82, quarter: 'Quarter 1', percentage: '82%' },
+  { userid: 'user-student-g8-2', courseid: 'e227b294-d9b2-4709-aabb-1aa3de74c708', courseTitle: 'English', grade: 90, quarter: 'Quarter 1', percentage: '90%' },
+  { userid: 'user-student-g8-2', courseid: '5b1def54-a5fc-4e20-95db-a45b78345599', courseTitle: 'Amharic', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
+  { userid: 'user-student-g8-2', courseid: 'bbb38435-7f61-49e8-8309-cb3e2e933ef4', courseTitle: 'Civics and Ethical Education', grade: 95, quarter: 'Quarter 1', percentage: '95%' },
+  { userid: 'user-student-g8-2', courseid: 'ac4a03f1-f87b-4f87-8b97-cde8f62d23e9', courseTitle: 'Performing & Visual Art', grade: 89, quarter: 'Quarter 1', percentage: '89%' },
+  { userid: 'user-student-g8-2', courseid: '6d9bf8d3-3dfa-48b6-9232-be9cd49d0e18', courseTitle: 'Health and Physical Education', grade: 93, quarter: 'Quarter 1', percentage: '93%' },
 ];
 
 export let assessments: Assessment[] = [
