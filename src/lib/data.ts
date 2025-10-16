@@ -1007,7 +1007,7 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Mathematics-8/600/400",
         "grade": 8,
         "lessons": [
-             { "id": "textbook", "title": "Unit 1: Rational Numbers", "pages": [
+             { "id": "textbook", "title": "Main Textbook", "pages": [
                 `UNIT 1: RATIONAL NUMBERS
 
                 1.1 Introduction to Rational Numbers
