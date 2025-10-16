@@ -2,7 +2,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { BookText, Calculator } from "lucide-react"
+import { BookText, Calculator, FileText } from "lucide-react"
 import { getCourseById } from "@/lib/data"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -23,6 +23,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
   const Icon = subjectIcons[course.category] || subjectIcons.Default;
   const hasTextbook = (course.title === 'Mathematics' && course.grade === 8) || (course.title === 'Biology' && course.grade === 8);
   const textbookLink = `/dashboard/courses/${course.id}/textbook`;
+  const hasModelExams = course.modelExams && course.modelExams.length > 0;
 
 
   return (
@@ -43,7 +44,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
           <CardTitle>Course Content</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
+          <div className="space-y-4">
             {hasTextbook ? (
                 <Link
                   href={textbookLink}
@@ -68,6 +69,35 @@ export default function CoursePage({ params }: { params: { courseId: string } })
                 <div className="p-8 text-center text-muted-foreground rounded-md border border-dashed">
                     <p>No textbook is available for this course yet. We are working on adding more materials.</p>
                 </div>
+            )}
+            {hasModelExams && (
+              <div className="mt-6">
+                <h3 className="text-lg font-semibold mb-2 ml-1">Model Exams</h3>
+                 <div className="space-y-2">
+                    {course.modelExams?.map(exam => (
+                         <Link
+                            key={exam.id}
+                            href={`/dashboard/courses/${course.id}/exams/${exam.id}`}
+                            className="block p-4 rounded-md transition-colors border hover:bg-accent/50"
+                        >
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <FileText className="h-6 w-6 text-primary flex-shrink-0" />
+                                    <div>
+                                    <p className="font-medium leading-tight">
+                                        {exam.title}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">Practice with this model exam to prepare.</p>
+                                    </div>
+                                </div>
+                                <Button variant="secondary" size="sm">
+                                    View Exam
+                                </Button>
+                            </div>
+                        </Link>
+                    ))}
+                 </div>
+              </div>
             )}
           </div>
         </CardContent>

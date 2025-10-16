@@ -17,6 +17,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.vers
 interface LessonViewProps {
   course: Course;
   lesson: Lesson;
+  documentType?: 'textbook' | 'exam';
 }
 
 interface ChatMessage {
@@ -77,8 +78,8 @@ const ChatInterface = ({
                         <Bot className="w-5 h-5"/>
                     </Avatar>
                     )}
-                    <div className={`rounded-lg p-3 max-w-sm text-sm ${
-                    message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background border whitespace-pre-wrap'
+                    <div className={`whitespace-pre-wrap rounded-lg p-3 max-w-sm text-sm ${
+                    message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background border'
                     }`}>
                         {message.content}
                     </div>
@@ -116,7 +117,7 @@ const ChatInterface = ({
 )
 
 
-export default function LessonView({ course, lesson }: LessonViewProps) {
+export default function LessonView({ course, lesson, documentType = 'textbook' }: LessonViewProps) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
   const { toast } = useToast();
@@ -136,28 +137,36 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [isRendering, setIsRendering] = useState(false);
 
   useEffect(() => {
-    let textbookPath = '';
-    if (course.title === 'Mathematics' && course.grade === 8) {
-      textbookPath = '/textbooks/G8_Maths.pdf';
-    } else if (course.title === 'Biology' && course.grade === 8) {
-      textbookPath = '/textbooks/G8_Biology.pdf';
+    let docPath = '';
+    if (documentType === 'textbook') {
+        if (course.title === 'Mathematics' && course.grade === 8) {
+            docPath = '/textbooks/G8_Maths.pdf';
+        } else if (course.title === 'Biology' && course.grade === 8) {
+            docPath = '/textbooks/G8_Biology.pdf';
+        }
+    } else if (documentType === 'exam') {
+        const examInfo = course.modelExams?.find(e => e.id === lesson.id);
+        if (examInfo) {
+            docPath = `/exams/${examInfo.file}`;
+        }
     }
 
-    if (textbookPath) {
-      const loadingTask = pdfjsLib.getDocument(textbookPath);
+
+    if (docPath) {
+      const loadingTask = pdfjsLib.getDocument(docPath);
       loadingTask.promise.then(loadedPdf => {
         setPdf(loadedPdf);
         setNumPages(loadedPdf.numPages);
         setIsPdfLoading(false);
       }).catch(error => {
           console.error("Error loading PDF:", error);
-          toast({ title: "Failed to load textbook", description: "The PDF file could not be found or is corrupted.", variant: "destructive"});
+          toast({ title: "Failed to load document", description: "The PDF file could not be found or is corrupted.", variant: "destructive"});
           setIsPdfLoading(false);
       });
     } else {
         setIsPdfLoading(false);
     }
-  }, [course, toast]);
+  }, [course, lesson, documentType, toast]);
 
   const renderPage = useCallback(async (pageNum: number) => {
     if (!pdf) return;

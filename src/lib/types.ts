@@ -6,6 +6,12 @@ export type Lesson = {
   content?: string; // Keep for backward compatibility if needed elsewhere
 };
 
+export type ModelExam = {
+  id: string;
+  title: string;
+  file: string; // e.g., "G8_Math_Model_Exam.pdf"
+};
+
 export type Course = {
   id: string;
   title: string;
@@ -14,6 +20,7 @@ export type Course = {
   lessons: Lesson[];
   image: string;
   grade?: string | number;
+  modelExams?: ModelExam[];
 };
 
 export type User = {

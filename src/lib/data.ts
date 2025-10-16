@@ -51,7 +51,7 @@ const teachers: User[] = [
     name: 'Solomon Girma', 
     email: 's.girma@asquala.edu', 
     username: 's.girma',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Solomon%20Girma', 
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Solomon%20Girma', _
     role: 'teacher',
     teacherid: 'T-002',
     subjects: ['Computer Science', 'Mathematics'],
@@ -421,7 +421,9 @@ export const courses: Course[] = [
         "category": "Core Subject",
         "image": "https://picsum.photos/seed/Biology-8/600/400",
         "grade": 8,
-        "lessons": []
+        "lessons": [
+             { "id": "textbook", "title": "Main Textbook", "pages": ["Page 1 content here", "Page 2 content here"] }
+        ]
     },
     {
         "id": "bd17ff2c-13d6-4bea-b0af-e4cb63c66b86",
@@ -1064,6 +1066,9 @@ export const courses: Course[] = [
                 Solution:
                 (3/4) / (2/5) = (3/4) * (5/2) = (3 * 5) / (4 * 2) = 15/8.`
              ] }
+        ],
+        "modelExams": [
+            { "id": "g8_math_model_1", "title": "Grade 8 Math Model Exam", "file": "G8_Math_Model_Exam.pdf" }
         ]
     },
     {
