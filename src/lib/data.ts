@@ -51,7 +51,7 @@ const teachers: User[] = [
     name: 'Solomon Girma', 
     email: 's.girma@asquala.edu', 
     username: 's.girma',
-    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Solomon%20Girma', _
+    avatarurl: 'https://api.dicebear.com/8.x/micah/svg?seed=Solomon%20Girma',
     role: 'teacher',
     teacherid: 'T-002',
     subjects: ['Computer Science', 'Mathematics'],
