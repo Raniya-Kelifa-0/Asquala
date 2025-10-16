@@ -137,7 +137,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   
 
   useEffect(() => {
-    const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
+    const textbookPath = `/textbooks/G8_Maths.pdf`;
     const loadingTask = pdfjsLib.getDocument(textbookPath);
 
     loadingTask.promise.then(loadedPdf => {
@@ -152,8 +152,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   }, [toast]);
 
   const renderPage = useCallback(async (pageNum: number) => {
-    if (!pdf) return;
-    if (isRendering) return;
+    if (!pdf || isRendering) return;
 
     if (renderTask.current) {
         renderTask.current.cancel();
@@ -165,7 +164,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     try {
       const page = await pdf.getPage(pageNum);
       
-      const viewport = page.getViewport({ scale: 2 }); // Increased scale for better quality
+      const viewport = page.getViewport({ scale: 1.5 });
       const canvas = canvasRef.current;
       if (canvas) {
         const context = canvas.getContext('2d')!;
@@ -194,7 +193,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
       setIsRendering(false);
       renderTask.current = null;
     }
-  }, [pdf]);
+  }, [pdf, isRendering]);
 
   useEffect(() => {
     if (pdf) {
@@ -252,14 +251,14 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <CardTitle>{course.title}</CardTitle>
                     <CardDescription>{lesson.title}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow relative p-0 flex justify-center items-start overflow-hidden">
+                <CardContent className="flex-grow relative p-0 flex justify-start items-start overflow-hidden">
                     {isPdfLoading && (
                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
                             <Loader2 className="h-8 w-8 animate-spin" />
                         </div>
                     )}
                     <ScrollArea className="h-full w-full">
-                        <div className="p-4">
+                        <div className="p-4 bg-muted">
                            <canvas ref={canvasRef} className="shadow-lg mx-auto"></canvas>
                         </div>
                     </ScrollArea>
@@ -319,3 +318,5 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
     </div>
   );
 }
+
+    
