@@ -1067,7 +1067,7 @@ export const courses: Course[] = [
                 (3/4) / (2/5) = (3/4) * (5/2) = (3 * 5) / (4 * 2) = 15/8.`
              ] }
         ],
-        "modelExams": [
+        modelExams: [
             { "id": "g8_math_model_1", "title": "Grade 8 Math Model Exam", "file": "model_maths.pdf" }
         ]
     },
@@ -1388,6 +1388,7 @@ export const userProgress: UserProgress = {
 
 // --- GRADES & QUIZZES ---
 export let grades: Grade[] = [
+  // Quarter 1 for Dawit Lemma
   { userid: 'user-student-g8-2', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
   { userid: 'user-student-g8-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', courseTitle: 'Social Studies (History & Geography)', grade: 92, quarter: 'Quarter 1', percentage: '92%' },
   { userid: 'user-student-g8-2', courseid: '47aac921-cd3c-4ae4-a0ce-339dc8d7f2f4', courseTitle: 'Biology', grade: 85, quarter: 'Quarter 1', percentage: '85%' },
@@ -1398,6 +1399,18 @@ export let grades: Grade[] = [
   { userid: 'user-student-g8-2', courseid: 'bbb38435-7f61-49e8-8309-cb3e2e933ef4', courseTitle: 'Civics and Ethical Education', grade: 95, quarter: 'Quarter 1', percentage: '95%' },
   { userid: 'user-student-g8-2', courseid: 'ac4a03f1-f87b-4f87-8b97-cde8f62d23e9', courseTitle: 'Performing & Visual Art', grade: 89, quarter: 'Quarter 1', percentage: '89%' },
   { userid: 'user-student-g8-2', courseid: '6d9bf8d3-3dfa-48b6-9232-be9cd49d0e18', courseTitle: 'Health and Physical Education', grade: 93, quarter: 'Quarter 1', percentage: '93%' },
+
+  // Quarter 2 for Dawit Lemma
+  { userid: 'user-student-g8-2', courseid: 'dd51fe7b-cc9c-4d23-b803-284468778cd5', courseTitle: 'Mathematics', grade: 90, quarter: 'Quarter 2', percentage: '90%' },
+  { userid: 'user-student-g8-2', courseid: '06f6d758-1832-43d6-a0a8-bf0c663d7330', courseTitle: 'Social Studies (History & Geography)', grade: 89, quarter: 'Quarter 2', percentage: '89%' },
+  { userid: 'user-student-g8-2', courseid: '47aac921-cd3c-4ae4-a0ce-339dc8d7f2f4', courseTitle: 'Biology', grade: 87, quarter: 'Quarter 2', percentage: '87%' },
+  { userid: 'user-student-g8-2', courseid: 'a2b55dd7-ee31-4ce0-8ec6-33cab4b112a5', courseTitle: 'Physics', grade: 81, quarter: 'Quarter 2', percentage: '81%' },
+  { userid: 'user-student-g8-2', courseid: '149e284d-90b0-45eb-adbb-6bacb14cbc83', courseTitle: 'Chemistry', grade: 84, quarter: 'Quarter 2', percentage: '84%' },
+  { userid: 'user-student-g8-2', courseid: 'e227b294-d9b2-4709-aabb-1aa3de74c708', courseTitle: 'English', grade: 91, quarter: 'Quarter 2', percentage: '91%' },
+  { userid: 'user-student-g8-2', courseid: '5b1def54-a5fc-4e20-95db-a45b78345599', courseTitle: 'Amharic', grade: 86, quarter: 'Quarter 2', percentage: '86%' },
+  { userid: 'user-student-g8-2', courseid: 'bbb38435-7f61-49e8-8309-cb3e2e933ef4', courseTitle: 'Civics and Ethical Education', grade: 93, quarter: 'Quarter 2', percentage: '93%' },
+  { userid: 'user-student-g8-2', courseid: 'ac4a03f1-f87b-4f87-8b97-cde8f62d23e9', courseTitle: 'Performing & Visual Art', grade: 92, quarter: 'Quarter 2', percentage: '92%' },
+  { userid: 'user-student-g8-2', courseid: '6d9bf8d3-3dfa-48b6-9232-be9cd49d0e18', courseTitle: 'Health and Physical Education', grade: 95, quarter: 'Quarter 2', percentage: '95%' },
 ];
 
 export let assessments: Assessment[] = [
@@ -1451,7 +1464,12 @@ export let studentAssessments: StudentAssessment[] = [
     { student_assessment_id: 'sa-23', userid: 'user-student-g10-2', assessment_id: 'asm-bio-g10-q1-2', student_score: 55 },
 ];
 
-export const reportCardStatus: ReportCardStatus = { 'Quarter 1': true, 'Quarter 2': false };
+export const reportCardStatus: ReportCardStatus = { 
+  'Quarter 1': true, 
+  'Quarter 2': true,
+  'Quarter 3': false,
+  'Quarter 4': false
+};
 
 export const quizzes: Quiz[] = [
   { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
@@ -1502,3 +1520,4 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
