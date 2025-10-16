@@ -602,13 +602,20 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-  "/dashboard/courses/": [ // Matches /dashboard/courses/[courseId]
+  "/dashboard/courses/[^/]+$": [ 
     {
       id: 'course-detail-header',
-      title: 'Course Content',
-      text: 'You\'ve entered a course page. Here you will find all the learning materials for this subject.',
+      title: 'Course Details',
+      text: "You've entered a course page. This page shows the course description and provides links to all available learning materials.",
       attachTo: { element: '.space-y-3', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'course-detail-content',
+      title: 'Course Content',
+      text: 'This card contains all the materials for the course, such as the main textbook and any available model exams.',
+      attachTo: { element: '.bg-card:has(> .p-6.pt-0)', on: 'top' },
+      buttons: defaultButtons,
     },
     {
       id: 'course-detail-textbook',
@@ -631,7 +638,7 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-   "/dashboard/courses/": [ // Matches /dashboard/courses/[courseId]/[lessonId] & exams
+   "/dashboard/courses/[^/]+/(textbook|exams)": [ 
      {
       id: 'lesson-view-welcome',
       title: 'Document Viewer',
