@@ -2,14 +2,13 @@
 'use client';
 
 import { useState, useTransition, useEffect, useCallback, useRef } from 'react';
-import { Sparkles, Loader2, ArrowLeft, ArrowRight, Bot, PanelLeft } from 'lucide-react';
+import { Sparkles, Loader2, ArrowLeft, ArrowRight, Bot, PanelLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import * as pdfjsLib from 'pdfjs-dist';
 import { Input } from './ui/input';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -32,7 +31,8 @@ const ChatInterface = ({
     handleAskQuestion,
     isGenerating,
     currentUser,
-    pageNumber
+    pageNumber,
+    onClose,
 }: {
     chatHistory: ChatMessage[],
     userQuestion: string,
@@ -40,19 +40,25 @@ const ChatInterface = ({
     handleAskQuestion: (e: React.FormEvent) => void,
     isGenerating: boolean,
     currentUser: User | null,
-    pageNumber: number
+    pageNumber: number,
+    onClose?: () => void,
 }) => (
     <>
-        <SheetHeader className="p-6">
-          <SheetTitle className="flex items-center gap-2 font-headline">
+        <div className="p-6 border-b relative">
+          <h2 className="text-lg font-semibold flex items-center gap-2 font-headline">
             <Bot className="h-6 w-6 text-primary" />
             AI Helper for Page {pageNumber}
-          </SheetTitle>
-          <SheetDescription>
+          </h2>
+          <p className="text-sm text-muted-foreground">
             Ask a question about the content on this page.
-          </SheetDescription>
-        </SheetHeader>
-        <ScrollArea className="flex-grow p-6 border-y">
+          </p>
+          {onClose && (
+            <Button variant="ghost" size="icon" className="absolute top-4 right-4" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        <ScrollArea className="flex-grow p-6">
             <div className="space-y-4">
                 {chatHistory.length === 0 && (
                 <div className="text-center text-muted-foreground p-8">
@@ -95,7 +101,7 @@ const ChatInterface = ({
                 )}
             </div>
         </ScrollArea>
-        <SheetFooter className="p-4">
+        <div className="p-4 border-t">
             <form onSubmit={handleAskQuestion} className="flex w-full gap-2">
             <Input
                 placeholder="Ask a question..."
@@ -105,7 +111,7 @@ const ChatInterface = ({
             />
             <Button type="submit" disabled={isGenerating || !userQuestion.trim()}>Send</Button>
         </form>
-        </SheetFooter>
+        </div>
     </>
 )
 
@@ -125,6 +131,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
   const [userQuestion, setUserQuestion] = useState("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mobileDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const textbookPath = `/textbooks/Grade 8_Mathematics_Textbook.pdf`;
@@ -270,26 +277,27 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
 
         {/* AI Helper Trigger for Mobile */}
         <div className="lg:hidden fixed bottom-4 right-4 z-50">
-             <Sheet>
-                <SheetTrigger asChild>
-                    <Button size="lg" className="rounded-full shadow-lg">
-                        <Bot className="mr-2 h-5 w-5" />
-                        AI Helper
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="bottom" className="h-[80vh] flex flex-col p-0">
-                     <ChatInterface 
-                        chatHistory={chatHistory}
-                        userQuestion={userQuestion}
-                        setUserQuestion={setUserQuestion}
-                        handleAskQuestion={handleAskQuestion}
-                        isGenerating={isGenerating}
-                        currentUser={currentUser}
-                        pageNumber={pageNumber}
-                    />
-                </SheetContent>
-            </Sheet>
+             <Button size="lg" className="rounded-full shadow-lg" onClick={() => mobileDialogRef.current?.showModal()}>
+                <Bot className="mr-2 h-5 w-5" />
+                AI Helper
+            </Button>
         </div>
+
+        {/* AI Helper Dialog for Mobile */}
+        <dialog ref={mobileDialogRef} className="lg:hidden fixed bottom-0 m-0 w-full h-[80vh] bg-background rounded-t-lg shadow-lg p-0 open:animate-in open:slide-in-from-bottom-full close:animate-out close:slide-out-to-bottom-full transition-all duration-500">
+             <div className="flex flex-col h-full">
+                <ChatInterface 
+                    chatHistory={chatHistory}
+                    userQuestion={userQuestion}
+                    setUserQuestion={setUserQuestion}
+                    handleAskQuestion={handleAskQuestion}
+                    isGenerating={isGenerating}
+                    currentUser={currentUser}
+                    pageNumber={pageNumber}
+                    onClose={() => mobileDialogRef.current?.close()}
+                />
+             </div>
+        </dialog>
     </div>
   );
 }
