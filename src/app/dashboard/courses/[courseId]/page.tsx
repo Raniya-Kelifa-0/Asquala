@@ -66,7 +66,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
                 </Link>
             ) : (
                 <div className="p-8 text-center text-muted-foreground rounded-md border border-dashed">
-                    <p>No textbook is available for this course yet.</p>
+                    <p>No textbook is available for this course yet. We are working on adding more materials.</p>
                 </div>
             )}
           </div>
