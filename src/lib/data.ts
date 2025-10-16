@@ -422,7 +422,7 @@ export const courses: Course[] = [
         "image": "https://picsum.photos/seed/Biology-8/600/400",
         "grade": 8,
         "lessons": [
-             { "id": "textbook", "title": "Main Textbook", "pages": ["Page 1 content here", "Page 2 content here"] }
+             { "id": "textbook", "title": "Main Textbook", "pages": ["# The Importance of Food Production\n\n## Where Does Our Food Come From?\n\nFood production is basically everything involved in getting the food we eat from where it's grown or raised to our plates. It starts with **living things**, like plants and animals, because that's where all our food comes from.\n\nThink about it: farmers grow crops like corn, wheat, fruits, and vegetables (these are plants!). They also raise animals like cows for milk and meat, chickens for eggs and meat, and so on.\n\nThese processes of growing plants and raising animals are the first big steps in food production.\n\n## From Farm to Table\n\nBut it doesn't stop there! After food is harvested or animals are ready, it often goes through **processing** (like turning wheat into flour or milk into cheese), then it needs to be **transported** to stores, and finally, **stored** properly so it doesn't spoil.\n\n## The Role of Biology\n\nThis is where **biology** comes in! Biology is the study of living things, and it helps us understand:\n\n*   **How to grow more food:** Biologists help farmers understand how to make plants grow bigger and healthier, and how to keep animals healthy and productive.\n*   **What's in our food:** They study the nutrients in food to make sure we're getting what we need.\n*   **Keeping food fresh and safe:** Biologists figure out the best ways to process, transport, and store food so it stays good to eat and doesn't get contaminated with harmful bacteria.\n\nSo, in short, food production is the whole journey of food from the farm to our table, and biology plays a super important role in making sure we have enough healthy, safe food to eat!"] }
         ]
     },
     {
@@ -1068,7 +1068,7 @@ export const courses: Course[] = [
              ] }
         ],
         "modelExams": [
-            { "id": "g8_math_model_1", "title": "Grade 8 Math Model Exam", "file": "G8_Math_Model_Exam.pdf" }
+            { "id": "g8_math_model_1", "title": "Grade 8 Math Model Exam", "file": "model_maths.pdf" }
         ]
     },
     {
@@ -1492,3 +1492,5 @@ export let messages: Message[] = [
 // --- HELPERS ---
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
+
+    

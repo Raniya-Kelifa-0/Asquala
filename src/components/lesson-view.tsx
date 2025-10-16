@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useTransition, useEffect, useCallback, useRef } from 'react';
@@ -147,7 +148,7 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
     } else if (documentType === 'exam') {
         const examInfo = course.modelExams?.find(e => e.id === lesson.id);
         if (examInfo) {
-            docPath = `/exams/${examInfo.file}`;
+            docPath = `/Exams/${examInfo.file}`;
         }
     }
 
@@ -334,3 +335,5 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
     </div>
   );
 }
+
+    
