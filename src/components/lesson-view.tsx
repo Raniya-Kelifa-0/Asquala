@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Lesson, Course, User } from '@/lib/types';
 import { generateExplanation } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import * as pdfjsLib from 'pdfjs-dist';
 import { Input } from './ui/input';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -44,7 +44,7 @@ const ChatInterface = ({
     onClose?: () => void,
 }) => (
     <>
-        <div className="p-6 border-b relative">
+         <div className="p-6 border-b relative">
           <h2 className="text-lg font-semibold flex items-center gap-2 font-headline">
             <Bot className="h-6 w-6 text-primary" />
             AI Helper for Page {pageNumber}
@@ -248,7 +248,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <CardTitle>{course.title}</CardTitle>
                     <CardDescription>{lesson.title}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow relative p-2 flex items-center justify-center">
+                <CardContent className="flex-grow relative p-0 overflow-hidden">
                     {isPdfLoading && (
                         <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
                             <Loader2 className="h-8 w-8 animate-spin" />
@@ -256,11 +256,11 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     )}
                     <ScrollArea className="h-full w-full">
                         <div className="w-full flex justify-center p-4">
-                            <canvas ref={canvasRef}></canvas>
+                            <canvas ref={canvasRef} className="shadow-lg"></canvas>
                         </div>
                     </ScrollArea>
                 </CardContent>
-                <CardFooter className="flex items-center justify-center gap-4">
+                <div className="flex items-center justify-center gap-4 border-t p-4">
                      <Button onClick={goToPrevPage} disabled={pageNumber <= 1 || isRendering}>
                         <ArrowLeft className="mr-2"/> Previous
                     </Button>
@@ -270,7 +270,7 @@ export default function LessonView({ course, lesson }: LessonViewProps) {
                     <Button onClick={goToNextPage} disabled={pageNumber >= numPages || isRendering}>
                         Next <ArrowRight className="ml-2"/>
                     </Button>
-                </CardFooter>
+                </div>
             </Card>
         </div>
 
