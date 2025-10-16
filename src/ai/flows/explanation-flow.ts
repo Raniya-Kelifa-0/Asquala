@@ -21,7 +21,7 @@ export type GenerateExplanationInput = z.infer<typeof GenerateExplanationInputSc
 const GenerateExplanationOutputSchema = z.object({
   explanation: z
     .string()
-    .describe('A helpful answer to the student\'s question, tailored to their grade level and based only on the provided text.'),
+    .describe('A helpful answer to the student\'s question, tailored to their grade level.'),
 });
 export type GenerateExplanationOutput = z.infer<
   typeof GenerateExplanationOutputSchema
@@ -32,11 +32,11 @@ const explanationPrompt = ai.definePrompt({
   model: 'googleai/gemini-2.5-flash',
   input: { schema: GenerateExplanationInputSchema },
   output: { schema: GenerateExplanationOutputSchema },
-  prompt: `You are a helpful reading assistant chatbot for a student.
-Your task is to answer the student's question based *ONLY* on the provided page content.
+  prompt: `You are an expert tutor and a helpful reading assistant for a student.
+Your task is to answer the student's question in a clear and helpful way.
 The student is in {{{studentGrade}}}.
 
-If the answer to the question is not in the provided page content, you MUST state that you cannot answer based on the text. Do not make up information.
+The student is currently viewing a page with the following content. Use this as context for the question, but do not be limited by it. You can use your general knowledge to answer questions, especially for solving exercises or explaining broader concepts.
 
 Page Content:
 ---
@@ -49,6 +49,8 @@ Student's Question:
 You MUST adapt your answer to be suitable for the student's grade level.
 For younger students (e.g., Grade 1-6), use simple vocabulary, short sentences, and relatable analogies.
 For older students (e.g., Grade 7-12), you can use more technical terms and complex sentences, but still aim for clarity.
+
+If the question is an exercise from the textbook, provide a step-by-step explanation on how to solve it. Do not just give the final answer. Guide the student through the process.
 
 Generate a clear and helpful answer to the student's question.
 `,
