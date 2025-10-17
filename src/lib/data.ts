@@ -1494,15 +1494,6 @@ export const quizzes: Quiz[] = [
     quarter: 'Quarter 1', 
     type: 'Practice Test' 
   },
-  { 
-    id: 'q4', 
-    title: 'Verb Conjugation', 
-    courseTitle: 'Amharic', 
-    dueDate: new Date('2024-12-08'), 
-    questions: [], 
-    quarter: 'Quarter 2', 
-    type: 'Quiz' 
-  },
 ];
 
 // --- EXAMS & ANNOUNCEMENTS ---
@@ -1548,3 +1539,4 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
