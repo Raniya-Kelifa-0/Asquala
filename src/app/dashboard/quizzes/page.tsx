@@ -1,4 +1,6 @@
+
 "use client"
+import Link from "next/link";
 import { quizzes } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,7 +9,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Accordion,
@@ -70,7 +71,7 @@ export default function QuizzesPage() {
                                             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                                                 <div className="flex items-center">
                                                     <HelpCircle className="mr-1.5 h-3 w-3" />
-                                                    <span>{quiz.questions} questions</span>
+                                                    <span>{quiz.questions.length} questions</span>
                                                 </div>
                                                 <div className="flex items-center">
                                                     <Clock className="mr-1.5 h-3 w-3" />
@@ -78,7 +79,9 @@ export default function QuizzesPage() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <Button size="sm" className="w-full sm:w-auto">Start</Button>
+                                        <Button size="sm" className="w-full sm:w-auto" asChild>
+                                          <Link href={`/dashboard/quizzes/${quiz.id}`}>Start</Link>
+                                        </Button>
                                     </div>
                                 ))}
                             </CardContent>

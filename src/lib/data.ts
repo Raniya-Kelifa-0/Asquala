@@ -1472,9 +1472,37 @@ export const reportCardStatus: ReportCardStatus = {
 };
 
 export const quizzes: Quiz[] = [
-  { id: 'q1', title: 'Chapter 1 Review', courseTitle: 'Mathematics', dueDate: new Date('2024-09-15'), questions: 15, quarter: 'Quarter 1', type: 'Quiz' },
-  { id: 'q2', title: 'Grammar Practice', courseTitle: 'English', dueDate: new Date('2024-09-20'), questions: 20, quarter: 'Quarter 1', type: 'Practice Test' },
-  { id: 'q4', title: 'Verb Conjugation', courseTitle: 'Amharic', dueDate: new Date('2024-11-10'), questions: 15, quarter: 'Quarter 2', type: 'Quiz' },
+  { 
+    id: 'q1', 
+    title: 'Chapter 1 Review', 
+    courseTitle: 'Mathematics', 
+    dueDate: new Date('2024-12-05'), 
+    questions: [
+        { id: 'q1-1', questionText: "What is 2 + 2?", options: ["3", "4", "5", "6"], correctAnswer: "4" },
+        { id: 'q1-2', questionText: "What is the capital of Ethiopia?", options: ["Addis Ababa", "Nairobi", "Cairo", "Lagos"], correctAnswer: "Addis Ababa" },
+        { id: 'q1-3', questionText: "Solve for x: 3x = 9", options: ["1", "2", "3", "4"], correctAnswer: "3" },
+    ],
+    quarter: 'Quarter 1', 
+    type: 'Quiz' 
+  },
+  { 
+    id: 'q2', 
+    title: 'Grammar Practice', 
+    courseTitle: 'English', 
+    dueDate: new Date('2024-12-10'), 
+    questions: [], 
+    quarter: 'Quarter 1', 
+    type: 'Practice Test' 
+  },
+  { 
+    id: 'q4', 
+    title: 'Verb Conjugation', 
+    courseTitle: 'Amharic', 
+    dueDate: new Date('2024-12-08'), 
+    questions: [], 
+    quarter: 'Quarter 2', 
+    type: 'Quiz' 
+  },
 ];
 
 // --- EXAMS & ANNOUNCEMENTS ---
@@ -1520,4 +1548,3 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
-

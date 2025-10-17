@@ -67,12 +67,19 @@ export type ReportCardStatus = {
   [quarter: string]: boolean;
 };
 
+export type QuizQuestion = {
+  id: string;
+  questionText: string;
+  options: string[];
+  correctAnswer: string;
+};
+
 export type Quiz = {
   id: string;
   title: string;
   courseTitle: string;
   dueDate: Date;
-  questions: number;
+  questions: QuizQuestion[];
   quarter: string;
   type: 'Quiz' | 'Practice Test';
 };
