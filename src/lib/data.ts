@@ -1490,7 +1490,11 @@ export const quizzes: Quiz[] = [
     title: 'Grammar Practice', 
     courseTitle: 'English', 
     dueDate: new Date('2024-12-10'), 
-    questions: [], 
+    questions: [
+        { id: 'q2-1', questionText: "Choose the correct verb form: The dogs ___ loudly.", options: ["barks", "bark"], correctAnswer: "bark" },
+        { id: 'q2-2', questionText: "Which sentence is grammatically correct?", options: ["She go to school.", "She goes to school."], correctAnswer: "She goes to school." },
+        { id: 'q2-3', questionText: "Identify the noun in the following sentence: 'The sun shines brightly.'", options: ["sun", "shines", "brightly"], correctAnswer: "sun" },
+    ],
     quarter: 'Quarter 1', 
     type: 'Practice Test' 
   },
@@ -1539,4 +1543,5 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
 
