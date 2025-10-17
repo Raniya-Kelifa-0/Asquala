@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import { quizzes } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -20,9 +20,11 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Confetti } from '@/components/ui/confetti';
 
-export default function QuizPage({ params }: { params: { quizId: string } }) {
+export default function QuizPage() {
   const router = useRouter();
-  const quiz = quizzes.find((q) => q.id === params.quizId);
+  const params = useParams();
+  const quizId = params.quizId as string;
+  const quiz = quizzes.find((q) => q.id === quizId);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
