@@ -108,7 +108,7 @@ export default function GradesPage() {
                 </TableHeader>
                 <TableBody>
                     {gradesForSelectedQuarter.length > 0 ? gradesForSelectedQuarter.map((grade) => (
-                    <TableRow key={grade.courseId}>
+                    <TableRow key={`${grade.courseid}-${grade.quarter}`}>
                         <TableCell className="font-medium">{grade.courseTitle}</TableCell>
                         <TableCell className="text-right">
                         <Badge className={cn("text-white w-12 justify-center", getGradeColor(grade.grade))}>{grade.grade}</Badge>
