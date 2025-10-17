@@ -18,7 +18,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import Confetti from 'react-dom-confetti';
+import { Confetti } from '@/components/ui/confetti';
 
 export default function QuizPage({ params }: { params: { quizId: string } }) {
   const router = useRouter();
@@ -56,13 +56,7 @@ export default function QuizPage({ params }: { params: { quizId: string } }) {
   if (isFinished) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] gap-6">
-        <Confetti active={isFinished} config={{
-          angle: 90,
-          spread: 360,
-          startVelocity: 40,
-          elementCount: 100,
-          decay: 0.9,
-        }}/>
+        {isFinished && <Confetti />}
         <Card className="w-full max-w-2xl text-center shadow-lg">
           <CardHeader>
             <CardTitle className="text-3xl font-bold font-headline">Quiz Completed!</CardTitle>
@@ -162,4 +156,3 @@ export default function QuizPage({ params }: { params: { quizId: string } }) {
     </div>
   );
 }
-
