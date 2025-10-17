@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Confetti } from '@/components/ui/confetti';
 import { useToast } from '@/hooks/use-toast';
-import { generateExplanation } from '@/lib/actions';
+import { generateExplanation } from '@/ai/flows/explanation-flow';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -44,12 +44,12 @@ const QuizResult = ({ quiz, selectedAnswers, onRestart }: { quiz: any, selectedA
     setExplanation('');
 
     try {
-      const generatedExplanation = await generateExplanation({
+      const result = await generateExplanation({
         lessonContent: `Question: "${question.questionText}"\nOptions: ${question.options.join(', ')}\nCorrect Answer: ${question.correctAnswer}`,
         studentGrade: 'Grade 8', // This should be dynamic in a real app
         question: `Why is the answer to "${question.questionText}" not "${selectedAnswers[question.id]}" but rather "${question.correctAnswer}"? Explain it to me like I'm a student.`,
       });
-      setExplanation(generatedExplanation);
+      setExplanation(result.explanation);
     } catch (error) {
       toast({
         title: 'Error generating explanation',
@@ -177,7 +177,7 @@ const Timer = ({ duration, onTimeUp }: { duration: number, onTimeUp: () => void 
     const seconds = timeLeft % 60;
 
     return (
-        <div className="flex items-center gap-2 font-medium text-destructive">
+        <div className="flex items-center gap-2 font-medium text-muted-foreground">
             <TimerIcon className="h-5 w-5" />
             <span>
                 {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
