@@ -1474,9 +1474,9 @@ export const reportCardStatus: ReportCardStatus = {
 export const quizzes: Quiz[] = [
   { 
     id: 'q1', 
-    title: 'Chapter 1 Review', 
+    title: 'Mathematics Midterm', 
     courseTitle: 'Mathematics', 
-    dueDate: new Date('2024-12-05'), 
+    dueDate: new Date('2024-11-25'), 
     questions: [
         { id: 'q1-1', questionText: "What is 2 + 2?", options: ["3", "4", "5", "6"], correctAnswer: "4" },
         { id: 'q1-2', questionText: "What is the capital of Ethiopia?", options: ["Addis Ababa", "Nairobi", "Cairo", "Lagos"], correctAnswer: "Addis Ababa" },
@@ -1554,6 +1554,7 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
 
 
 
