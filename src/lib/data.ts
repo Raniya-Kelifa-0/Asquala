@@ -1491,9 +1491,11 @@ export const quizzes: Quiz[] = [
     courseTitle: 'English', 
     dueDate: new Date('2024-12-10'), 
     questions: [
-        { id: 'q2-1', questionText: "Choose the correct verb form: The dogs ___ loudly.", options: ["barks", "bark"], correctAnswer: "bark" },
+        { id: 'q2-1', questionText: "Choose the correct verb form: 'The dogs ___ loudly.'", options: ["barks", "bark"], correctAnswer: "bark" },
         { id: 'q2-2', questionText: "Which sentence is grammatically correct?", options: ["She go to school.", "She goes to school."], correctAnswer: "She goes to school." },
-        { id: 'q2-3', questionText: "Identify the noun in the following sentence: 'The sun shines brightly.'", options: ["sun", "shines", "brightly"], correctAnswer: "sun" },
+        { id: 'q2-3', questionText: "Identify the noun in the sentence: 'The sun shines brightly.'", options: ["sun", "shines", "brightly"], correctAnswer: "sun" },
+        { id: 'q2-4', questionText: "What is the plural of 'child'?", options: ["childs", "children", "childes"], correctAnswer: "children" },
+        { id: 'q2-5', questionText: "Select the correct pronoun: 'Give the book to ___.'", options: ["I", "me"], correctAnswer: "me" }
     ],
     quarter: 'Quarter 1', 
     type: 'Practice Test' 
@@ -1532,9 +1534,18 @@ export let messages: Message[] = [
   { id: 'msg-8', senderid: 'user-teacher-2', recipientid: 'user-student-g9-1', text: "Hello Mekdes. It will be a mix of both, but I'd recommend focusing on understanding the concepts from the labs, as the textbook chapters support that. About 60% will be based on lab principles.", timestamp: new Date('2024-10-20T11:15:00Z') },
   { id: 'msg-9', senderid: 'user-student-g9-1', recipientid: 'user-teacher-2', text: "Great, thank you! That helps me focus my studying.", timestamp: new Date('2024-10-20T11:17:00Z') },
 
-  // Conversation 4: Teacher to Teacher
+  // Conversation 4: Teacher to Teacher (This won't show in student or teacher views as currently configured)
   { id: 'msg-10', senderid: 'user-teacher-4', recipientid: 'user-teacher-1', text: "Hello Eyob, can we sync up on the Grade 7 curriculum planning tomorrow?", timestamp: new Date('2024-10-21T14:30:00Z') },
   { id: 'msg-11', senderid: 'user-teacher-1', recipientid: 'user-teacher-4', text: "Hi Fatuma, absolutely. Does 1:00 PM work for you?", timestamp: new Date('2024-10-21T14:35:00Z') },
+
+  // New Conversation 5: Student Dawit Lemma with Teacher Solomon Girma
+  { id: 'msg-12', senderid: 'user-student-g8-2', recipientid: 'user-teacher-3', text: 'Mr. Solomon, I am having trouble with the Recursion concept in Computer Science. Could you share some extra resources?', timestamp: new Date('2024-10-23T09:00:00Z') },
+  { id: 'msg-13', senderid: 'user-teacher-3', recipientid: 'user-student-g8-2', text: 'Hi Dawit, certainly. It\'s a tricky concept at first. I\'ll send you a link to a great video tutorial and some practice problems. Let me know if you have specific questions after reviewing them.', timestamp: new Date('2024-10-23T09:05:00Z') },
+  { id: 'msg-14', senderid: 'user-student-g8-2', recipientid: 'user-teacher-3', text: 'Thank you so much! I will look at them tonight.', timestamp: new Date('2024-10-23T09:10:00Z') },
+
+  // New Conversation 6: Student Sara Belay with Teacher Abebe Tsegaye
+  { id: 'msg-15', senderid: 'user-student-g7-2', recipientid: 'user-teacher-2', text: 'Hello Mr. Abebe, I missed the class on Friday. Was there any homework assigned for Physics?', timestamp: new Date('2024-10-24T16:00:00Z') },
+  { id: 'msg-16', senderid: 'user-teacher-2', recipientid: 'user-student-g7-2', text: 'Hi Sara, yes, I assigned questions 1 through 5 from the end of Chapter 3. Please try to submit them by Wednesday.', timestamp: new Date('2024-10-24T16:05:00Z') },
 ];
 
 
@@ -1543,5 +1554,6 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
 
 
