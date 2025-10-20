@@ -1,12 +1,11 @@
 
+
 "use client";
 
 import type { Grade, User } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import { Download, Award, MessageSquare } from "lucide-react";
+import { Download, Award, MessageSquare, GraduationCap } from "lucide-react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { useRef } from "react";
@@ -30,7 +29,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   const handleDownload = () => {
     const input = reportCardRef.current;
     if (input) {
-      html2canvas(input, { scale: 2, backgroundColor: '#ffffff' }).then((canvas) => {
+      html2canvas(input, { scale: 2.5, backgroundColor: '#ffffff' }).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -42,17 +41,20 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   };
 
   return (
-    <div className="bg-gray-100 dark:bg-gray-900 p-4 sm:p-8">
+    <div className="bg-gray-100 p-4 sm:p-8 font-sans">
       <div className="flex justify-end mb-4">
         <Button onClick={handleDownload}>
           <Download className="mr-2 h-4 w-4" />
           Download PDF
         </Button>
       </div>
-      <div ref={reportCardRef} className="bg-white text-black p-8 shadow-lg mx-auto" style={{ width: '210mm', minHeight: '297mm', fontFamily: 'Arial, sans-serif' }}>
-        <header className="text-center mb-8 pb-4 border-b-2 border-gray-300">
-            <h1 className="text-4xl font-bold text-gray-800">{schoolName}</h1>
-            <p className="text-gray-600 text-lg mt-1">Official Student Report Card</p>
+      <div ref={reportCardRef} className="bg-white text-black p-8 mx-auto" style={{ width: '210mm', minHeight: '297mm', fontFamily: 'var(--font-sans), sans-serif' }}>
+        <header className="text-center mb-8 pb-4 border-b-2 border-gray-300 flex items-center justify-center gap-4">
+            <GraduationCap className="h-12 w-12 text-blue-600" />
+            <div>
+              <h1 className="text-4xl font-bold text-gray-800">{schoolName}</h1>
+              <p className="text-gray-600 text-lg mt-1">Official Student Report Card</p>
+            </div>
         </header>
 
         <main className="space-y-8">
@@ -69,28 +71,28 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
             
             <section>
               <h2 className="text-xl font-semibold text-gray-700 border-b pb-2 mb-4">Academic Performance</h2>
-              <Table>
-                  <TableHeader>
-                      <TableRow className="bg-gray-50">
-                          <TableHead className="text-gray-600 font-semibold">Subject</TableHead>
-                          <TableHead className="text-right text-gray-600 font-semibold">Final Score (/100)</TableHead>
-                      </TableRow>
-                  </TableHeader>
-                  <TableBody>
+              <table className="w-full">
+                  <thead>
+                      <tr className="bg-gray-100">
+                          <th className="text-left p-3 text-gray-600 font-semibold">Subject</th>
+                          <th className="text-right p-3 text-gray-600 font-semibold">Final Score (/100)</th>
+                      </tr>
+                  </thead>
+                  <tbody>
                       {grades.map((grade) => (
-                          <TableRow key={grade.courseid} className="even:bg-gray-50">
-                              <TableCell className="font-medium text-gray-800 py-3">{grade.courseTitle}</TableCell>
-                              <TableCell className="text-right font-medium text-gray-800 py-3">{grade.grade}</TableCell>
-                          </TableRow>
+                          <tr key={grade.courseid} className="border-b border-gray-200 even:bg-gray-50">
+                              <td className="p-3 font-medium text-gray-800">{grade.courseTitle}</td>
+                              <td className="text-right font-medium text-gray-800 p-3">{grade.grade}</td>
+                          </tr>
                       ))}
-                  </TableBody>
-                    <TableFooter>
-                    <TableRow className="bg-gray-200">
-                        <TableCell className="font-bold text-lg text-gray-800 py-3">Overall Average</TableCell>
-                        <TableCell className="text-right font-bold text-lg text-blue-600 py-3">{overallPercentage.toFixed(1)}%</TableCell>
-                    </TableRow>
-                  </TableFooter>
-              </Table>
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-gray-200">
+                        <td className="font-bold text-lg text-gray-800 p-3">Overall Average</td>
+                        <td className="text-right font-bold text-lg text-blue-600 p-3">{overallPercentage.toFixed(1)}%</td>
+                    </tr>
+                  </tfoot>
+              </table>
             </section>
 
             <section className="grid grid-cols-2 gap-6">
@@ -106,7 +108,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
              <section>
                 <h3 className="font-semibold text-gray-700 mb-2">Teacher's Remarks:</h3>
                 <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                  <p className="italic text-gray-600">"{student.name} has shown commendable dedication and a strong sense of curiosity this term. Active participation in class discussions is a key strength. A respectful and collaborative student with great potential. Keep up the fantastic work!"</p>
+                  <p className="italic text-gray-600 whitespace-pre-wrap">"{student.name} has shown commendable dedication and a strong sense of curiosity this term. Active participation in class discussions is a key strength. A respectful and collaborative student with great potential. Keep up the fantastic work!"</p>
                 </div>
             </section>
         </main>
@@ -127,3 +129,4 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
     </div>
   );
 }
+
