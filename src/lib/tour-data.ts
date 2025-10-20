@@ -579,6 +579,43 @@ export const tourData: Record<string, TourStep[]> = {
     },
   ],
   // --- Student Tours ---
+  "/dashboard/quizzes": [
+    {
+      id: 'quizzes-welcome',
+      title: 'Quizzes & Practice Tests',
+      text: 'Welcome! This page lists all your assigned quizzes and practice tests.',
+      attachTo: { element: 'h1', on: 'bottom' },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'quizzes-quarters',
+      title: 'Grouped by Quarter',
+      text: 'Your tests are organized by academic quarter. You can expand each quarter to see the tests inside.',
+      attachTo: { element: '[data-radix-collection-item]:first-child', on: 'top' },
+      buttons: defaultButtons,
+    },
+    {
+        id: 'quizzes-subjects',
+        title: 'Organized by Subject',
+        text: 'Within each quarter, your quizzes are grouped by subject.',
+        attachTo: { element: '[data-radix-collection-item]:first-child .grid-cols-1.md\\:grid-cols-2', on: 'bottom' },
+        buttons: defaultButtons,
+    },
+    {
+      id: 'quizzes-details',
+      title: 'Test Details',
+      text: 'For each test, you can see its type, the number of questions, and the due date.',
+      attachTo: { element: '[data-radix-collection-item]:first-child .p-4.rounded-md:first-child', on: 'bottom' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'quizzes-start',
+      title: 'Start the Test',
+      text: 'When you are ready to begin, just click the "Start" button.',
+      attachTo: { element: '[data-radix-collection-item]:first-child .p-4.rounded-md:first-child a', on: 'left' },
+      buttons: finalButton,
+    },
+  ],
   "/dashboard/courses": [
      {
       id: 'courses-welcome',
