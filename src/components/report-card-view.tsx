@@ -29,7 +29,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
     const input = reportCardRef.current;
     if (!input) return;
 
-    const canvas = await html2canvas(input, { scale: 3, backgroundColor: "#ffffff" }); // Increased scale for better quality
+    const canvas = await html2canvas(input, { scale: 3, backgroundColor: "#ffffff" });
     const imgData = canvas.toDataURL('image/png');
 
     const pdf = new jsPDF({
@@ -42,8 +42,6 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
     const pdfHeight = pdf.internal.pageSize.getHeight();
     const imgProps = pdf.getImageProperties(imgData);
     const imgRatio = imgProps.height / imgProps.width;
-    const pdfRatio = pdfHeight / pdfWidth;
-
     let imgWidth = pdfWidth;
     let imgHeight = pdfWidth * imgRatio;
 
@@ -60,23 +58,23 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   };
 
   return (
-    <div className="bg-gray-100 p-4 sm:p-8 flex flex-col items-center" style={{ fontFamily: "var(--font-sans), sans-serif" }}>
+    <div className="bg-gray-100 dark:bg-gray-800 p-4 sm:p-8 flex flex-col items-center" style={{ fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="w-full max-w-4xl flex justify-end mb-4">
         <Button onClick={handleDownload}>
           <Download className="mr-2 h-4 w-4" />
           Download PDF
         </Button>
       </div>
-      <div ref={reportCardRef} className="bg-white text-black p-6 shadow-lg" style={{ width: '210mm', height: '297mm', boxSizing: 'border-box' }}>
+      <div ref={reportCardRef} className="bg-white text-black p-6 shadow-lg relative" style={{ width: '210mm', height: '297mm', boxSizing: 'border-box' }}>
         {/* Header */}
         <header className="text-center mb-6 pb-4 border-b-2 border-gray-800">
-            <h1 className="text-4xl font-bold text-gray-800">{schoolName}</h1>
+            <h1 className="text-3xl font-bold text-gray-800">{schoolName}</h1>
             <p className="text-gray-600 text-lg">Official Student Report Card</p>
         </header>
 
-        <main className="space-y-6">
+        <main className="pb-24"> {/* Add padding-bottom to avoid overlap with footer */}
             {/* Student Information */}
-            <section className="border border-gray-300 rounded-lg p-4 bg-gray-50">
+            <section className="border border-gray-300 rounded-lg p-4 bg-gray-50 mb-6">
               <h2 className="text-xl font-bold text-gray-700 border-b-2 border-gray-200 pb-2 mb-3">Student Information</h2>
               <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-md">
                   <div><span className="font-semibold text-gray-600">Student Name:</span> {student.name}</div>
@@ -119,8 +117,8 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                 </section>
 
                 {/* Summary & Remarks */}
-                <aside className="col-span-2 space-y-6">
-                    <div className="border border-gray-300 rounded-lg p-4 text-center bg-gray-50">
+                <aside className="col-span-2 space-y-4">
+                     <div className="border border-gray-300 rounded-lg p-4 text-center bg-gray-50">
                       <h3 className="font-bold text-gray-700 flex items-center justify-center gap-2 text-lg mb-1"><Award className="text-yellow-500"/>Class Rank</h3>
                       <p className="text-3xl font-bold text-gray-800">{rank.position}<span className="text-xl font-normal text-gray-500"> / {rank.total}</span></p>
                     </div>
@@ -128,16 +126,18 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                       <h3 className="font-bold text-gray-700 flex items-center justify-center gap-2 text-lg mb-1"><GraduationCap className="text-green-500"/>Conduct Grade</h3>
                       <p className="text-3xl font-bold text-gray-800">{conduct}</p>
                     </div>
-                    <div className="border border-gray-300 rounded-lg p-4 bg-gray-50 flex-grow">
-                        <h3 className="font-bold text-gray-700 mb-2 text-lg"><MessageSquare className="inline-block mr-2 text-blue-500"/>Teacher's Remarks:</h3>
-                        <p className="italic text-gray-600 text-sm whitespace-pre-wrap">"{student.name?.split(' ')[0]} has shown commendable dedication and a strong sense of curiosity this term. Active participation in class discussions is a key strength. A respectful and collaborative student with great potential. Keep up the fantastic work!"</p>
-                    </div>
                 </aside>
             </div>
+             <section className="mt-6">
+                <h2 className="text-xl font-bold text-gray-700 border-b-2 border-gray-200 pb-2 mb-3">Teacher's Remarks</h2>
+                <div className="border border-gray-300 rounded-lg p-4 bg-gray-50">
+                    <p className="italic text-gray-600 text-sm whitespace-pre-wrap">"{student.name?.split(' ')[0]} has shown commendable dedication and a strong sense of curiosity this term. Active participation in class discussions is a key strength. A respectful and collaborative student with great potential. Keep up the fantastic work!"</p>
+                </div>
+             </section>
         </main>
 
         {/* Footer */}
-        <footer className="absolute bottom-6 left-8 right-8 pt-6 mt-8 border-t-2 border-gray-800 text-xs text-gray-500">
+        <footer className="absolute bottom-6 left-8 right-8 pt-4 mt-8 border-t-2 border-gray-800 text-xs text-gray-500">
             <div className="flex justify-between items-end">
                 <p className="max-w-xs">&copy; {new Date().getFullYear()} {schoolName}. This is an official document. Any unauthorized alteration is strictly prohibited.</p>
                 <div className="w-56 text-center">
