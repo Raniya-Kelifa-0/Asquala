@@ -21,19 +21,19 @@ import { format } from "date-fns";
 import type { Quiz } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 
+const groupedQuizzes = quizzes.reduce((acc, quiz) => {
+  if (!acc[quiz.quarter]) {
+    acc[quiz.quarter] = {};
+  }
+  if (!acc[quiz.quarter][quiz.courseTitle]) {
+    acc[quiz.quarter][quiz.courseTitle] = [];
+  }
+  acc[quiz.quarter][quiz.courseTitle].push(quiz);
+  return acc;
+}, {} as Record<string, Record<string, Quiz[]>>);
+
 export default function QuizzesPage() {
   
-  const groupedQuizzes = quizzes.reduce((acc, quiz) => {
-    if (!acc[quiz.quarter]) {
-      acc[quiz.quarter] = {};
-    }
-    if (!acc[quiz.quarter][quiz.courseTitle]) {
-      acc[quiz.quarter][quiz.courseTitle] = [];
-    }
-    acc[quiz.quarter][quiz.courseTitle].push(quiz);
-    return acc;
-  }, {} as Record<string, Record<string, Quiz[]>>);
-
   return (
     <div className="space-y-8">
       <div>
@@ -54,8 +54,9 @@ export default function QuizzesPage() {
                     </div>
                 </AccordionTrigger>
                 <AccordionContent className="px-6 pb-6">
+                  {Object.keys(subjects).length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {Object.entries(subjects).map(([subject, tests]) => (
+                      {Object.entries(subjects).map(([subject, tests]) => (
                         <Card key={subject}>
                             <CardHeader>
                                 <CardTitle>{subject}</CardTitle>
@@ -86,8 +87,13 @@ export default function QuizzesPage() {
                                 ))}
                             </CardContent>
                         </Card>
-                    ))}
+                      ))}
                     </div>
+                  ) : (
+                    <div className="text-center py-10 text-muted-foreground">
+                      <p>No quizzes or practice exams yet for this quarter.</p>
+                    </div>
+                  )}
                 </AccordionContent>
             </Card>
           </AccordionItem>
