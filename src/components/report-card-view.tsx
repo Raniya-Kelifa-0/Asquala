@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import type { Grade, User } from "@/lib/types";
@@ -26,29 +25,55 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   const maxMarks = grades.length * 100;
   const overallPercentage = maxMarks > 0 ? (totalMarks / maxMarks) * 100 : 0;
   
-  const handleDownload = () => {
+  const handleDownload = async () => {
     const input = reportCardRef.current;
-    if (input) {
-      html2canvas(input, { scale: 2.5, backgroundColor: '#ffffff' }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        pdf.save(`report-card-${student.name?.replace(' ', '-')}-${quarter}.pdf`);
-      });
+    if (!input) return;
+
+    // The canvas should be high-resolution to ensure good PDF quality.
+    const canvas = await html2canvas(input, { scale: 2.5, backgroundColor: "#ffffff" });
+    const imgData = canvas.toDataURL('image/png');
+
+    const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+    });
+
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    
+    // Calculate the height of the image in the PDF, maintaining aspect ratio
+    const imgHeight = (canvasHeight * pdfWidth) / canvasWidth;
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    // Add the first page
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
+    heightLeft -= pdfHeight;
+
+    // Add new pages if the content is taller than one page
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
     }
+
+    pdf.save(`report-card-${student.name?.replace(" ", "-")}-${quarter}.pdf`);
   };
 
   return (
-    <div className="bg-gray-100 p-4 sm:p-8 font-sans">
+    <div className="bg-gray-100 p-4 sm:p-8" style={{ fontFamily: "var(--font-sans), sans-serif" }}>
       <div className="flex justify-end mb-4">
         <Button onClick={handleDownload}>
           <Download className="mr-2 h-4 w-4" />
           Download PDF
         </Button>
       </div>
-      <div ref={reportCardRef} className="bg-white text-black p-8 mx-auto" style={{ width: '210mm', minHeight: '297mm', fontFamily: 'var(--font-sans), sans-serif' }}>
+      <div ref={reportCardRef} className="bg-white text-black p-8 mx-auto" style={{ width: '210mm', minHeight: '297mm' }}>
         <header className="text-center mb-8 pb-4 border-b-2 border-gray-300 flex items-center justify-center gap-4">
             <GraduationCap className="h-12 w-12 text-blue-600" />
             <div>
@@ -129,4 +154,3 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
     </div>
   );
 }
-
