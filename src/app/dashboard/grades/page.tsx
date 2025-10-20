@@ -57,7 +57,7 @@ export default function GradesPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div id="grades-header" className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold font-headline">My Grades & Results</h1>
           <p className="text-muted-foreground">
@@ -77,7 +77,7 @@ export default function GradesPage() {
       </div>
 
       <Dialog open={isReportCardOpen} onOpenChange={setIsReportCardOpen}>
-        <Card>
+        <Card id="grades-quarter-card">
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                 <CardTitle>{selectedQuarter}</CardTitle>
@@ -87,7 +87,7 @@ export default function GradesPage() {
                 </div>
                 {isReportCardApproved ? (
                     <DialogTrigger asChild>
-                        <Button>
+                        <Button id="grades-report-card-button">
                             <Award className="mr-2 h-4 w-4" />
                             View Report Card
                         </Button>
