@@ -46,14 +46,9 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
     <div className="p-4 sm:p-6 bg-muted">
       <div ref={reportCardRef} className="bg-white text-black p-8 rounded-lg border-2 border-gray-300 w-[210mm] min-h-[297mm] mx-auto">
         <div className="relative z-10">
-          <header className="flex justify-between items-center mb-8 pb-4 border-b-2 border-gray-200">
-              <div className="text-left">
-                <h1 className="text-3xl font-bold font-headline text-gray-800">{schoolName}</h1>
-                <p className="text-gray-600 text-lg">Official Report Card</p>
-              </div>
-              <div className="w-20 h-20 flex-shrink-0">
-                 <Image src="/asq.png" alt="School Logo" width={80} height={80} data-ai-hint="logo" />
-              </div>
+          <header className="text-center mb-8 pb-4 border-b-2 border-gray-200">
+              <h1 className="text-3xl font-bold font-headline text-gray-800">{schoolName}</h1>
+              <p className="text-gray-600 text-lg">Official Report Card</p>
           </header>
 
           <main className="space-y-6">
