@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Shepherd from "shepherd.js";
 import { tourData } from "@/lib/tour-data";
@@ -12,36 +13,10 @@ export function TourButton() {
   const activeTourRef = useRef<Shepherd.Tour | null>(null);
 
   const startTour = useCallback(() => {
-    // If a tour is already active, cancel it before starting a new one
     if (activeTourRef.current && activeTourRef.current.isActive()) {
       activeTourRef.current.cancel();
     }
     
-    // Find the tour steps that best match the current URL path
-    const matchingPath = Object.keys(tourData)
-      .filter(path => pathname.startsWith(path))
-      .sort((a, b) => b.length - a.length)[0];
-      
-    const tourSteps = tourData[matchingPath];
-
-    if (!tourSteps) {
-      alert("Sorry, there's no guided tour available for this page.");
-      return;
-    }
-    
-    // Check if all required elements for the tour exist on the page
-    const allElementsExist = tourSteps.every(step => {
-        const element = typeof step.attachTo?.element === 'string' 
-            ? document.querySelector(step.attachTo.element)
-            : step.attachTo?.element;
-        return !!element;
-    });
-
-    if (!allElementsExist) {
-        alert("Help guide could not be loaded. Some elements on the page may still be loading. Please try again in a moment.");
-        return;
-    }
-
     const tour = new Shepherd.Tour({
       defaultStepOptions: {
         cancelIcon: { enabled: true },
@@ -53,6 +28,58 @@ export function TourButton() {
     });
     
     activeTourRef.current = tour;
+
+    // Find the tour steps that best match the current URL path
+    const matchingPath = Object.keys(tourData)
+      .filter(path => {
+        // Use a regex to match dynamic paths like /dashboard/courses/[courseId]
+        const regex = new RegExp(`^${path.replace(/\[.*?\]/g, '[^/]+')}$`);
+        return regex.test(pathname);
+      })
+      .sort((a, b) => b.length - a.length)[0];
+      
+    let tourSteps = tourData[matchingPath];
+
+    if (!tourSteps) {
+      alert("Sorry, there's no guided tour available for this page.");
+      return;
+    }
+
+    // Dynamic step generation for course details page
+    if (matchingPath === "/dashboard/courses/[courseId]") {
+      const dynamicSteps = [];
+      const baseStep = tourSteps.find(s => s.id === 'course-detail-header');
+      const contentStep = tourSteps.find(s => s.id === 'course-detail-content');
+      const textbookStep = tourSteps.find(s => s.id === 'course-detail-textbook');
+      const examsStep = tourSteps.find(s => s.id === 'course-detail-exams');
+
+      if (baseStep && document.querySelector(baseStep.attachTo.element)) {
+        dynamicSteps.push(baseStep);
+      }
+      if (contentStep && document.querySelector(contentStep.attachTo.element)) {
+        dynamicSteps.push(contentStep);
+      }
+      if (textbookStep && document.querySelector(textbookStep.attachTo.element)) {
+        dynamicSteps.push(textbookStep);
+      }
+      if (examsStep && document.querySelector(examsStep.attachTo.element)) {
+        dynamicSteps.push(examsStep);
+      }
+      tourSteps = dynamicSteps;
+    }
+
+    const allElementsExist = tourSteps.every(step => {
+        if (!step.attachTo?.element) return true; // Steps without elements are always "valid"
+        const element = typeof step.attachTo.element === 'string' 
+            ? document.querySelector(step.attachTo.element)
+            : step.attachTo.element;
+        return !!element;
+    });
+
+    if (!tourSteps.length || !allElementsExist) {
+        alert("Help guide could not be loaded. Some elements on the page may still be loading or no tour is available for this specific view. Please try again in a moment.");
+        return;
+    }
 
     tour.addSteps(tourSteps as any);
     tour.start();
