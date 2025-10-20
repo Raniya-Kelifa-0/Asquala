@@ -53,7 +53,6 @@ export default function DashboardLayout({
     { href: "/dashboard/quizzes", label: "Quizzes & Practice Tests", icon: ClipboardCheck, tooltip: "Quizzes & Practice Tests" },
     { href: "/dashboard/calendar", label: "School Calendar", icon: Calendar, tooltip: "School Calendar" },
     { href: "/dashboard/messaging", label: "Messaging", icon: MessageSquare, tooltip: "Messaging" },
-    { href: "/dashboard/notifications", label: "Notifications", icon: Bell, tooltip: "Notifications" },
   ];
 
   return (
