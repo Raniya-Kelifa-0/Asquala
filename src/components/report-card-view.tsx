@@ -44,7 +44,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
 
   return (
     <div className="p-4 sm:p-6 bg-muted">
-      <div ref={reportCardRef} className="light bg-white text-black p-8 rounded-lg border-2 border-gray-300 w-[210mm] min-h-[297mm] mx-auto">
+      <div ref={reportCardRef} className="bg-white text-black p-8 rounded-lg border-2 border-gray-300 w-[210mm] min-h-[297mm] mx-auto">
         <div className="relative z-10">
           <header className="flex justify-between items-center mb-8 pb-4 border-b-2 border-gray-200">
               <div className="text-left">
@@ -57,21 +57,21 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
           </header>
 
           <main className="space-y-6">
-              <Card className="shadow-none border-gray-200">
+              <Card className="shadow-none border-gray-200 bg-white">
                 <CardHeader>
-                    <CardTitle>Student Information</CardTitle>
+                    <CardTitle className="text-gray-800">Student Information</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-4 text-sm">
-                    <div><strong>Student Name:</strong> {student.name}</div>
-                    <div><strong>Grade:</strong> {student.grade}</div>
-                    <div><strong>Section:</strong> {student.section}</div>
-                    <div><strong>Reporting Period:</strong> {quarter}</div>
+                    <div className="text-gray-700"><strong>Student Name:</strong> {student.name}</div>
+                    <div className="text-gray-700"><strong>Grade:</strong> {student.grade}</div>
+                    <div className="text-gray-700"><strong>Section:</strong> {student.section}</div>
+                    <div className="text-gray-700"><strong>Reporting Period:</strong> {quarter}</div>
                 </CardContent>
               </Card>
               
-              <Card className="shadow-none border-gray-200">
+              <Card className="shadow-none border-gray-200 bg-white">
                   <CardHeader>
-                      <CardTitle>Quarterly Performance</CardTitle>
+                      <CardTitle className="text-gray-800">Quarterly Performance</CardTitle>
                   </CardHeader>
                   <CardContent>
                       <Table>
@@ -92,7 +92,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                            <TableFooter>
                             <TableRow className="bg-gray-100">
                                 <TableCell className="font-bold text-gray-800">Overall Average</TableCell>
-                                <TableCell className="text-right font-bold text-lg text-primary">{overallPercentage.toFixed(1)}%</TableCell>
+                                <TableCell className="text-right font-bold text-lg text-blue-600">{overallPercentage.toFixed(1)}%</TableCell>
                             </TableRow>
                           </TableFooter>
                       </Table>
@@ -100,7 +100,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
               </Card>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 <Card className="shadow-none border-gray-200">
+                 <Card className="shadow-none border-gray-200 bg-white">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-gray-700">
                            <Award /> Class Rank
@@ -110,7 +110,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
                          <p className="text-3xl font-bold text-gray-800">#{rank.position} <span className="text-xl font-normal text-gray-500">/ {rank.total}</span></p>
                     </CardContent>
                 </Card>
-                 <Card className="shadow-none border-gray-200">
+                 <Card className="shadow-none border-gray-200 bg-white">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-gray-700">
                            <MessageSquare /> Conduct
