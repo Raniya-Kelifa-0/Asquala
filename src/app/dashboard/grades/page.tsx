@@ -220,6 +220,10 @@ export default function GradesPage() {
         </Card>
 
         <DialogContent className="max-w-4xl p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Report Card</DialogTitle>
+            <DialogDescription>Official report card for {currentUser.name} for {selectedQuarter}.</DialogDescription>
+          </DialogHeader>
           <ScrollArea className="max-h-[90vh]">
             <ReportCardView 
                 student={currentUser}

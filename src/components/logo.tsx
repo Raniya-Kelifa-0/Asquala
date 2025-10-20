@@ -1,8 +1,7 @@
 'use client';
 
-import { GraduationCap } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
 export default function Logo({ className }: { className?: string }) {
   return (
@@ -10,9 +9,14 @@ export default function Logo({ className }: { className?: string }) {
       href="/"
       className="flex items-center justify-center"
     >
-      <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground", className)}>
-        <GraduationCap className="h-6 w-6" />
-      </div>
+      <Image
+        src="/asq.png"
+        alt="Asquala Logo"
+        width={40}   // fixed size
+        height={40}  // fixed size
+        className={`object-contain transition-all duration-300 ${className || ""}`}
+        priority
+      />
     </Link>
   );
 }
