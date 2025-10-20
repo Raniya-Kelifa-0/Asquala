@@ -31,7 +31,7 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   const handleDownload = () => {
     const input = reportCardRef.current;
     if (input) {
-      html2canvas(input, { scale: 2, backgroundColor: null }).then((canvas) => {
+      html2canvas(input, { scale: 2, backgroundColor: '#ffffff' }).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -43,92 +43,99 @@ export function ReportCardView({ student, grades, quarter, rank, conduct }: Repo
   };
 
   return (
-    <div className="p-4 sm:p-6">
-      <div ref={reportCardRef} className="bg-card text-card-foreground p-8 rounded-lg border-2 border-primary relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/confetti-doodles.png')] opacity-[0.03] z-0"></div>
+    <div className="p-4 sm:p-6 bg-muted">
+      <div ref={reportCardRef} className="light bg-white text-black p-8 rounded-lg border-2 border-gray-300 w-[210mm] min-h-[297mm] mx-auto">
         <div className="relative z-10">
-          <header className="text-center mb-6">
-              <h1 className="text-3xl font-bold font-headline text-primary">{schoolName}</h1>
-              <p className="text-muted-foreground text-lg">Certificate of Achievement & Official Report</p>
+          <header className="flex justify-between items-center mb-8 pb-4 border-b-2 border-gray-200">
+              <div className="text-left">
+                <h1 className="text-3xl font-bold font-headline text-gray-800">{schoolName}</h1>
+                <p className="text-gray-600 text-lg">Official Report Card</p>
+              </div>
+              <div className="w-20 h-20 flex-shrink-0">
+                 <Image src="/asq.png" alt="School Logo" width={80} height={80} data-ai-hint="logo" />
+              </div>
           </header>
 
           <main className="space-y-6">
-              <div className="text-center">
-                  <p className="text-lg">This certificate is awarded to</p>
-                  <h2 className="text-4xl font-bold font-headline animate-gradient bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] bg-clip-text text-transparent my-2">{student.name}</h2>
-                  <p className="text-lg">for outstanding academic effort in <span className="font-semibold">{student.grade}</span> during <span className="font-semibold">{quarter}</span>.</p>
-              </div>
+              <Card className="shadow-none border-gray-200">
+                <CardHeader>
+                    <CardTitle>Student Information</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-4 text-sm">
+                    <div><strong>Student Name:</strong> {student.name}</div>
+                    <div><strong>Grade:</strong> {student.grade}</div>
+                    <div><strong>Section:</strong> {student.section}</div>
+                    <div><strong>Reporting Period:</strong> {quarter}</div>
+                </CardContent>
+              </Card>
               
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-                  <Card className="bg-transparent border-0 shadow-none">
-                      <CardHeader>
-                          <CardTitle className="flex items-center justify-center gap-2 text-primary">
-                              <Star />
-                              Overall Average
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <p className="text-5xl font-bold">{overallPercentage.toFixed(1)}%</p>
-                      </CardContent>
-                  </Card>
-                   <Card className="bg-transparent border-0 shadow-none">
-                      <CardHeader>
-                          <CardTitle className="flex items-center justify-center gap-2 text-accent">
-                              <Award />
-                              Class Rank
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                           <p className="text-5xl font-bold">#{rank.position} <span className="text-2xl font-normal text-muted-foreground">/ {rank.total}</span></p>
-                      </CardContent>
-                  </Card>
-                   <Card className="bg-transparent border-0 shadow-none">
-                      <CardHeader>
-                          <CardTitle className="flex items-center justify-center gap-2 text-primary">
-                               <MessageSquare />
-                              Conduct
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <p className="text-5xl font-bold">{conduct}</p>
-                      </CardContent>
-                  </Card>
-              </div>
-
-              <Card className="bg-background/50">
+              <Card className="shadow-none border-gray-200">
                   <CardHeader>
-                      <CardTitle>Quarterly Performance Details</CardTitle>
+                      <CardTitle>Quarterly Performance</CardTitle>
                   </CardHeader>
                   <CardContent>
                       <Table>
                           <TableHeader>
                               <TableRow>
-                                  <TableHead>Subject</TableHead>
-                                  <TableHead className="text-right">Final Score</TableHead>
+                                  <TableHead className="text-gray-600">Subject</TableHead>
+                                  <TableHead className="text-right text-gray-600">Final Score</TableHead>
                               </TableRow>
                           </TableHeader>
                           <TableBody>
                               {grades.map((grade) => (
                                   <TableRow key={grade.courseid}>
-                                      <TableCell className="font-medium">{grade.courseTitle}</TableCell>
-                                      <TableCell className="text-right font-semibold">{grade.grade}</TableCell>
+                                      <TableCell className="font-medium text-gray-800">{grade.courseTitle}</TableCell>
+                                      <TableCell className="text-right font-semibold text-gray-800">{grade.grade}</TableCell>
                                   </TableRow>
                               ))}
                           </TableBody>
+                           <TableFooter>
+                            <TableRow className="bg-gray-100">
+                                <TableCell className="font-bold text-gray-800">Overall Average</TableCell>
+                                <TableCell className="text-right font-bold text-lg text-primary">{overallPercentage.toFixed(1)}%</TableCell>
+                            </TableRow>
+                          </TableFooter>
                       </Table>
                   </CardContent>
               </Card>
 
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                 <Card className="shadow-none border-gray-200">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-gray-700">
+                           <Award /> Class Rank
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                         <p className="text-3xl font-bold text-gray-800">#{rank.position} <span className="text-xl font-normal text-gray-500">/ {rank.total}</span></p>
+                    </CardContent>
+                </Card>
+                 <Card className="shadow-none border-gray-200">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-gray-700">
+                           <MessageSquare /> Conduct
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-3xl font-bold text-gray-800">{conduct}</p>
+                    </CardContent>
+                </Card>
+              </div>
+
           </main>
 
-          <footer className="pt-6 border-t mt-6 text-sm text-muted-foreground">
+          <footer className="pt-8 mt-8 border-t-2 border-gray-200 text-xs text-gray-500">
+              <div className="mb-6">
+                <h4 className="font-semibold text-gray-700 mb-2">Teacher's Remarks:</h4>
+                <p className="italic">"{student.name} has shown commendable dedication and a strong sense of curiosity this term. Active participation in class discussions is a key strength. A respectful and collaborative student with great potential. Keep up the fantastic work!"</p>
+              </div>
               <div className="flex justify-between items-end">
                   <div>
-                      <p className="font-semibold">Date of Issue:</p>
+                      <p className="font-semibold text-gray-700">Date of Issue:</p>
                       <p>{format(new Date(), 'PPP')}</p>
                   </div>
                   <div className="w-48 text-center">
-                      <div className="border-b-2 border-dotted border-foreground h-12"></div>
+                      <div className="border-b-2 border-dotted border-gray-400 h-12"></div>
                       <p className="mt-2">Principal's Signature</p>
                   </div>
               </div>
