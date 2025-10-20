@@ -630,6 +630,26 @@ export const tourData: Record<string, TourStep[]> = {
       text: 'This card contains all the materials for the course.',
       attachTo: { element: '#course-content-card', on: 'top' },
       buttons: defaultButtons,
+    },
+    {
+        id: 'course-detail-textbook',
+        title: 'Official Textbook',
+        text: 'Click here to open the full PDF textbook for this course.',
+        attachTo: { element: '#course-textbook-link', on: 'bottom' },
+        when: {
+          show: () => document.querySelector('#course-textbook-link'),
+        },
+        buttons: defaultButtons,
+    },
+    {
+        id: 'course-detail-exams',
+        title: 'Model Exams',
+        text: 'This section contains practice exams to help you prepare.',
+        attachTo: { element: '#course-model-exams-section', on: 'top' },
+        when: {
+          show: () => document.querySelector('#course-model-exams-section'),
+        },
+        buttons: finalButton,
     }
   ],
   "/dashboard/courses": [
@@ -655,7 +675,7 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-   "/dashboard/courses/[courseId]/textbook/[lessonId]": [
+   "/dashboard/courses/[courseId]/textbook": [
      {
       id: 'lesson-view-welcome',
       title: 'Document Viewer',
@@ -671,7 +691,7 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: defaultButtons,
     },
     {
-      id: 'lesson-view-ai-helper',
+      id: 'lesson-view-ai',
       title: 'AI Helper',
       text: 'Stuck on a concept? Ask the AI Helper! You can ask for summaries, definitions, or examples related to the content on the current page.',
       attachTo: { element: '#lesson-view-ai', on: 'left' },
@@ -694,7 +714,7 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: defaultButtons,
     },
     {
-      id: 'lesson-view-ai-helper',
+      id: 'lesson-view-ai',
       title: 'AI Helper',
       text: 'Stuck on a concept? Ask the AI Helper! You can ask for summaries, definitions, or examples related to the content on the current page.',
       attachTo: { element: '#lesson-view-ai', on: 'left' },
@@ -1010,3 +1030,5 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
+
+    
