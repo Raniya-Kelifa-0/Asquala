@@ -263,7 +263,7 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-8rem)]">
         <div className="lg:col-span-2 h-full flex flex-col">
-            <Card className="flex-grow flex flex-col">
+            <Card id="lesson-view-doc" className="flex-grow flex flex-col">
                 <CardHeader>
                     <CardTitle>{course.title}</CardTitle>
                     <CardDescription>{lesson.title}</CardDescription>
@@ -280,7 +280,7 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
                         </div>
                     </ScrollArea>
                 </CardContent>
-                {pdf && <CardFooter className="flex items-center justify-center gap-4 p-4 border-t">
+                {pdf && <CardFooter id="lesson-view-nav" className="flex items-center justify-center gap-4 p-4 border-t">
                      <Button onClick={goToPrevPage} disabled={pageNumber <= 1 || isRendering}>
                         <ArrowLeft className="mr-2"/> Previous
                     </Button>
@@ -295,7 +295,7 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
         </div>
 
         {/* AI Helper for Desktop */}
-        <div className="hidden lg:flex flex-col h-full">
+        <div id="lesson-view-ai" className="hidden lg:flex flex-col h-full">
             <Card className="flex-grow flex flex-col">
                 <ChatInterface 
                     chatHistory={chatHistory}
@@ -335,5 +335,3 @@ export default function LessonView({ course, lesson, documentType = 'textbook' }
     </div>
   );
 }
-
-    

@@ -630,21 +630,7 @@ export const tourData: Record<string, TourStep[]> = {
       text: 'This card contains all the materials for the course.',
       attachTo: { element: '#course-content-card', on: 'top' },
       buttons: defaultButtons,
-    },
-    {
-      id: 'course-detail-textbook',
-      title: 'View Textbook',
-      text: 'Click here to open the digital textbook for this course.',
-      attachTo: { element: '#course-textbook-link', on: 'bottom' },
-      buttons: defaultButtons,
-    },
-    {
-      id: 'course-detail-exams',
-      title: 'Practice with Model Exams',
-      text: 'This section contains model exams to help you prepare. Click "View Exam" to open one.',
-      attachTo: { element: '#course-model-exams-section', on: 'top' },
-      buttons: defaultButtons,
-    },
+    }
   ],
   "/dashboard/courses": [
      {
@@ -669,49 +655,49 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
-   "/dashboard/courses/[courseId]/textbook/[lessonId]": [ 
+   "/dashboard/courses/[courseId]/textbook/[lessonId]": [
      {
       id: 'lesson-view-welcome',
       title: 'Document Viewer',
       text: 'You are now viewing a document. This could be a textbook chapter or a model exam.',
-      attachTo: { element: '.lg\\:col-span-2.h-full.flex.flex-col', on: 'top' },
+      attachTo: { element: '#lesson-view-doc', on: 'top' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'lesson-view-nav',
       title: 'Page Navigation',
       text: 'Use these buttons to move between pages in the document.',
-      attachTo: { element: '.flex.items-center.justify-center.gap-4.p-4.border-t', on: 'top' },
+      attachTo: { element: '#lesson-view-nav', on: 'top' },
       buttons: defaultButtons,
     },
     {
       id: 'lesson-view-ai-helper',
       title: 'AI Helper',
       text: 'Stuck on a concept? Ask the AI Helper! You can ask for summaries, definitions, or examples related to the content on the current page.',
-      attachTo: { element: '.hidden.lg\\:flex.flex-col.h-full', on: 'left' },
+      attachTo: { element: '#lesson-view-ai', on: 'left' },
       buttons: finalButton,
     },
   ],
    "/dashboard/courses/[courseId]/exams/[examId]": [ 
-     {
+    {
       id: 'lesson-view-welcome',
       title: 'Document Viewer',
       text: 'You are now viewing a document. This could be a textbook chapter or a model exam.',
-      attachTo: { element: '.lg\\:col-span-2.h-full.flex.flex-col', on: 'top' },
+      attachTo: { element: '#lesson-view-doc', on: 'top' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
     {
       id: 'lesson-view-nav',
       title: 'Page Navigation',
       text: 'Use these buttons to move between pages in the document.',
-      attachTo: { element: '.flex.items-center.justify-center.gap-4.p-4.border-t', on: 'top' },
+      attachTo: { element: '#lesson-view-nav', on: 'top' },
       buttons: defaultButtons,
     },
     {
       id: 'lesson-view-ai-helper',
       title: 'AI Helper',
       text: 'Stuck on a concept? Ask the AI Helper! You can ask for summaries, definitions, or examples related to the content on the current page.',
-      attachTo: { element: '.hidden.lg\\:flex.flex-col.h-full', on: 'left' },
+      attachTo: { element: '#lesson-view-ai', on: 'left' },
       buttons: finalButton,
     },
   ],
