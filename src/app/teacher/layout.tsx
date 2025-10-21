@@ -61,7 +61,7 @@ export default function TeacherLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2">
-            <Logo className="group-data-[state=collapsed]:block hidden" />
+            <Logo />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
             <SidebarTrigger className="ml-auto" />
           </SidebarHeader>
