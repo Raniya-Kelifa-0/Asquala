@@ -457,7 +457,7 @@ export const tourData: Record<string, TourStep[]> = {
     {
       id: 'students-header',
       title: 'Student Management',
-      text: 'This page lets you manage all student enrollment and view their class performance.',
+      text: 'This page lets you manage all student enrollment and view class performance.',
       attachTo: { element: '#students-page-header', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
