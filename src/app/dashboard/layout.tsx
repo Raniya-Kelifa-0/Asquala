@@ -60,9 +60,8 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2">
-            <Logo />
+            <Logo className="group-data-[state=expanded]:block group-data-[state=collapsed]:hidden" />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
-            <SidebarTrigger className="ml-auto" />
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
           <SidebarContent>
