@@ -68,7 +68,7 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2 justify-center">
-            <Logo className="group-data-[state=collapsed]:block group-data-[state=expanded]:hidden" />
+            <Logo className="hidden group-data-[state=collapsed]:block" />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
@@ -92,30 +92,32 @@ export default function AdminLayout({
           </SidebarContent>
           <SidebarSeparator />
           <SidebarFooter>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/admin/profile'}>
-                        <Link href="/admin/profile">
-                            <UserIcon />
-                            <span>Profile</span>
-                        </Link>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
-                        <Link href="/admin/settings">
-                            <Settings />
-                            <span>Settings</span>
-                        </Link>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-                 <SidebarMenuItem>
-                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
-                    <LogOut />
-                    <span>Logout</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
+            <SidebarContent className="!flex-grow-0">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/admin/profile'}>
+                            <Link href="/admin/profile">
+                                <UserIcon />
+                                <span>Profile</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/admin/settings'}>
+                            <Link href="/admin/settings">
+                                <Settings />
+                                <span>Settings</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                        <LogOut />
+                        <span>Logout</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarContent>
           </SidebarFooter>
         </Sidebar>
 
