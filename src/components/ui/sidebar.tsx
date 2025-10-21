@@ -214,7 +214,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className={cn("hidden shrink-0 md:block text-sidebar-foreground transition-[width] duration-300 ease-in-out", 
+        className={cn("hidden shrink-0 md:block text-sidebar-foreground transition-all duration-300 ease-in-out", 
         "bg-sidebar",
         state === 'expanded' ? "w-[var(--sidebar-width)]" : "w-[var(--sidebar-width-icon)]",
         className
@@ -353,7 +353,7 @@ const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/button flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-3 py-2 text-left text-sm outline-none ring-sidebar-ring transition-colors duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[state=collapsed]:h-9 group-data-[state=collapsed]:w-9 group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:px-0 group-data-[state=collapsed]:py-0 [&>span]:min-w-0 [&>span]:flex-1 [&>span]:opacity-100 [&>span]:transition-opacity [&>span]:duration-200 [&>span]:ease-in-out group-data-[state=collapsed]:[&>span]:w-0 group-data-[state=collapsed]:[&>span]:opacity-0 [&>svg]:size-5 [&>svg]:shrink-0",
+  "peer/menu-button group/button flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-3 py-2 text-left text-sm outline-none ring-sidebar-ring transition-colors duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[state=collapsed]:h-9 group-data-[state=collapsed]:w-9 group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:px-0 group-data-[state=collapsed]:py-0 [&>span]:min-w-0 [&>span]:flex-1 [&>span]:opacity-100 [&>span]:transition-opacity [&>span]:duration-200 [&>span]:ease-in-out group-data-[state=collapsed]:[&>span]:w-0 group-data-[state=collapsed]:[&>span]:opacity-0 group-data-[state=collapsed]:[&>span]:invisible [&>svg]:size-5 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -446,5 +446,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-    
