@@ -824,6 +824,39 @@ export const tourData: Record<string, TourStep[]> = {
       buttons: finalButton,
     },
   ],
+  "/dashboard/messaging": [
+    {
+      id: 'messaging-header',
+      title: 'Messaging Portal',
+      text: 'Welcome to the messaging hub. Here you can communicate directly and securely with your teachers.',
+      attachTo: { element: '#messaging-header', on: 'bottom' },
+       when: {
+        show: () => document.querySelector('#conversations-list'),
+      },
+      buttons: [{ action() { return this.next(); }, text: 'Next' }],
+    },
+    {
+      id: 'messaging-conversations',
+      title: 'Conversation List',
+      text: 'All your conversations with teachers are listed here. Click on a teacher\'s name to open the chat.',
+      attachTo: { element: '#conversations-list', on: 'right' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'messaging-chat-window',
+      title: 'Chat Window',
+      text: 'The selected conversation appears here. You can see the message history.',
+      attachTo: { element: '#chat-window', on: 'left' },
+      buttons: defaultButtons,
+    },
+    {
+      id: 'messaging-form',
+      title: 'Send a Message',
+      text: 'Type your message in this box and press the send button to communicate with the teacher.',
+      attachTo: { element: '#message-form', on: 'top' },
+      buttons: finalButton,
+    },
+  ],
   // --- Teacher Tours ---
   "/teacher/settings": [
     {
@@ -1030,5 +1063,7 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
+
+    
 
     
