@@ -211,7 +211,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className={cn("hidden shrink-0 md:block text-sidebar-foreground transition-all duration-300 ease-in-out", 
+        className={cn("hidden shrink-0 md:block text-sidebar-foreground transition-all duration-300 ease-in-out group", 
         "bg-sidebar",
         state === 'expanded' ? "w-[var(--sidebar-width)]" : "w-[var(--sidebar-width-icon)]",
         className
@@ -276,7 +276,7 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="header"
-      className={cn("flex h-14 shrink-0 items-center overflow-hidden px-4", className)}
+      className={cn("flex h-14 shrink-0 items-center overflow-hidden px-4 group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:px-0", className)}
       {...props}
     />
   )

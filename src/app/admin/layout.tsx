@@ -68,6 +68,7 @@ export default function AdminLayout({
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2">
             <Logo />
+            <span className="font-semibold group-data-[state=collapsed]:hidden">Asquala</span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
           <SidebarContent>
