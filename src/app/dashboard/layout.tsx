@@ -29,7 +29,6 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar"
 import { usePathname, useRouter } from "next/navigation"
-import { schoolName } from "@/lib/data"
 import { Separator } from "@/components/ui/separator"
 import { TourButton } from "@/components/tour-button"
 
@@ -62,7 +61,7 @@ export default function DashboardLayout({
           <SidebarHeader className="flex items-center gap-2">
             <Logo />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">
-              {schoolName}
+              Asquala
             </span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
