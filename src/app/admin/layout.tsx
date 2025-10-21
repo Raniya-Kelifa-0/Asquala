@@ -68,7 +68,7 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2">
-            <Logo className="group-data-[state=expanded]:block group-data-[state=collapsed]:hidden" />
+            <Logo />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
@@ -92,7 +92,6 @@ export default function AdminLayout({
           </SidebarContent>
           <SidebarSeparator />
           <SidebarFooter>
-            <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/admin/profile'}>
@@ -117,7 +116,6 @@ export default function AdminLayout({
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-             </SidebarContent>
           </SidebarFooter>
         </Sidebar>
 
