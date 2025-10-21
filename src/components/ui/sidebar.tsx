@@ -142,7 +142,6 @@ const SidebarProvider = React.forwardRef<
             }
             className={cn(
               "group/sidebar-wrapper flex min-h-svh w-full",
-              "group-data-[variant=inset]/sidebar-wrapper:bg-sidebar", // Corrected selector
               className
             )}
             ref={ref}
@@ -240,6 +239,9 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const sidebarContext = useSidebar()
+  if (!sidebarContext) {
+    return null
+  }
   const { toggleSidebar, state } = sidebarContext
 
   return (
@@ -249,8 +251,8 @@ const SidebarTrigger = React.forwardRef<
       variant="ghost"
       size="icon"
       className={cn(
-        "h-7 w-7 transition-all duration-200",
-        state === "expanded" && "rotate-180 text-primary",
+        "h-7 w-7 transition-all duration-200 hover:text-foreground",
+        state === "expanded" ? "rotate-180 text-primary" : "text-foreground/70",
         className
       )}
       onClick={(event) => {
@@ -259,7 +261,7 @@ const SidebarTrigger = React.forwardRef<
       }}
       {...props}
     >
-      <PanelLeft className="h-4 w-4" />
+      <PanelLeft />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
@@ -447,4 +449,5 @@ export {
   useSidebar,
 }
 
+    
     
