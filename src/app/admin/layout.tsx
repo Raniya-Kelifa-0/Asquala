@@ -67,8 +67,9 @@ export default function AdminLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2 justify-center">
-            <Logo className="group-data-[state=expanded]:hidden" />
+            <Logo className="hidden group-data-[state=collapsed]:block" />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
+            <SidebarTrigger className="ml-auto group-data-[state=collapsed]:hidden" />
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
           <SidebarContent>
