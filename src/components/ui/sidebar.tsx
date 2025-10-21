@@ -74,7 +74,8 @@ const SidebarProvider = React.forwardRef<
     const open = openProp ?? _open
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
-        const openState = typeof value === "function" ? value(open) : value
+        // Correctly use the internal state for functional updates
+        const openState = typeof value === "function" ? value(_open) : value
         if (setOpenProp) {
           setOpenProp(openState)
         } else {
@@ -84,7 +85,7 @@ const SidebarProvider = React.forwardRef<
         // This sets the cookie to keep the sidebar state.
         document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
       },
-      [setOpenProp, open]
+      [_open, setOpenProp]
     )
 
     // Helper to toggle the sidebar.
@@ -134,12 +135,14 @@ const SidebarProvider = React.forwardRef<
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH,
+                "--sidebar-width-mobile": SIDEBAR_WIDTH_MOBILE,
                 "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
                 ...style,
               } as React.CSSProperties
             }
             className={cn(
-              "group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar",
+              "group/sidebar-wrapper flex min-h-svh w-full",
+              "group-data-[variant=inset]/sidebar-wrapper:bg-sidebar", // Corrected selector
               className
             )}
             ref={ref}
@@ -197,12 +200,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-            style={
-              {
-                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-              } as React.CSSProperties
-            }
+            className="w-[--sidebar-width-mobile] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
             side={side}
           >
             <div className="flex h-full w-full flex-col">{children}</div>
@@ -242,9 +240,6 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const sidebarContext = useSidebar();
-  if (!sidebarContext) {
-    throw new Error("SidebarTrigger must be used within a SidebarProvider.");
-  }
   const { toggleSidebar, state } = sidebarContext;
 
   return (
@@ -403,7 +398,8 @@ const SidebarMenuButton = React.forwardRef<
     },
     ref
   ) => {
-    const { isMobile, state } = useSidebar();
+    const sidebarContext = useSidebar();
+    const { isMobile, state } = sidebarContext;
     const Comp = asChild ? Slot : "button";
 
     const buttonContent = (
@@ -419,21 +415,17 @@ const SidebarMenuButton = React.forwardRef<
       </Comp>
     );
 
-    if (!tooltip) {
+    if (!tooltip || isMobile || state !== "collapsed") {
       return buttonContent;
     }
 
-    const tooltipContent = typeof tooltip === 'string' ? { children: tooltip } : tooltip;
+    const tooltipContent =
+      typeof tooltip === "string" ? { children: tooltip } : tooltip;
 
     return (
       <Tooltip>
         <TooltipTrigger asChild>{buttonContent}</TooltipTrigger>
-        <TooltipContent
-          side="right"
-          align="center"
-          hidden={state !== 'collapsed' || isMobile}
-          {...tooltipContent}
-        />
+        <TooltipContent side="right" align="center" {...tooltipContent} />
       </Tooltip>
     );
   }
@@ -454,3 +446,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
