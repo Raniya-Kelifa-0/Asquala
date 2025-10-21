@@ -725,22 +725,22 @@ export const tourData: Record<string, TourStep[]> = {
      {
       id: 'grades-header',
       title: 'My Grades & Results',
-      text: 'View your academic performance by quarter and generate approved report cards.',
-      attachTo: { element: 'h1', on: 'bottom' },
+      text: 'This page shows your academic performance. Let\'s take a look around.',
+      attachTo: { element: '#grades-header', on: 'bottom' },
       buttons: [{ action() { return this.next(); }, text: 'Next' }],
     },
      {
       id: 'grades-quarters',
       title: 'Quarterly Performance',
-      text: 'Your grades are organized by quarter. Each card shows your scores for that period.',
-      attachTo: { element: '.space-y-6 > .bg-card:first-child', on: 'bottom' },
+      text: 'Your grades are organized by quarter. You can switch between quarters using the dropdown menu on the right.',
+      attachTo: { element: '#grades-quarter-card', on: 'top' },
       buttons: defaultButtons,
     },
      {
       id: 'grades-report-card',
       title: 'Official Report Card',
-      text: 'Once a quarter is finalized, this button becomes active. Click it to view and download your official report card.',
-      attachTo: { element: '.space-y-6 > .bg-card:first-child .flex-row button', on: 'left' },
+      text: 'Once a quarter is finalized and approved by the school, this button will become active. Click it to view and download your official report card for the selected quarter.',
+      attachTo: { element: '#grades-report-card-button', on: 'left' },
       buttons: finalButton,
     },
   ],
@@ -1030,5 +1030,3 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
-
-    
