@@ -63,6 +63,9 @@ export default function TeacherLayout({
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2">
             <Logo />
+            <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">
+              {schoolName}
+            </span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
           <SidebarContent>
