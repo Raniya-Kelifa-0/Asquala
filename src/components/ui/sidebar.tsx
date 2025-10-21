@@ -251,8 +251,8 @@ const SidebarTrigger = React.forwardRef<
       variant="ghost"
       size="icon"
       className={cn(
-        "h-7 w-7 transition-all duration-200 hover:text-foreground",
-        state === "expanded" ? "rotate-180 text-foreground/70" : "text-primary",
+        "h-7 w-7 transition-all duration-200",
+        state === 'expanded' ? 'rotate-180 text-foreground/70' : 'text-primary',
         className
       )}
       onClick={(event) => {
