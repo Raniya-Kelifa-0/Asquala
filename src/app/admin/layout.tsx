@@ -66,7 +66,7 @@ export default function AdminLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <Sidebar>
-          <SidebarHeader className="flex items-center gap-2">
+          <SidebarHeader>
             <Logo />
             <span className="font-semibold group-data-[state=collapsed]:hidden">Asquala</span>
           </SidebarHeader>
