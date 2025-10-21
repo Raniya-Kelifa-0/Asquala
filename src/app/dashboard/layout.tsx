@@ -1,4 +1,3 @@
-
 "use client"
 import Link from "next/link"
 import {
@@ -60,7 +59,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen w-full">
         <Sidebar>
           <SidebarHeader className="flex items-center gap-2 justify-center">
-            <Logo className="hidden group-data-[state=collapsed]:block" />
+            <Logo className="group-data-[state=expanded]:hidden" />
             <span className="font-semibold text-lg group-data-[state=collapsed]:hidden">{schoolName}</span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
@@ -84,32 +83,30 @@ export default function DashboardLayout({
           </SidebarContent>
           <SidebarSeparator />
           <SidebarFooter>
-            <SidebarContent className="!flex-grow-0">
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/dashboard/profile'}>
-                            <Link href="/dashboard/profile">
-                                <UserIcon />
-                                <span>Profile</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/dashboard/settings'}>
-                            <Link href="/dashboard/settings">
-                                <Settings />
-                                <span>Settings</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
-                        <LogOut />
-                        <span>Logout</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarContent>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Profile" isActive={pathname === '/dashboard/profile'}>
+                        <Link href="/dashboard/profile">
+                            <UserIcon />
+                            <span>Profile</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Settings" isActive={pathname === '/dashboard/settings'}>
+                        <Link href="/dashboard/settings">
+                            <Settings />
+                            <span>Settings</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
+                    <LogOut />
+                    <span>Logout</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
 
