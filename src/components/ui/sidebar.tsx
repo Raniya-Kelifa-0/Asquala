@@ -239,8 +239,8 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const sidebarContext = useSidebar();
-  const { toggleSidebar, state } = sidebarContext;
+  const sidebarContext = useSidebar()
+  const { toggleSidebar, state } = sidebarContext
 
   return (
     <Button
@@ -249,8 +249,8 @@ const SidebarTrigger = React.forwardRef<
       variant="ghost"
       size="icon"
       className={cn(
-        "h-7 w-7 transition-transform duration-200",
-        state === "collapsed" && "rotate-180", // Smooth rotation
+        "h-7 w-7 transition-all duration-200",
+        state === "expanded" && "rotate-180 text-primary",
         className
       )}
       onClick={(event) => {
