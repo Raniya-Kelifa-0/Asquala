@@ -252,7 +252,7 @@ const SidebarTrigger = React.forwardRef<
       size="icon"
       className={cn(
         "h-7 w-7 transition-all duration-200",
-        state === 'expanded' ? 'rotate-180 text-foreground/70' : 'text-primary',
+        state === 'collapsed' ? 'text-primary' : 'rotate-180 text-foreground/70',
         className
       )}
       onClick={(event) => {
