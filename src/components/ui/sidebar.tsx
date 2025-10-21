@@ -241,7 +241,11 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { toggleSidebar } = useSidebar();
+  const sidebarContext = useSidebar();
+  if (!sidebarContext) {
+    throw new Error("SidebarTrigger must be used within a SidebarProvider.");
+  }
+  const { toggleSidebar, state } = sidebarContext;
 
   return (
     <Button
@@ -249,14 +253,18 @@ const SidebarTrigger = React.forwardRef<
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn("h-7 w-7", className)}
+      className={cn(
+        "h-7 w-7 transition-transform duration-200",
+        state === "collapsed" && "rotate-180", // Smooth rotation
+        className
+      )}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
       }}
       {...props}
     >
-      <PanelLeft />
+      <PanelLeft className="h-4 w-4" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
