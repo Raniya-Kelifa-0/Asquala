@@ -62,7 +62,7 @@ export default function TeacherLayout({
         <Sidebar>
           <SidebarHeader>
             <Logo />
-            <span className="font-semibold group-data-[state=collapsed]:hidden">Asquala</span>
+            <span className="font-semibold whitespace-nowrap group-data-[state=collapsed]:hidden">{process.env.SCHOOL_NAME || "Asquala"}</span>
           </SidebarHeader>
           <SidebarSeparator className="my-0" />
           <SidebarContent>
