@@ -351,14 +351,14 @@ const SidebarMenuItem = React.forwardRef<
   <li
     ref={ref}
     data-sidebar="menu-item"
-    className={cn("group/menu-item relative flex justify-center", className)}
+    className={cn("group/menu-item relative", className)}
     {...props}
   />
 ))
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/button flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-md px-3 py-2 text-left text-sm outline-none ring-sidebar-ring transition-colors duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[state=collapsed]:h-9 group-data-[state=collapsed]:w-9 group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:px-0 group-data-[state=collapsed]:py-0 [&>span]:min-w-0 [&>span]:flex-1 [&>span]:opacity-100 [&>span]:transition-opacity group-data-[state=collapsed]:[&>span]:invisible group-data-[state=collapsed]:[&>span]:opacity-0 group-data-[state=collapsed]:[&>span]:delay-0 [&>svg]:size-5 [&>svg]:shrink-0",
+  "peer/menu-button group/button relative flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-md text-left text-sm outline-none ring-sidebar-ring transition-all duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>svg]:size-5 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -367,14 +367,19 @@ const sidebarMenuButtonVariants = cva(
           "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
       },
       size: {
-        default: "h-9 text-sm",
-        sm: "h-8 text-xs",
-        lg: "h-12 text-sm",
+        default: "h-9 px-3 py-2 text-sm",
+        sm: "h-8 px-2 text-xs",
+        lg: "h-12 px-3 text-sm",
+      },
+      collapsed: {
+        true: "w-9 h-9 justify-center p-0 mx-auto [&>span]:hidden [&>svg]:mx-auto",
+        false: "justify-start",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      collapsed: false,
     },
   }
 )
@@ -403,6 +408,7 @@ const SidebarMenuButton = React.forwardRef<
     const sidebarContext = useSidebar();
     const { isMobile, state } = sidebarContext;
     const Comp = asChild ? Slot : "button";
+    const isCollapsed = state === "collapsed";
 
     const buttonContent = (
       <Comp
@@ -410,14 +416,17 @@ const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-size={size}
         data-active={isActive}
-        className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+        className={cn(
+          sidebarMenuButtonVariants({ variant, size, collapsed: isCollapsed }),
+          className
+        )}
         {...props}
       >
         {children}
       </Comp>
     );
 
-    if (!tooltip || isMobile || state !== "collapsed") {
+    if (!tooltip || isMobile || !isCollapsed) {
       return buttonContent;
     }
 
