@@ -252,7 +252,7 @@ const SidebarTrigger = React.forwardRef<
       size="icon"
       className={cn(
         "h-7 w-7 transition-all duration-200",
-        state === 'collapsed' ? 'text-primary' : 'rotate-180 text-foreground/70',
+        state === 'expanded' ? 'rotate-180 text-foreground/70' : 'text-primary',
         className
       )}
       onClick={(event) => {
@@ -351,7 +351,7 @@ const SidebarMenuItem = React.forwardRef<
   <li
     ref={ref}
     data-sidebar="menu-item"
-    className={cn("group/menu-item relative", className)}
+    className={cn("group/menu-item relative flex justify-center", className)}
     {...props}
   />
 ))
@@ -457,3 +457,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
