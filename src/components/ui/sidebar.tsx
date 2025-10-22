@@ -372,8 +372,8 @@ const sidebarMenuButtonVariants = cva(
         lg: "h-12 px-3 text-sm",
       },
       collapsed: {
-        true: "w-9 h-9 justify-center p-0 [&>span]:opacity-0 [&>span]:w-0 [&>span]:overflow-hidden [&>span]:transition-all [&>span]:duration-200 [&>span]:ease-in-out [&>svg]:mx-auto",
-        false: "w-full justify-start [&>span]:opacity-100 [&>span]:w-auto [&>span]:overflow-visible",
+        true: "w-9 h-9 flex justify-center items-center p-0 [&>span]:opacity-0 [&>span]:w-0 [&>span]:overflow-hidden [&>span]:transition-all [&>span]:duration-200 [&>span]:ease-in-out [&>svg]:mx-auto [&>svg]:my-auto",
+        false: "w-full flex justify-start items-center [&>span]:opacity-100 [&>span]:w-auto [&>span]:overflow-visible",
       },
     },
     defaultVariants: {
