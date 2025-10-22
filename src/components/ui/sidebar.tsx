@@ -351,7 +351,7 @@ const SidebarMenuItem = React.forwardRef<
   <li
     ref={ref}
     data-sidebar="menu-item"
-    className={cn("group/menu-item relative flex justify-center", className)}
+    className={cn("group/menu-item relative flex w-full", "group-data-[state=collapsed]:justify-center", className)}
     {...props}
   />
 ))
@@ -373,7 +373,7 @@ const sidebarMenuButtonVariants = cva(
       },
       collapsed: {
         true: "w-9 h-9 flex justify-center items-center p-0 [&>span]:opacity-0 [&>span]:w-0 [&>span]:overflow-hidden [&>span]:transition-all [&>span]:duration-200 [&>span]:ease-in-out [&>svg]:mx-auto [&>svg]:my-auto",
-        false: "w-full flex justify-start items-center"
+        false: "w-full flex justify-start items-center [&>span]:opacity-100 [&>span]:w-auto [&>span]:overflow-visible",
       },
     },
     defaultVariants: {
