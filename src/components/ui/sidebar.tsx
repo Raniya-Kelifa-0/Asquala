@@ -351,14 +351,14 @@ const SidebarMenuItem = React.forwardRef<
   <li
     ref={ref}
     data-sidebar="menu-item"
-    className={cn("group/menu-item relative flex", className)}
+    className={cn("group/menu-item relative flex justify-center", className)}
     {...props}
   />
 ))
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/button relative flex items-center gap-3 overflow-hidden whitespace-nowrap rounded-md text-left text-sm outline-none ring-sidebar-ring transition-all duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>svg]:size-5 [&>svg]:shrink-0",
+  "peer/menu-button group/button relative flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-md text-left text-sm outline-none ring-sidebar-ring transition-all duration-200 ease-in-out hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>svg]:size-5 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -372,8 +372,8 @@ const sidebarMenuButtonVariants = cva(
         lg: "h-12 px-3 text-sm",
       },
       collapsed: {
-        true: "w-9 h-9 flex justify-center items-center p-0 mx-auto [&>span]:opacity-0 [&>span]:w-0 [&>span]:overflow-hidden [&>span]:transition-all [&>span]:duration-200 [&>span]:ease-in-out [&>svg]:mx-auto [&>svg]:my-auto",
-        false: "w-full flex justify-start items-center [&>span]:opacity-100 [&>span]:w-auto [&>span]:overflow-visible",
+        true: "w-9 h-9 justify-center p-0 [&>span]:opacity-0 [&>span]:w-0 [&>span]:overflow-hidden [&>span]:transition-all [&>span]:duration-200 [&>span]:ease-in-out [&>svg]:mx-auto",
+        false: "justify-start",
       },
     },
     defaultVariants: {
