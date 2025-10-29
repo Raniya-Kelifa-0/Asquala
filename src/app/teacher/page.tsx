@@ -75,10 +75,10 @@ export default function TeacherDashboard() {
         if (!loggedInUser || loggedInUser.role !== 'teacher') {
             throw new Error('Could not verify teacher account. Please log in again.');
         }
+        
+        setTeacher(loggedInUser);
 
-        const userIdentifier = loggedInUser.id || loggedInUser.username;
-        if (!userIdentifier) throw new Error("Could not identify user.");
-
+        // Fetch all users and courses
         const [usersRes, coursesRes] = await Promise.all([
           fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
           fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
@@ -90,12 +90,9 @@ export default function TeacherDashboard() {
         const allUsers: User[] = await usersRes.json();
         const allCourses: Course[] = await coursesRes.json();
         
-        const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-        if (!currentTeacher) throw new Error('Logged-in user is not a teacher or could not be found.');
-        setTeacher(currentTeacher);
-        
-        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+        // Safely access properties on the loggedInUser object
+        const teacherClassesTaught = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
+        const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
         
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
@@ -111,7 +108,7 @@ export default function TeacherDashboard() {
 
         studentList.forEach(student => {
              const studentGradeStr = student.grade;
-             if (studentGradeStr && teacherClassesTaught.some(c => c.startsWith(studentGradeStr!))) {
+             if (studentGradeStr && teacherClassesTaught.some(c => c.startsWith(studentGradeStr))) {
                  relevantStudentIds.add(student.id);
              }
         });
