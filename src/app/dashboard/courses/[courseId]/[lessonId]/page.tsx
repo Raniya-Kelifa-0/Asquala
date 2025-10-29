@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import { getCourseById, getLessonById } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
@@ -11,18 +10,15 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 
-export default function LessonPage({
-  params,
-}: {
-  params: { courseId: string; lessonId: string };
-}) {
-  const course = getCourseById(params.courseId);
+export default async function LessonPage({ params }: { params: Promise<{ courseId: string; lessonId: string }> }) {
+  const resolvedParams = await params;
+  const course = getCourseById(resolvedParams.courseId);
   if (!course) {
     notFound();
   }
   
   // Even if the lesson isn't in the data, we proceed because content comes from the PDF
-  const lesson = getLessonById(course, params.lessonId) || { id: params.lessonId, title: "Textbook" };
+  const lesson = getLessonById(course, resolvedParams.lessonId) || { id: resolvedParams.lessonId, title: "Textbook" };
 
   return (
     <div className="space-y-6">

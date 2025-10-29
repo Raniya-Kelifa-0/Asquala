@@ -1,8 +1,7 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { assessments } from '@/lib/data';
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
   try {
     const token = req.headers.get('Authorization');
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -24,7 +23,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
   try {
     const token = req.headers.get('Authorization');
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

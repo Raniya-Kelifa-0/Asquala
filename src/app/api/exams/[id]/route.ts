@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { exams } from '@/lib/data';
 import type { Exam } from '@/lib/types';
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
   try {
     const { id } = params;
     const body = await req.json();
@@ -33,7 +33,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
   try {
     const { id } = params;
     

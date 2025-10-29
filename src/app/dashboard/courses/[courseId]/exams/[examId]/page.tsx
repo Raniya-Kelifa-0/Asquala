@@ -12,17 +12,14 @@ import {
 } from "@/components/ui/breadcrumb"
 import type { Lesson } from "@/lib/types";
 
-export default function ModelExamPage({
-  params,
-}: {
-  params: { courseId: string; examId: string };
-}) {
-  const course = getCourseById(params.courseId);
+export default async function ModelExamPage({ params }: { params: Promise<{ courseId: string; examId: string }> }) {
+  const resolvedParams = await params;
+  const course = getCourseById(resolvedParams.courseId);
   if (!course) {
     notFound();
   }
   
-  const exam = course.modelExams?.find(e => e.id === params.examId);
+  const exam = course.modelExams?.find(e => e.id === resolvedParams.examId);
   if (!exam) {
     notFound();
   }
