@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/breadcrumb"
 import type { Lesson } from "@/lib/types";
 
-export default async function ModelExamPage({ params }: { params: Promise<{ courseId: string; examId: string }> }) {
-  const resolvedParams = await params;
+export default function ModelExamPage({ params }: { params: { courseId: string; examId: string } }) {
+  const resolvedParams = params;
   const course = getCourseById(resolvedParams.courseId);
   if (!course) {
     notFound();
