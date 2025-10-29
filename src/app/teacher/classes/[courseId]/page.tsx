@@ -88,16 +88,16 @@ export default function TeacherClassDetailsPage({
                         <TableCell>
                             <div className="flex items-center gap-3">
                             <Avatar className="h-9 w-9">
-                                <AvatarImage src={student.avatarUrl} alt={student.name} data-ai-hint="user avatar" />
+                                <AvatarImage src={student.avatarurl!} alt={student.name} data-ai-hint="user avatar" />
                                 <AvatarFallback>{student.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                             </Avatar>
                             <p className="font-medium">{student.name}</p>
                             </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{student.studentId}</TableCell>
+                        <TableCell className="text-muted-foreground">{student.studentid}</TableCell>
                         <TableCell className="text-center">
-                            <Badge variant={student.averageScore && student.averageScore >= 80 ? 'default' : 'secondary'}>
-                                {student.averageScore}%
+                            <Badge variant={student.averagescore && student.averagescore >= 80 ? 'default' : 'secondary'}>
+                                {student.averagescore}%
                             </Badge>
                         </TableCell>
                         </TableRow>
