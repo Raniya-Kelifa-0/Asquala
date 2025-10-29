@@ -108,17 +108,14 @@ export default function Dashboard() {
         }
         setUser(loggedInUser);
 
-        // 2. Fetch all exams (using mock data for simplicity)
-        const allExams: Exam[] = mockExams;
-
-        // 3. Filter exams relevant to the student's grade
+        // 2. Process exams relevant to the student's grade
         if (loggedInUser && loggedInUser.grade) {
-          const studentExams = allExams.filter(exam => 
+          const studentExams = mockExams.filter(exam => 
             exam.grade === loggedInUser.grade && exam.status === 'Scheduled'
-          ).sort((a,b) => a.startDate.getTime() - b.startDate.getTime());
+          ).sort((a,b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
           setUpcomingExams(studentExams);
 
-          // 4. Set national exam date
+          // 3. Set national exam date
            if (loggedInUser.grade === 'Grade 6') {
              setNationalExamDate(parseISO(process.env.NEXT_PUBLIC_GRADE_6_EXAM || ''));
            } else if (loggedInUser.grade === 'Grade 8') {
@@ -227,8 +224,8 @@ export default function Dashboard() {
                         <div key={exam.id} className="flex items-center justify-between p-4 rounded-lg border">
                            <div className="flex items-center gap-4">
                             <div className="flex flex-col items-center justify-center bg-muted rounded-md p-2 w-16">
-                                <span className="text-sm font-bold text-primary">{format(exam.startDate, 'MMM')}</span>
-                                <span className="text-2xl font-bold">{format(exam.startDate, 'dd')}</span>
+                                <span className="text-sm font-bold text-primary">{format(new Date(exam.startDate), 'MMM')}</span>
+                                <span className="text-2xl font-bold">{format(new Date(exam.startDate), 'dd')}</span>
                             </div>
                             <div>
                                 <h3 className="font-semibold">{exam.name}</h3>
