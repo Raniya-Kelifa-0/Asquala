@@ -50,9 +50,9 @@ const scoreDistributionData = [
 ];
 
 const topStudentsData = [
-    { name: "Robel Girma", grade: "Grade 12", score: 98, avatar: "https://api.dicebear.com/8.x/micah/svg?seed=Robel" },
-    { name: "Mekdes Hailu", grade: "Grade 9", score: 97, avatar: "https://api.dicebear.com/8.x/micah/svg?seed=Mekdes" },
-    { name: "Yonas Getachew", grade: "Grade 7", score: 96, avatar: "https://api.dicebear.com/8.x/micah/svg?seed=Yonas" },
+    { name: "Robel Girma", grade: "Grade 12", score: 98, avatarurl: "https://api.dicebear.com/8.x/micah/svg?seed=Robel" },
+    { name: "Mekdes Hailu", grade: "Grade 9", score: 97, avatarurl: "https://api.dicebear.com/8.x/micah/svg?seed=Mekdes" },
+    { name: "Yonas Getachew", grade: "Grade 7", score: 96, avatarurl: "https://api.dicebear.com/8.x/micah/svg?seed=Yonas" },
 ];
 
 export default function ExamAnalyticsReportPage() {
@@ -166,7 +166,7 @@ export default function ExamAnalyticsReportPage() {
                                     <TableCell>
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-9 w-9">
-                                                <AvatarImage src={student.avatar} alt={student.name} data-ai-hint="student avatar" />
+                                                <AvatarImage src={student.avatarurl} alt={student.name} data-ai-hint="student avatar" />
                                                 <AvatarFallback>{student.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                                             </Avatar>
                                             <div>

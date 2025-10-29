@@ -1,3 +1,4 @@
+
 import { notFound } from "next/navigation";
 import { getCourseById, users } from "@/lib/data";
 import {
