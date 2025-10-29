@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MultiSelect } from "@/components/ui/multi-select";
+import { MultiSelect } from "./ui/multi-select";
 import type { User } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -211,11 +211,11 @@ export function EditTeacherDialog({
     const updatedTeacherPayload = {
       ...formData,
       role: teacher.role,
-      phoneNumber: formData.phone_number,
-      homeroomGrade: isHomeroomTeacher ? formData.homeroom_grade : null,
-      homeroomSection: isHomeroomTeacher ? formData.homeroom_section : null,
+      phone_number: formData.phone_number,
+      homeroom_grade: isHomeroomTeacher ? formData.homeroom_grade : null,
+      homeroom_section: isHomeroomTeacher ? formData.homeroom_section : null,
       subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
-      classesTaught: Array.isArray(formData.classestaught)
+      classestaught: Array.isArray(formData.classestaught)
         ? formData.classestaught
         : [],
     };
@@ -433,5 +433,7 @@ export function EditTeacherDialog({
     </Dialog>
   );
 }
+
+    
 
     
