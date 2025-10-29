@@ -4,7 +4,7 @@ import { users } from '@/lib/data';
 import { authenticate } from '@/lib/auth';
 
 export async function GET(req: NextRequest) {
-  const auth = authenticate(req);
+  const auth = await authenticate(req);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: 401 });
   }

@@ -4,7 +4,7 @@ import { grades, reportCardStatus } from '@/lib/data';
 import { authenticate } from '@/lib/auth';
 
 export async function GET(req: NextRequest, { params }: { params: { userId: string } }) {
-    const auth = authenticate(req);
+    const auth = await authenticate(req);
     const { userId } = params;
     
     if (auth.error || (auth.user?.id !== userId && auth.user?.role !== 'admin')) {

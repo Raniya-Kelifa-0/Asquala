@@ -6,7 +6,7 @@ import type { User } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function POST(req: NextRequest) {
-    const auth = authenticate(req);
+    const auth = await authenticate(req);
     if (auth.error || auth.user?.role !== 'admin') {
         return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: 401 });
     }
@@ -34,8 +34,8 @@ export async function POST(req: NextRequest) {
             role: 'student',
             grade,
             section,
-            homeroomteacher: homeroomTeacher,
-            guardian_phone_number: [guardianPhoneNumber],
+            homeroomTeacher: homeroomTeacher,
+            guardian_phone_number: Array.isArray(guardianPhoneNumber) ? guardianPhoneNumber : [guardianPhoneNumber],
             avatarurl: `https://api.dicebear.com/8.x/micah/svg?seed=${encodeURIComponent(name)}`,
             registrationDate: new Date().toISOString(),
             studentid: `ST-${grade.replace('Grade ', '')}-${String(users.filter(u=>u.role==='student').length + 1).padStart(3, '0')}`,

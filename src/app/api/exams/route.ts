@@ -6,7 +6,7 @@ import type { Exam } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function GET(req: NextRequest) {
-  const auth = authenticate(req);
+  const auth = await authenticate(req);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: 401 });
   }
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-    const auth = authenticate(req);
+    const auth = await authenticate(req);
     if (auth.error || auth.user?.role !== 'admin') {
       return NextResponse.json({ error: auth.error || "Forbidden" }, { status: 401 });
     }

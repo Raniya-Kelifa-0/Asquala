@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 
 const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
 
-export const authenticate = (req: Request): { user: User | null; error?: string } => {
+export const authenticate = async (req: Request): Promise<{ user: User | null; error?: string }> => {
   const authHeader = req.headers.get('Authorization');
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {

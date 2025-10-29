@@ -4,7 +4,7 @@ import { users } from '@/lib/data';
 import { authenticate } from '@/lib/auth';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-    const auth = authenticate(req);
+    const auth = await authenticate(req);
     if (auth.error || auth.user?.role !== 'admin') {
         return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: auth.error ? 401 : 403 });
     }
@@ -39,7 +39,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-    const auth = authenticate(req);
+    const auth = await authenticate(req);
     if (auth.error || auth.user?.role !== 'admin') {
         return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: auth.error ? 401 : 403 });
     }

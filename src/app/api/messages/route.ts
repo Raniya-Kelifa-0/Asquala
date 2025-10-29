@@ -5,7 +5,7 @@ import { authenticate } from '@/lib/auth';
 import type { Message } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
-  const auth = authenticate(req);
+  const auth = await authenticate(req);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: 401 });
   }
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = authenticate(req);
+  const auth = await authenticate(req);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: 401 });
   }
