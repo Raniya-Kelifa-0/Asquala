@@ -57,28 +57,14 @@ export default function TeacherClassesPage() {
         
         if (!loggedInUser) throw new Error("Could not identify user from token.");
 
-        const userIdentifier = loggedInUser.id || loggedInUser.username;
-        if (!userIdentifier) throw new Error("Could not identify user from token.");
-
-        const [usersRes, coursesRes] = await Promise.all([
-          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-        ]);
-
-        if (!usersRes.ok) throw new Error('Failed to fetch users');
+        // We have the logged-in user, now fetch all courses
+        const coursesRes = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
         if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-
-        const allUsers: User[] = await usersRes.json();
         const allCourses: Course[] = await coursesRes.json();
         
-        const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-        
-        if (!currentTeacher) {
-          throw new Error('Logged-in user is not a teacher or could not be found.');
-        }
-        
-        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+        // Use the reliably fetched loggedInUser object for filtering
+        const teacherClassesTaught = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
+        const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
 
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;

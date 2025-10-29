@@ -82,21 +82,6 @@ export default function GradebookPage() {
   const [isManageGradesOpen, setIsManageGradesOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
 
-  const selectedCourse = useMemo(() => teacherCourses.find((c) => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
-
-  const studentsInClass = useMemo(() => {
-    if (!selectedCourseId || !allUsers.length || !selectedCourse) return [];
-    
-    const gradeStr = `Grade ${selectedCourse.grade}`;
-
-    return allUsers.filter(
-      (u) =>
-        u.role === "student" &&
-        u.grade === gradeStr &&
-        (selectedSection === "all" || u.section === selectedSection)
-    );
-  }, [selectedCourseId, selectedCourse, allUsers, selectedSection]);
-  
   useEffect(() => {
     const fetchInitialData = async () => {
       setIsLoading(true);
@@ -109,13 +94,6 @@ export default function GradebookPage() {
       }
 
       try {
-        // Simulate a small delay for loading state
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        // Use mock data directly
-        const users = mockUsers;
-        const courses = mockCourses;
-        
         const sessionRes = await fetch('/api/auth/session', {
             headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -123,10 +101,13 @@ export default function GradebookPage() {
         const { user: loggedInUser } = await sessionRes.json();
         if (!loggedInUser) throw new Error("Invalid token");
 
+        // Using mock data directly for reliability in this demo environment
+        const users = mockUsers;
+        const courses = mockCourses;
         setAllUsers(users);
+        
         const currentTeacher = users.find((u: User) => (u.id === loggedInUser.id) && u.role === "teacher");
         if (!currentTeacher) throw new Error("Teacher not found");
-
         setTeacher(currentTeacher);
         
         const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
@@ -152,17 +133,35 @@ export default function GradebookPage() {
     fetchInitialData();
   }, []);
 
+  const selectedCourse = useMemo(() => teacherCourses.find((c) => c.id === selectedCourseId), [teacherCourses, selectedCourseId]);
+
+  const studentsInClass = useMemo(() => {
+    if (!selectedCourse) return [];
+    
+    const gradeStr = `Grade ${selectedCourse.grade}`;
+
+    return allUsers.filter(
+      (u) =>
+        u.role === "student" &&
+        u.grade === gradeStr &&
+        (selectedSection === "all" || u.section === selectedSection)
+    );
+  }, [selectedCourse, allUsers, selectedSection]);
+  
   const calculateFinalScore = useCallback((studentId: string) => {
+    if (!selectedCourseId) return "N/A";
+    
     const relevantAssessments = mockAssessments.filter(
       (asm) => asm.courseid === selectedCourseId && asm.quarter === selectedQuarter
     );
+    if (relevantAssessments.length === 0) return "N/A";
+
     const relevantScores = mockStudentAssessments.filter(
       (score) => score.userid === studentId && relevantAssessments.some(asm => asm.assessment_id === score.assessment_id)
     );
 
     const totalStudentScore = relevantScores.reduce((sum, score) => sum + score.student_score, 0);
     const totalMaxScore = relevantAssessments.reduce((sum, asm) => {
-      // Only include max_score if the student has a score for it
       if (relevantScores.some(s => s.assessment_id === asm.assessment_id)) {
         return sum + asm.max_score;
       }
@@ -197,8 +196,7 @@ export default function GradebookPage() {
 
   const handleGradesSaved = useCallback(() => {
     toast({ title: "Grades updated" });
-    // No need to fetch, we can just re-render or assume mock data is updated in memory if dialog modifies it.
-    // For this mock setup, closing the dialog is enough. A real app would refetch here.
+    // In a real app, you would refetch data here. For mock data, we just re-render.
   }, [toast]);
   
   if (isLoading) return <GradebookSkeleton />;
@@ -336,7 +334,7 @@ export default function GradebookPage() {
       ) : (
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
-            <p>Please select a course to view the gradebook.</p>
+            {teacherCourses.length > 0 ? <p>Please select a course to view the gradebook.</p> : <p>You are not assigned to any courses. Please contact an administrator.</p>}
           </CardContent>
         </Card>
       )}
@@ -355,5 +353,3 @@ export default function GradebookPage() {
     </div>
   );
 }
-
-    
