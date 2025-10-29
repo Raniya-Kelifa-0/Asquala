@@ -36,9 +36,15 @@ const nextConfig: NextConfig = {
     JWT_SECRET: process.env.JWT_SECRET,
     BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   },
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     // Required for pdfjs-dist
     config.resolve.alias.canvas = false;
+    
+    // This is the fix for the pdf-parse build error
+    if (!isServer) {
+        config.resolve.alias['pdf-parse'] = false;
+    }
+    
     return config;
   }
 };
