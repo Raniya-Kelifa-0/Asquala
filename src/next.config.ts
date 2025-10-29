@@ -37,9 +37,12 @@ const nextConfig: NextConfig = {
     BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   },
   webpack: (config, { isServer }) => {
+    // Required for pdfjs-dist
+    config.resolve.alias.canvas = false;
+    
     // This is the fix for the pdf-parse build error
-    if (isServer) {
-      config.externals = [...config.externals, 'pdf-parse', 'node-ensure'];
+    if (!isServer) {
+        config.resolve.alias['pdf-parse'] = false;
     }
     
     return config;
