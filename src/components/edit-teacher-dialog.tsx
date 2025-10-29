@@ -41,23 +41,12 @@ interface Course {
 }
 
 const getInitialFormData = (teacher: User): Partial<User> => {
-  const subjects = teacher.subjects
-    ? Array.isArray(teacher.subjects)
-      ? teacher.subjects
-      : [String(teacher.subjects)]
-    : [];
-  const classestaught = teacher.classestaught
-    ? Array.isArray(teacher.classestaught)
-      ? teacher.classestaught
-      : [String(teacher.classestaught)]
-    : [];
-
   return {
     name: teacher.name || "",
     email: teacher.email || "",
     phone_number: teacher.phone_number || "",
-    subjects,
-    classestaught,
+    subjects: Array.isArray(teacher.subjects) ? teacher.subjects : [],
+    classestaught: Array.isArray(teacher.classestaught) ? teacher.classestaught : [],
     homeroom_grade: teacher.homeroom_grade || undefined,
     homeroom_section: teacher.homeroom_section || undefined,
   };
@@ -107,7 +96,6 @@ export function EditTeacherDialog({
           );
           setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
 
-          // Now that data is fetched, initialize the form state
           const initialData = getInitialFormData(teacher);
           setFormData(initialData);
           setIsHomeroomTeacher(!!initialData.homeroom_grade);
@@ -210,20 +198,10 @@ export function EditTeacherDialog({
 
     const updatedTeacherPayload = {
       ...formData,
-      role: teacher.role,
-      phone_number: formData.phone_number,
       homeroom_grade: isHomeroomTeacher ? formData.homeroom_grade : null,
       homeroom_section: isHomeroomTeacher ? formData.homeroom_section : null,
-      subjects: Array.isArray(formData.subjects) ? formData.subjects : [],
-      classestaught: Array.isArray(formData.classestaught)
-        ? formData.classestaught
-        : [],
     };
     
-    delete (updatedTeacherPayload as any).phone_number;
-    delete (updatedTeacherPayload as any).homeroom_grade;
-    delete (updatedTeacherPayload as any).homeroom_section;
-
     const token = localStorage.getItem("authToken");
     try {
       const response = await fetch(`/api/users/${teacher.id}`, {
@@ -339,7 +317,7 @@ export function EditTeacherDialog({
                     onChange={(value) => handleChange("subjects", value)}
                     className="col-span-3"
                     placeholder={
-                    formData.classestaught?.length === 0
+                    (formData.classestaught?.length || 0) === 0
                         ? "Select classes first"
                         : "Select subjects..."
                     }
@@ -433,7 +411,3 @@ export function EditTeacherDialog({
     </Dialog>
   );
 }
-
-    
-
-    

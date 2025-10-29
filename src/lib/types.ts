@@ -39,7 +39,7 @@ export type User = {
   attendancepercentage?: number;
   averagescore?: number;
   feestatus?: string;
-  homeroomteacher?: string;
+  homeroomTeacher?: string;
   guardian_phone_number?: string[];
   // Teacher-specific fields
   teacherid?: string;

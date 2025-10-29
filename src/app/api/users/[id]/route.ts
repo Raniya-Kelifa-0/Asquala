@@ -19,8 +19,18 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
         }
         
-        // Merge the updates
-        users[userIndex] = { ...users[userIndex], ...body };
+        // Ensure array fields are handled correctly
+        const classestaught = Array.isArray(body.classestaught) ? body.classestaught : [];
+        const subjects = Array.isArray(body.subjects) ? body.subjects : [];
+        const guardian_phone_number = Array.isArray(body.guardian_phone_number) ? body.guardian_phone_number : (body.guardian_phone_number ? [body.guardian_phone_number] : []);
+
+        users[userIndex] = { 
+            ...users[userIndex], 
+            ...body,
+            classestaught,
+            subjects,
+            guardian_phone_number
+        };
 
         return NextResponse.json(users[userIndex]);
     } catch (e: any) {
