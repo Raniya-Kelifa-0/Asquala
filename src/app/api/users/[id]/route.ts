@@ -53,5 +53,5 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
     users.splice(userIndex, 1);
 
-    return new NextResponse(null, { status: 204 });
+    return NextResponse.json({ success: true, message: "User deleted successfully." });
 }

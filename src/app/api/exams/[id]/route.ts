@@ -2,8 +2,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { exams } from '@/lib/data';
 import type { Exam } from '@/lib/types';
+import { authenticate } from '@/lib/auth';
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
+  const auth = await authenticate(req);
+  if (auth.error || auth.user?.role !== 'admin') {
+      return NextResponse.json({ error: auth.error || "Forbidden" }, { status: 401 });
+  }
+
   try {
     const { id } = params;
     const body = await req.json();
@@ -19,7 +25,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       name: body.name,
       grade: body.grade,
       section: body.section,
-      subject: body.subject.split(',').map((s:string) => s.trim()),
+      subject: Array.isArray(body.subject) ? body.subject : (body.subject || '').split(',').map((s:string) => s.trim()),
       startDate: new Date(body.startdate),
       endDate: new Date(body.enddate),
       status: body.status,
@@ -35,6 +41,10 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse> {
+    const auth = await authenticate(req);
+    if (auth.error || auth.user?.role !== 'admin') {
+      return NextResponse.json({ error: auth.error || "Forbidden" }, { status: 401 });
+    }
   try {
     const { id } = params;
     
@@ -46,7 +56,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     
     exams.splice(examIndex, 1);
 
-    return new NextResponse(null, { status: 204 });
+    return NextResponse.json({ success: true, message: "Exam deleted successfully." });
   } catch (error: any) {
     console.error('Error in DELETE exam API route:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -36,13 +36,10 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
        return NextResponse.json({ error: 'Assessment not found' }, { status: 404 });
     }
     
-    const deleted = assessments.splice(assessmentIndex, 1);
+    assessments.splice(assessmentIndex, 1);
 
-    if (deleted.length > 0) {
-      return new NextResponse(null, { status: 204 });
-    } else {
-      return NextResponse.json({ error: 'Failed to delete assessment' }, { status: 500 });
-    }
+    return NextResponse.json({ success: true, message: "Assessment deleted" });
+
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
