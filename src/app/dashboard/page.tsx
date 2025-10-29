@@ -220,23 +220,26 @@ export default function Dashboard() {
             <Card>
                 <CardContent className="pt-6">
                   <div className="space-y-4">
-                      {upcomingExams.map((exam) => (
-                        <div key={exam.id} className="flex items-center justify-between p-4 rounded-lg border">
-                           <div className="flex items-center gap-4">
-                            <div className="flex flex-col items-center justify-center bg-muted rounded-md p-2 w-16">
-                                <span className="text-sm font-bold text-primary">{format(new Date(exam.startDate), 'MMM')}</span>
-                                <span className="text-2xl font-bold">{format(new Date(exam.startDate), 'dd')}</span>
+                      {upcomingExams.map((exam) => {
+                          const examDate = parseISO(exam.startDate.toString());
+                          return (
+                            <div key={exam.id} className="flex items-center justify-between p-4 rounded-lg border">
+                              <div className="flex items-center gap-4">
+                                <div className="flex flex-col items-center justify-center bg-muted rounded-md p-2 w-16">
+                                    <span className="text-sm font-bold text-primary">{isValid(examDate) ? format(examDate, 'MMM') : '??'}</span>
+                                    <span className="text-2xl font-bold">{isValid(examDate) ? format(examDate, 'dd') : '??'}</span>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold">{exam.name}</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                    {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
+                                    </p>
+                                </div>
+                              </div>
+                              <Badge variant="outline">{exam.status}</Badge>
                             </div>
-                            <div>
-                                <h3 className="font-semibold">{exam.name}</h3>
-                                <p className="text-sm text-muted-foreground">
-                                  {Array.isArray(exam.subject) ? exam.subject.join(', ') : exam.subject}
-                                </p>
-                            </div>
-                           </div>
-                           <Badge variant="outline">{exam.status}</Badge>
-                        </div>
-                      ))}
+                          );
+                      })}
                   </div>
                 </CardContent>
             </Card>
