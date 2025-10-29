@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from 'next/server';
 import { exams } from '@/lib/data';
 import type { Exam } from '@/lib/types';

@@ -1,6 +1,6 @@
 
 
-import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message, Assessment, StudentAssessment } from './types';
+import type { Course, User, UserProgress, Grade, Quiz, Exam, Announcement, ReportCardStatus, Message, Assessment, StudentAssessment, CalendarEvent } from './types';
 
 export const schoolName = process.env.SCHOOL_NAME || "Asquala Int. Academy";
 
@@ -1502,6 +1502,12 @@ export const quizzes: Quiz[] = [
   },
 ];
 
+// --- CALENDAR & EVENTS ---
+export let events: CalendarEvent[] = [
+    { id: 'event-1', title: 'Quarter 1 Final Exams', start_date: '2025-11-17', end_date: '2025-11-21', type: 'exam', is_all_day: true, audience: 'all', description: 'Final examinations for the first quarter.', academic_year: '2025-2026'},
+    { id: 'event-2', title: 'School-wide Science Fair', start_date: '2025-12-05', end_date: null, type: 'school_event', is_all_day: true, audience: 'all', description: 'Annual science fair showcase.', academic_year: '2025-2026'},
+];
+
 // --- EXAMS & ANNOUNCEMENTS ---
 export let exams: Exam[] = [
   { id: 'exam-q1-g6', name: 'Quarter 1 Final', grade: 'Grade 6', section: 'A', subject: ['English', 'Mathematics'], startDate: new Date('2024-10-25'), endDate: new Date('2024-10-25'), status: 'Completed' },
@@ -1554,6 +1560,7 @@ export const getCourseById = (id: string) => courses.find(course => course.id ==
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
 
     
+
 
 
 
