@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
     
     // This is the fix for the pdf-parse build error
     if (!isServer) {
-        config.resolve.alias['pdf-parse'] = false;
+        config.externals.push('pdf-parse');
     }
     
     return config;
