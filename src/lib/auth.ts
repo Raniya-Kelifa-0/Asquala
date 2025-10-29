@@ -1,62 +1,38 @@
+'use server';
 
+import type { User } from '@/lib/types';
+import { users } from '@/lib/data';
 import jwt from 'jsonwebtoken';
-import pool from '@/lib/db';
 
-const SECRET_KEY = process.env.JWT_SECRET;
+const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
 
-export const authenticate = async (req: Request): Promise<{ user: any | null, error: string | null }> => {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader) {
-    return { user: null, error: "Authentication failed: Missing authorization header." };
+export const authenticate = (req: Request): { user: User | null; error?: string } => {
+  const authHeader = req.headers.get('Authorization');
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { user: null, error: 'Authorization header is missing or malformed.' };
   }
 
   const token = authHeader.split(' ')[1];
-  if (!token) {
-    return { user: null, error: "Authentication failed: Token missing from header." };
-  }
-
-  // Log the token for debugging
-  console.log("Received token:", token);
-  
-  if (!SECRET_KEY) {
-    console.error("Authentication failed: JWT_SECRET environment variable is not set.");
-    return { user: null, error: "Internal server configuration error: JWT secret not set."};
-  }
 
   try {
-    const decoded: any = jwt.verify(token, SECRET_KEY);
-    
+    const decoded = jwt.verify(token, SECRET_KEY) as any;
     const userId = decoded.userId || decoded.id;
-    const username = decoded.username || decoded.email;
 
-    let query;
-    let queryParams;
+    const user = users.find(u => u.id === userId);
 
-    if (userId) {
-      query = 'SELECT * FROM users WHERE id = $1';
-      queryParams = [userId];
-    } else if (username) {
-      query = 'SELECT * FROM users WHERE username = $1 OR email = $1';
-      queryParams = [username];
-    } else {
-      return { user: null, error: "Authentication failed: No valid identifier (userId, username, or email) in token." };
+    if (!user) {
+      return { user: null, error: 'User not found.' };
     }
+    
+    // Omit sensitive data if necessary, though mock data has no password
+    const { ...userWithoutPassword } = user;
 
-    const { rows } = await pool.query(query, queryParams);
-
-    if (rows.length === 0) {
-        const errorMsg = `Authentication failed: User from token not found in database. Identifier: ${userId || username}`;
-        console.error(errorMsg);
-        return { user: null, error: errorMsg };
-    }
-
-    const user = rows[0];
-    delete user.password; // Never send the password hash to the client
-
-    return { user, error: null };
-
+    return { user: userWithoutPassword };
   } catch (error) {
-    console.error('Authentication error: Invalid token.', error);
-    return { user: null, error: 'Authentication error: Invalid or expired token.' };
+    if (error instanceof jwt.JsonWebTokenError) {
+      return { user: null, error: `Invalid token: ${error.message}` };
+    }
+    return { user: null, error: 'An unknown error occurred during authentication.' };
   }
 };

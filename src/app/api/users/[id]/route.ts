@@ -1,0 +1,47 @@
+
+import { NextRequest, NextResponse } from 'next/server';
+import { users } from '@/lib/data';
+import { authenticate } from '@/lib/auth';
+
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+    const auth = authenticate(req);
+    if (auth.error || auth.user?.role !== 'admin') {
+        return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: auth.error ? 401 : 403 });
+    }
+
+    try {
+        const { id } = params;
+        const body = await req.json();
+        
+        const userIndex = users.findIndex(u => u.id === id);
+
+        if (userIndex === -1) {
+            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+        
+        // Merge the updates
+        users[userIndex] = { ...users[userIndex], ...body };
+
+        return NextResponse.json(users[userIndex]);
+    } catch (e: any) {
+        return NextResponse.json({ error: `Failed to process request: ${e.message}` }, { status: 400 });
+    }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+    const auth = authenticate(req);
+    if (auth.error || auth.user?.role !== 'admin') {
+        return NextResponse.json({ error: auth.error || 'Forbidden' }, { status: auth.error ? 401 : 403 });
+    }
+    
+    const { id } = params;
+    const userIndex = users.findIndex(u => u.id === id);
+
+    if (userIndex === -1) {
+        return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    users.splice(userIndex, 1);
+
+    return new NextResponse(null, { status: 204 });
+}

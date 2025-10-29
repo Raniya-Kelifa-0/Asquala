@@ -2,14 +2,14 @@
 export type Lesson = {
   id: string;
   title: string;
-  pages?: string[]; // Changed content to pages
-  content?: string; // Keep for backward compatibility if needed elsewhere
+  pages?: string[];
+  content?: string;
 };
 
 export type ModelExam = {
   id: string;
   title: string;
-  file: string; // e.g., "G8_Math_Model_Exam.pdf"
+  file: string;
 };
 
 export type Course = {
@@ -21,6 +21,7 @@ export type Course = {
   image: string;
   grade?: string | number;
   modelExams?: ModelExam[];
+  stream?: 'Natural' | 'Social' | 'Common';
 };
 
 export type User = {
@@ -30,7 +31,7 @@ export type User = {
   username?: string;
   avatarurl: string | null;
   role: 'student' | 'teacher' | 'admin';
-  registrationDate?: string; // Added for recent activity feed
+  registrationDate?: string;
   // Student-specific fields
   studentid?: string;
   grade?: string;
@@ -42,8 +43,8 @@ export type User = {
   guardian_phone_number?: string[];
   // Teacher-specific fields
   teacherid?: string;
-  subjects?: string[] | string;
-  classestaught?: string[] | string;
+  subjects?: string[];
+  classestaught?: string[];
   phone_number?: string;
   homeroom_grade?: string;
   homeroom_section?: string;
@@ -92,6 +93,7 @@ export type ScheduleEvent = {
   type: 'lecture' | 'exam' | 'holiday' | 'school_event' | 'event' | 'academic';
   description?: string;
   is_all_day?: boolean;
+  audience?: string;
 };
 
 export type Exam = {
@@ -124,7 +126,6 @@ export type Message = {
 export type Holiday = {
   name: string;
   date: Date;
-  type: 'holiday';
 };
 
 export type CalendarEvent = {

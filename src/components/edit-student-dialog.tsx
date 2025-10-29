@@ -49,10 +49,9 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
       setEmail(student.email || '');
       setGrade(student.grade);
       setSection(student.section);
-      // Ensure guardian_phone_number is treated as an array
       const phones = student.guardian_phone_number;
       if (Array.isArray(phones)) {
-        setGuardianPhoneNumbers(phones);
+        setGuardianPhoneNumbers(phones.length > 0 ? phones : ['']);
       } else if (typeof phones === 'string' && phones) {
         setGuardianPhoneNumbers([phones]);
       } else {
@@ -75,7 +74,6 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
     if (guardianPhoneNumbers.length > 1) {
       setGuardianPhoneNumbers(guardianPhoneNumbers.filter((_, i) => i !== index));
     } else {
-      // If it's the last one, just clear it instead of removing the input field
       setGuardianPhoneNumbers(['']);
     }
   };
@@ -87,12 +85,12 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
     setError(null);
 
     const updatedStudentPayload = {
-      ...student, // Preserve all original data
+      ...student,
       name,
       email,
       grade,
       section,
-      guardian_phone_number: guardianPhoneNumbers.filter(phone => phone.trim() !== ''), // Send only non-empty phone numbers
+      guardian_phone_number: guardianPhoneNumbers.filter(phone => phone && phone.trim() !== ''),
     };
 
     const token = localStorage.getItem('authToken');
