@@ -146,7 +146,7 @@ export default function TeacherDashboard() {
          <Alert>
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>No Data</AlertTitle>
-            <AlertDescription>Could not load teacher information.</AlertDescription>
+            <AlertDescription>Could not load teacher information. Please try logging in again.</AlertDescription>
         </Alert>
       </div>
     );
