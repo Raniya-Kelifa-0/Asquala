@@ -108,7 +108,7 @@ export default function TeacherDashboard() {
 
         studentList.forEach(student => {
              const studentGradeStr = student.grade;
-             if (studentGradeStr && teacherClassesTaught.some(c => c.startsWith(studentGradeStr))) {
+             if (studentGradeStr && teacherClassesTaught.some((c: string) => c.startsWith(studentGradeStr))) {
                  relevantStudentIds.add(student.id);
              }
         });
