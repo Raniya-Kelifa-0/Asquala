@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import { getCourseById, users } from "@/lib/data";
 import {
@@ -18,7 +17,6 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -26,21 +24,23 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
+} from "@/components/ui/breadcrumb";
 
-export default function TeacherClassDetailsPage({
+export default async function TeacherClassDetailsPage({
   params,
 }: {
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) {
-  const course = getCourseById(params.courseId);
+  // ✅ Await the params (Next.js 15 requires this)
+  const { courseId } = await params;
+
+  const course = getCourseById(courseId);
   if (!course) {
     notFound();
   }
 
   // Mock: filter students who are in this teacher's class.
-  // This logic would be more robust in a real application.
-  const enrolledStudents = users.filter(u => u.role === 'student').slice(0, 5);
+  const enrolledStudents = users.filter((u) => u.role === "student").slice(0, 5);
 
   return (
     <div className="space-y-6">
@@ -59,7 +59,7 @@ export default function TeacherClassDetailsPage({
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      
+
       <div>
         <h1 className="text-3xl font-bold font-headline">{course.title}</h1>
         <p className="text-muted-foreground">{course.description}</p>
@@ -67,57 +67,79 @@ export default function TeacherClassDetailsPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-            <Card>
-                <CardHeader>
-                <CardTitle>Student Roster</CardTitle>
-                <CardDescription>
-                    A list of all students enrolled in this class.
-                </CardDescription>
-                </CardHeader>
-                <CardContent>
-                <Table>
-                    <TableHeader>
-                    <TableRow>
-                        <TableHead>Student</TableHead>
-                        <TableHead>Student ID</TableHead>
-                        <TableHead className="text-center">Overall Score</TableHead>
+          <Card>
+            <CardHeader>
+              <CardTitle>Student Roster</CardTitle>
+              <CardDescription>
+                A list of all students enrolled in this class.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Student ID</TableHead>
+                    <TableHead className="text-center">Overall Score</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {enrolledStudents.map((student) => (
+                    <TableRow key={student.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-9 w-9">
+                            <AvatarImage
+                              src={student.avatarurl!}
+                              alt={student.name}
+                            />
+                            <AvatarFallback>
+                              {student.name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <p className="font-medium">{student.name}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {student.studentid}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Badge
+                          variant={
+                            student.averagescore &&
+                            student.averagescore >= 80
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {student.averagescore}%
+                        </Badge>
+                      </TableCell>
                     </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                    {enrolledStudents.map((student) => (
-                        <TableRow key={student.id}>
-                        <TableCell>
-                            <div className="flex items-center gap-3">
-                            <Avatar className="h-9 w-9">
-                                <AvatarImage src={student.avatarurl!} alt={student.name} data-ai-hint="user avatar" />
-                                <AvatarFallback>{student.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                            </Avatar>
-                            <p className="font-medium">{student.name}</p>
-                            </div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">{student.studentid}</TableCell>
-                        <TableCell className="text-center">
-                            <Badge variant={student.averagescore && student.averagescore >= 80 ? 'default' : 'secondary'}>
-                                {student.averagescore}%
-                            </Badge>
-                        </TableCell>
-                        </TableRow>
-                    ))}
-                    </TableBody>
-                </Table>
-                </CardContent>
-            </Card>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </div>
+
         <aside>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Class Schedule</CardTitle>
-                    <CardDescription>Upcoming lectures and events.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">Class schedule details will be displayed here.</p>
-                </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Class Schedule</CardTitle>
+              <CardDescription>
+                Upcoming lectures and events.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Class schedule details will be displayed here.
+              </p>
+            </CardContent>
+          </Card>
         </aside>
       </div>
     </div>

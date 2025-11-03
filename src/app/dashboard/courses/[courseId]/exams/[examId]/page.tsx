@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import { getCourseById } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
@@ -9,30 +8,31 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
+} from "@/components/ui/breadcrumb";
 import type { Lesson } from "@/lib/types";
 
-export default function ModelExamPage({ params }: { params: { courseId: string; examId: string } }) {
-  const resolvedParams = params;
-  const course = getCourseById(resolvedParams.courseId);
-  if (!course) {
-    notFound();
-  }
-  
-  const exam = course.modelExams?.find(e => e.id === resolvedParams.examId);
-  if (!exam) {
-    notFound();
-  }
+export default async function ModelExamPage({
+  params,
+}: {
+  params: Promise<{ courseId: string; examId: string }>;
+}) {
+  // ✅ Await the params (required for Next.js 15+)
+  const { courseId, examId } = await params;
 
-  // We adapt the exam to a "Lesson" type so we can reuse the LessonView component
+  const course = getCourseById(courseId);
+  if (!course) notFound();
+
+  const exam = course.modelExams?.find((e) => e.id === examId);
+  if (!exam) notFound();
+
   const examAsLesson: Lesson = {
-      id: exam.id,
-      title: exam.title
+    id: exam.id,
+    title: exam.title,
   };
 
   return (
     <div className="space-y-6">
-       <Breadcrumb>
+      <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
@@ -43,14 +43,17 @@ export default function ModelExamPage({ params }: { params: { courseId: string; 
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-             <BreadcrumbLink href={`/dashboard/courses/${course.id}`}>{course.title}</BreadcrumbLink>
+            <BreadcrumbLink href={`/dashboard/courses/${course.id}`}>
+              {course.title}
+            </BreadcrumbLink>
           </BreadcrumbItem>
-           <BreadcrumbSeparator />
+          <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbPage>{exam.title}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
+
       <LessonView course={course} lesson={examAsLesson} documentType="exam" />
     </div>
   );
