@@ -44,10 +44,10 @@ type QuizType = z.infer<typeof QuizTypeEnum>;
 
 const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
 
-    const handleQuestionChange = (index: number, field: keyof AnyQuestion, value: any) => {
-        const newQuestions = [...quiz.questions] as AnyQuestion[];
-        const questionToUpdate = { ...newQuestions[index] } as any;
-        questionToUpdate[field] = value;
+    const handleQuestionChange = <T extends keyof AnyQuestion>(index: number, field: T, value: AnyQuestion[T]) => {
+        const newQuestions = [...quiz.questions];
+        const questionToUpdate = { ...newQuestions[index] };
+        (questionToUpdate as any)[field] = value;
         newQuestions[index] = questionToUpdate;
         setQuiz({ ...quiz, questions: newQuestions });
     };
