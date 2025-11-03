@@ -38,6 +38,7 @@ export default async function LessonPage({
   const lesson =
     getLessonById(course, lessonId) || { id: lessonId, title: "Textbook" };
 
+    
   return (
     <div className="space-y-6">
       <Breadcrumb>

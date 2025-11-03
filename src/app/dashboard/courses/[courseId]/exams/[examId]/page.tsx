@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, getAllCourses } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
 import {
   Breadcrumb,
@@ -11,13 +11,25 @@ import {
 } from "@/components/ui/breadcrumb";
 import type { Lesson } from "@/lib/types";
 
+export async function generateStaticParams() {
+  const courses = await getAllCourses();
+
+  return courses
+    .filter(course => course.modelExams && course.modelExams.length > 0)
+    .flatMap(course =>
+      course.modelExams!.map(exam => ({
+        courseId: course.id,
+        examId: exam.id,
+      }))
+    );
+}
+
 export default async function ModelExamPage({
   params,
 }: {
-  params: Promise<{ courseId: string; examId: string }>;
+  params: { courseId: string; examId: string };
 }) {
-  // ✅ Await the params (required for Next.js 15+)
-  const { courseId, examId } = await params;
+  const { courseId, examId } = params;
 
   const course = getCourseById(courseId);
   if (!course) notFound();

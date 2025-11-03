@@ -141,8 +141,8 @@ export default function TeacherDashboard() {
   }
   
   if (!teacher) {
-    return (
-      <div className="flex items-center justify-center h-full">
+     return (
+        <div className="flex items-center justify-center h-full">
          <Alert>
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>No Data</AlertTitle>
@@ -244,3 +244,5 @@ export default function TeacherDashboard() {
     </div>
   )
 }
+
+    
