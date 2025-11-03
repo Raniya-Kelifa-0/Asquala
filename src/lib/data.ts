@@ -1558,8 +1558,12 @@ export let messages: Message[] = [
 // --- HELPERS ---
 export const getCourseById = (id: string) => courses.find(course => course.id === id);
 export const getLessonById = (course: Course, lessonId: string) => course.lessons.find(lesson => lesson.id === lessonId);
+export const getAllCourses = async () => {
+    return courses;
+};
 
     
+
 
 
 

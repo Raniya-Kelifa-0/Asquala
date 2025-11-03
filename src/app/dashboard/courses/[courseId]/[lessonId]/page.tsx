@@ -1,5 +1,8 @@
+
+// app/dashboard/courses/[courseId]/[lessonId]/page.tsx
+
 import { notFound } from "next/navigation";
-import { getCourseById, getLessonById } from "@/lib/data";
+import { getCourseById, getLessonById, getAllCourses } from "@/lib/data";
 import LessonView from "@/components/lesson-view";
 import {
   Breadcrumb,
@@ -10,22 +13,28 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
+export async function generateStaticParams() {
+  // Fetch all courses and lessons to generate all paths
+  const courses = await getAllCourses();
+
+  return courses.flatMap((course: { lessons: any[]; id: any; }) =>
+    course.lessons.map((lesson: { id: any; }) => ({
+      courseId: course.id,
+      lessonId: lesson.id,
+    }))
+  );
+}
+
 export default async function LessonPage({
   params,
 }: {
   params: Promise<{ courseId: string; lessonId: string }>;
 }) {
-  // ✅ Await the params (Next.js 15+ passes them as a Promise)
   const { courseId, lessonId } = await params;
 
-  // ✅ Fetch the course first
   const course = getCourseById(courseId);
-  if (!course) {
-    notFound();
-  }
+  if (!course) notFound();
 
-  // ✅ Use the already awaited lessonId instead of params.lessonId
-  // Proceed even if the lesson doesn't exist, since the content may come from a PDF
   const lesson =
     getLessonById(course, lessonId) || { id: lessonId, title: "Textbook" };
 
