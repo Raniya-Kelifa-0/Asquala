@@ -191,6 +191,10 @@ export default function StudentMessagingPage() {
     </Alert>
   );
 
+  if (!currentUser) {
+    return <MessagingSkeleton />; // Or a more specific "user not found" message
+  }
+
   return (
     <div className="space-y-8">
       <div id="messaging-header">
