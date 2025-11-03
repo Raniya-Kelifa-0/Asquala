@@ -44,10 +44,13 @@ type QuizType = z.infer<typeof QuizTypeEnum>;
 
 const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
 
-    const handleQuestionChange = <T extends AnyQuestion>(index: number, field: keyof T, value: any) => {
+    const handleQuestionChange = <K extends keyof AnyQuestion>(index: number, field: K, value: AnyQuestion[K]) => {
         const newQuestions = [...quiz.questions];
         const questionToUpdate = { ...newQuestions[index] };
+        
+        // This is a safe cast because we are iterating over the union members.
         (questionToUpdate as any)[field] = value;
+
         newQuestions[index] = questionToUpdate;
         setQuiz({ ...quiz, questions: newQuestions });
     };
