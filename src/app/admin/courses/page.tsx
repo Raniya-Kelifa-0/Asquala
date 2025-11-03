@@ -35,14 +35,15 @@ interface Course {
 }
 
 const CourseTableSkeleton = () => (
-    <div className="space-y-4 mt-6">
+    <div className="space-y-6 mt-6">
+        <div className="flex items-center gap-2">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+        </div>
         <div className="border rounded-lg p-6">
-            <div className="flex items-center justify-between mb-6">
-                <Skeleton className="h-8 w-1/3" />
-                <Skeleton className="h-10 w-32" />
-            </div>
             <div className="space-y-2 mb-6">
-                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-8 w-1/3" />
                 <Skeleton className="h-4 w-3/4" />
             </div>
             <div className="border rounded-lg">
@@ -193,14 +194,18 @@ export default function AdminCoursesPage() {
         </Button>
       </div>
 
-      {isLoading && <CourseTableSkeleton />}
-      {error && (
+      {isLoading ? (
+        <CourseTableSkeleton />
+      ) : error ? (
         <div className="text-center py-16 text-destructive bg-card rounded-lg">
           <p className="text-lg">Error: {error}</p>
           <p className="text-sm text-muted-foreground mt-2">Please check the browser console for more details.</p>
         </div>
-      )}
-      {!isLoading && !error && (
+      ) : Object.keys(groupedCourses).length === 0 ? (
+        <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
+            <p>No courses found.</p>
+        </div>
+      ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList id="courses-grade-tabs">
             {Object.keys(groupedCourses).map((grade) => (
@@ -257,11 +262,6 @@ export default function AdminCoursesPage() {
             );
           })}
         </Tabs>
-      )}
-      {Object.keys(groupedCourses).length === 0 && !isLoading && !error && (
-        <div className="text-center py-16 text-muted-foreground bg-card rounded-lg">
-            <p>No courses found.</p>
-        </div>
       )}
     </div>
   );
