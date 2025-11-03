@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
-import { type GenerateQuizOutput, type AnyQuestion, GenerateQuizInputSchema } from './schema';
+import { type GenerateQuizOutput, type AnyQuestion, GenerateQuizInputSchema, type GenerateQuizInput } from './schema';
 import { Loader2, Wand2, Upload, Trash2 } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
@@ -44,7 +44,7 @@ type QuizType = z.infer<typeof QuizTypeEnum>;
 
 const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
 
-    const handleQuestionChange = (index: number, field: keyof AnyQuestion, value: any) => {
+    const handleQuestionChange = <T extends AnyQuestion>(index: number, field: keyof T, value: any) => {
         const newQuestions = [...quiz.questions];
         const questionToUpdate = { ...newQuestions[index] };
         (questionToUpdate as any)[field] = value;

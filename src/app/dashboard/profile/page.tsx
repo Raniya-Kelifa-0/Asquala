@@ -25,6 +25,7 @@ export default function StudentProfilePage() {
 
   useEffect(() => {
      const fetchUser = async () => {
+        setIsLoading(true);
         const token = localStorage.getItem("authToken");
         if (token) {
             try {
