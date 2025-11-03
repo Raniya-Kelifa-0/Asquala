@@ -65,7 +65,7 @@ export default function AdminProfilePage() {
   }
 
   if (!user) {
-    return <div>Could not load user profile.</div>;
+    return <div>Could not load user profile. Please try logging in again.</div>;
   }
 
   return (

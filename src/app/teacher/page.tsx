@@ -48,7 +48,7 @@ export default function TeacherDashboard() {
   
   // Mock data for assignments, as this is not in the user data model
   const assignmentsDue = 5; 
-  const recentActivity = [];
+  const recentActivity: any[] = [];
 
   useEffect(() => {
     const fetchData = async () => {
