@@ -201,11 +201,11 @@ export default function AdminStudentsPage() {
         for (const grade in grouped) {
             for (const section in grouped[grade]) {
                 const sectionData = grouped[grade][section];
-                const totalScore = sectionData.students.reduce((sum, s) => sum + (s.averageScore || 0), 0);
+                const totalScore = sectionData.students.reduce((sum: number, s: User) => sum + (s.averagescore || 0), 0);
                 const avg = sectionData.students.length > 0 ? totalScore / sectionData.students.length : 0;
                 sectionData.averageScore = parseFloat(avg.toFixed(2));
                 // Find the first student with a teacher to represent the section
-                const teacherName = sectionData.students.find(s => s.homeroomTeacher)?.homeroomTeacher;
+                const teacherName = sectionData.students.find((s: User) => s.homeroomTeacher)?.homeroomTeacher;
                 sectionData.homeroomTeacher = teacherName || 'Unassigned';
             }
         }
@@ -255,7 +255,7 @@ export default function AdminStudentsPage() {
     for (const grade in groupedStudents) {
       for (const section in groupedStudents[grade]) {
         const sectionData = groupedStudents[grade][section];
-        const filteredStudents = sectionData.students.filter(student =>
+        const filteredStudents = sectionData.students.filter((student: User) =>
           student.name?.toLowerCase().includes(lowercasedFilter) ||
           student.guardian_phone_number?.includes(searchTerm)
         );
@@ -498,10 +498,13 @@ export default function AdminStudentsPage() {
                                             <TableCell className="font-medium">{student.name}</TableCell>
                                             <TableCell>{student.email || 'N/A'}</TableCell>
                                             <TableCell>
-                                                <ProtectedText text={student.guardian_phone_number} />
-                                            </TableCell>
+    <ProtectedText text={Array.isArray(student.guardian_phone_number) 
+        ? student.guardian_phone_number[0] || ''
+        : student.guardian_phone_number || ''} 
+    />
+</TableCell>
                                             <TableCell>{student.section}</TableCell>
-                                            <TableCell className="text-right">{student.averageScore || 'N/A'}%</TableCell>
+                                            <TableCell className="text-right">{student.averagescore || 'N/A'}%</TableCell>
                                             <TableCell className="text-right">
                                                <StudentActions
                                                   student={student}

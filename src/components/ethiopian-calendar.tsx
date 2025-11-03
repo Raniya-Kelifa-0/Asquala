@@ -1,5 +1,16 @@
 "use client";
 
+// Add these declarations at the top of your file
+declare module 'ethiopian-date' {
+  export function toEthiopian(year: number, month: number, day: number): [number, number, number];
+  export function toEthiopian(date: Date): [number, number, number];
+  export function toGregorian(year: number, month: number, day: number): Date;
+  export function toGregorian(ethiopianDate: [number, number, number]): Date;
+}
+
+// Your existing imports
+import { toEthiopian, toGregorian } from "ethiopian-date";
+
 import { useState } from "react";
 import type { ScheduleEvent } from "@/lib/types";
 import { Button } from "./ui/button";
@@ -11,9 +22,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-// Ethiopian date conversion
-import { toEthiopian, toGregorian } from "ethiopian-date";
 
 interface EthiopianCalendarProps {
   events: ScheduleEvent[];
@@ -73,19 +81,19 @@ export function EthiopianCalendar({
 
   const getEventsForDay = (day: number) => {
     return events.filter((e) => {
-      const [ey, em, ed] = toEthiopian(
-        e.date.getFullYear(),
-        e.date.getMonth() + 1,
-        e.date.getDate()
-      );
-      return ey === currentEtYear && em === currentEtMonth && ed === day;
+      // Convert Gregorian date to Ethiopian
+      const ethiopianDate = toEthiopian(e.date);
+      return ethiopianDate[0] === currentEtYear && 
+             ethiopianDate[1] === currentEtMonth && 
+             ethiopianDate[2] === day;
     });
   };
 
   const handleDayClick = (day: number) => {
     if (onDayClick) {
-      const [gy, gm, gd] = toGregorian(currentEtYear, currentEtMonth, day);
-      onDayClick(new Date(gy, gm - 1, gd));
+      // Convert Ethiopian date back to Gregorian
+      const gregorianDate = toGregorian(currentEtYear, currentEtMonth, day);
+      onDayClick(gregorianDate);
     }
   };
 
