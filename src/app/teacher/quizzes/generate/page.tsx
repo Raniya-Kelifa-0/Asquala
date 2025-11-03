@@ -14,12 +14,13 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { generateQuiz } from '@/lib/actions';
-import { type GenerateQuizOutput, type AnyQuestion } from './schema';
+import { type GenerateQuizOutput, type AnyQuestion, GenerateQuizInputSchema } from './schema';
 import { Loader2, Wand2, Upload, Trash2 } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { AssignQuizDialog } from '@/components/assign-quiz-dialog';
+import { z } from 'zod';
 
 const quizTypes = [
     { value: 'Multiple Choice', label: 'Multiple Choice' },
@@ -30,10 +31,21 @@ const quizTypes = [
     { value: 'Mixed', label: 'Mixed' },
 ];
 
+const QuizTypeEnum = z.enum([
+    'Multiple Choice',
+    'True / False',
+    'Short Answer',
+    'Fill in the Blank',
+    'Matching',
+    'Mixed',
+]);
+
+type QuizType = z.infer<typeof QuizTypeEnum>;
+
 const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
 
-    const handleQuestionChange = (index: number, field: string, value: any) => {
-        const newQuestions = [...quiz.questions];
+    const handleQuestionChange = (index: number, field: keyof AnyQuestion, value: any) => {
+        const newQuestions = [...quiz.questions] as AnyQuestion[];
         const questionToUpdate = { ...newQuestions[index] } as any;
         questionToUpdate[field] = value;
         newQuestions[index] = questionToUpdate;
@@ -155,7 +167,7 @@ export default function GenerateQuizPage() {
   const [textContent, setTextContent] = useState('');
   const [quizTitle, setQuizTitle] = useState('');
   const [numQuestions, setNumQuestions] = useState(5);
-  const [selectedQuizTypes, setSelectedQuizTypes] = useState<string[]>(['Multiple Choice']);
+  const [selectedQuizTypes, setSelectedQuizTypes] = useState<QuizType[]>(['Multiple Choice']);
   const [specifications, setSpecifications] = useState('');
   const [generatedQuiz, setGeneratedQuiz] = useState<GenerateQuizOutput | null>(null);
   const [isGenerating, startGenerationTransition] = useTransition();
@@ -289,7 +301,7 @@ export default function GenerateQuizPage() {
                     <MultiSelect
                       options={quizTypes}
                       selected={selectedQuizTypes}
-                      onChange={setSelectedQuizTypes}
+                      onChange={(value) => setSelectedQuizTypes(value as QuizType[])}
                       placeholder="Select question types..."
                     />
                 </div>

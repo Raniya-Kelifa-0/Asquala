@@ -71,7 +71,6 @@ export default function GradesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const allQuarters = useMemo(() => [...new Set(grades.map(g => g.quarter))].sort(), [grades]);
   const [selectedQuarter, setSelectedQuarter] = useState<string>("Quarter 1");
   const [isReportCardOpen, setIsReportCardOpen] = useState(false);
   
@@ -118,6 +117,11 @@ export default function GradesPage() {
     };
     fetchData();
   }, []);
+  
+  const allQuarters = useMemo(() => {
+      if (grades.length === 0) return ["Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4"];
+      return [...new Set(grades.map(g => g.quarter))].sort();
+  }, [grades]);
 
   const gradesForSelectedQuarter = useMemo(() => {
     return grades.filter(g => g.quarter === selectedQuarter);
@@ -141,7 +145,13 @@ export default function GradesPage() {
   }
 
   if (!currentUser) {
-    return <p>Could not load user data.</p>;
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>Could not load user data. Please try logging in again.</AlertDescription>
+        </Alert>
+    );
   }
 
   return (
