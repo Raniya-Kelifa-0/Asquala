@@ -151,7 +151,13 @@ export default function Dashboard() {
   }
   
   if (!user) {
-     return <p>Could not load user data.</p>;
+     return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>Could not load user data. Please try logging in again.</AlertDescription>
+        </Alert>
+     );
   }
 
   const isNationalExamYear = ['Grade 6', 'Grade 8', 'Grade 12'].includes(user.grade || '');
