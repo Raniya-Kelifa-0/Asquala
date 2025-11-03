@@ -116,15 +116,15 @@ export default function TeacherClassesPage() {
         </p>
       </div>
 
-       {isLoading && <MyClassesSkeleton />}
-       {error && (
+       {isLoading ? (
+            <MyClassesSkeleton />
+        ) : error ? (
             <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
-       )}
-       {!isLoading && !error && Object.keys(groupedCourses).length > 0 && (
+       ) : Object.keys(groupedCourses).length > 0 ? (
             <div className="space-y-6">
                 {Object.entries(groupedCourses).map(([grade, courses]) => (
                     <Card key={grade}>
@@ -153,9 +153,7 @@ export default function TeacherClassesPage() {
                     </Card>
                 ))}
             </div>
-       )}
-      
-       {!isLoading && !error && Object.keys(groupedCourses).length === 0 && (
+       ) : (
           <div className="text-center py-16 bg-card rounded-lg">
             <h3 className="text-xl font-semibold">No Classes Assigned</h3>
             <p className="text-muted-foreground mt-2">Please contact an administrator to be assigned to a class.</p>
