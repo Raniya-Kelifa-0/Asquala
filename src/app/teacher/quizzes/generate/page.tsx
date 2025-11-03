@@ -40,8 +40,26 @@ const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQ
 
     const handleOptionChange = (qIndex: number, oIndex: number, value: string) => {
         const newQuestions = [...quiz.questions] as any[];
-        newQuestions[qIndex].options[oIndex] = value;
-        setQuiz({ ...quiz, questions: newQuestions });
+        if (newQuestions[qIndex].type === 'mcq') {
+            newQuestions[qIndex].options[oIndex] = value;
+            setQuiz({ ...quiz, questions: newQuestions });
+        }
+    };
+    
+    const handleMatchingTermChange = (qIndex: number, termIndex: number, value: string) => {
+        const newQuestions = [...quiz.questions] as any[];
+        if (newQuestions[qIndex].type === 'matching') {
+            newQuestions[qIndex].terms[termIndex] = value;
+            setQuiz({ ...quiz, questions: newQuestions });
+        }
+    };
+    
+    const handleMatchingDefinitionChange = (qIndex: number, defIndex: number, value: string) => {
+        const newQuestions = [...quiz.questions] as any[];
+        if (newQuestions[qIndex].type === 'matching') {
+            newQuestions[qIndex].definitions[defIndex] = value;
+            setQuiz({ ...quiz, questions: newQuestions });
+        }
     };
 
     const removeQuestion = (index: number) => {
@@ -62,8 +80,18 @@ const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQ
                         <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                     <div className="space-y-2">
-                        <Label>Question {index + 1}</Label>
-                        <Textarea value={q.question} onChange={(e) => handleQuestionChange(index, 'question', e.target.value)} />
+                        {q.type === 'matching' ? (
+                          <>
+                            <Label>Question {index + 1}: Matching Prompt</Label>
+                            <Textarea value={q.prompt} onChange={(e) => handleQuestionChange(index, 'prompt', e.target.value)} />
+                          </>
+                        ) : (
+                          <>
+                            <Label>Question {index + 1}</Label>
+                            <Textarea value={q.question} onChange={(e) => handleQuestionChange(index, 'question', e.target.value)} />
+                          </>
+                        )}
+
 
                         {q.type === 'mcq' && (
                             <div className="space-y-2 pt-2">
@@ -96,6 +124,22 @@ const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQ
                                     <Input value={q.answer} onChange={e => handleQuestionChange(index, 'answer', e.target.value)} />
                                 )}
                             </div>
+                        )}
+                        {q.type === 'matching' && (
+                             <div className="grid grid-cols-2 gap-4 pt-2">
+                                <div className="space-y-2">
+                                    <Label>Terms</Label>
+                                    {q.terms.map((term, i) => (
+                                        <Input key={i} value={term} onChange={(e) => handleMatchingTermChange(index, i, e.target.value)} />
+                                    ))}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Definitions</Label>
+                                     {q.definitions.map((def, i) => (
+                                        <Input key={i} value={def} onChange={(e) => handleMatchingDefinitionChange(index, i, e.target.value)} />
+                                    ))}
+                                </div>
+                             </div>
                         )}
                     </div>
                 </Card>

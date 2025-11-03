@@ -188,6 +188,10 @@ export default function TeacherMessagingPage() {
         <AlertDescription>{error}</AlertDescription>
     </Alert>
   );
+  
+  if (!currentUser) {
+    return <MessagingSkeleton />;
+  }
 
   return (
     <div className="space-y-8">
