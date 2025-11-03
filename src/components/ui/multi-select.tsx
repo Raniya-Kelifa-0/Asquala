@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -15,21 +16,21 @@ import { cn } from "@/lib/utils";
 
 type Option = Record<"value" | "label", string>;
 
-interface MultiSelectProps {
+interface MultiSelectProps<T extends string = string> {
   options: Option[];
-  selected: string[];
-  onChange: React.Dispatch<React.SetStateAction<string[]>>;
+  selected: T[];
+  onChange: (value: T[]) => void;
   className?: string;
   placeholder?: string;
 }
 
-export function MultiSelect({
+export function MultiSelect<T extends string = string>({
   options,
   selected,
   onChange,
   className,
   ...props
-}: MultiSelectProps) {
+}: MultiSelectProps<T>) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
@@ -60,7 +61,7 @@ export function MultiSelect({
     [onChange, selected]
   );
 
-  const selectables = options.filter((option) => !selected.includes(option.value));
+  const selectables = options.filter((option) => !selected.includes(option.value as T));
 
   return (
     <Command
@@ -118,7 +119,7 @@ export function MultiSelect({
                       }}
                       onSelect={() => {
                         setInputValue("");
-                        onChange([...selected, option.value]);
+                        onChange([...selected, option.value as T]);
                       }}
                       className={"cursor-pointer"}
                     >
