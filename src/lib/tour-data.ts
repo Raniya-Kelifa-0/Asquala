@@ -1,6 +1,4 @@
 
-import type Shepherd from "shepherd.js";
-
 interface TourStep {
   id: string;
   title: string;
@@ -13,33 +11,33 @@ interface TourStep {
   when?: any;
 }
 
-const defaultButtons: Shepherd.Step.StepOptionsButton[] = [
+const defaultButtons: any[] = [
   {
-    action(this: Shepherd.Step) {
-      return this.back();
+    action() {
+      return (this as any).back();
     },
     classes: 'shepherd-button-secondary',
     text: 'Back',
   },
   {
-    action(this: Shepherd.Step) {
-      return this.next();
+    action() {
+      return (this as any).next();
     },
     text: 'Next',
   },
 ];
 
-const finalButton: Shepherd.Step.StepOptionsButton[] = [
+const finalButton: any[] = [
     {
-        action(this: Shepherd.Step) {
-          return this.back();
+        action() {
+          return (this as any).back();
         },
         classes: 'shepherd-button-secondary',
         text: 'Back',
     },
     {
-        action(this: Shepherd.Step) {
-            return this.complete();
+        action() {
+            return (this as any).complete();
         },
         text: 'Finish'
     }
@@ -52,7 +50,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Welcome to Asquala!',
       text: 'This is the main portal for your school. Let\'s quickly walk you through how to sign in.',
       attachTo: { element: '#role-selection-card', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Get Started' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Get Started' }],
     },
     {
       id: 'role-step',
@@ -75,7 +73,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Student Portal Login',
       text: 'Welcome to the student portal! Enter your credentials here to access your dashboard. For this demo, they have been pre-filled for you.',
       attachTo: { element: '#login-card', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'student-login-fields',
@@ -98,7 +96,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Administration Login',
       text: 'This is the secure login for the administration panel. For this demo, credentials have been pre-filled for you.',
       attachTo: { element: '#login-card', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'admin-login-submit',
@@ -114,7 +112,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Teacher Portal Login',
       text: 'Welcome to the teacher portal! Enter your credentials here. For this demo, they have been pre-filled for you.',
       attachTo: { element: '#login-card', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
      {
       id: 'teacher-login-fields',
@@ -137,7 +135,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'AI Quiz Generator',
       text: 'Welcome to the AI Quiz Generator! This tool helps you create quizzes from any text content in seconds.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Start Tour' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Start Tour' }],
     },
     {
       id: 'quiz-gen-config',
@@ -182,7 +180,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'School Settings',
       text: 'This page is where you manage your school\'s general settings and preferences.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'settings-tabs',
@@ -212,7 +210,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Your Profile',
       text: 'This page allows you to view and manage your personal information.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'profile-card',
@@ -256,7 +254,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Communication Hub',
       text: 'This page is where you can create and manage announcements for all students and teachers.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'announcements-new',
@@ -279,7 +277,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Custom Report Builder',
       text: 'This tool allows you to generate and export specific datasets from your school data.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'custom-report-filters',
@@ -302,7 +300,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Exam Analytics Report',
       text: 'This report provides a detailed breakdown of exam performance.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'exam-analytics-filter',
@@ -339,7 +337,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Teacher Workload Report',
       text: 'This report gives you an overview of teaching assignments and student distribution.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'workload-stats',
@@ -362,7 +360,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Student Performance Report',
       text: 'This page provides an overview of academic performance across the entire school.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'performance-stats',
@@ -392,7 +390,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Reports & Analytics',
       text: 'This page allows you to generate various reports to gain insights into your school\'s performance.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'reports-cards',
@@ -408,7 +406,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'School Calendar Management',
       text: 'On this page, you can add, view, and manage school-wide events. This calendar is visible to all users.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'calendar-download',
@@ -438,7 +436,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Classes & Subjects',
       text: 'This page shows all courses and subjects in the school, organized by grade.',
       attachTo: { element: '#courses-page-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'courses-tabs',
@@ -461,7 +459,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Student Management',
       text: 'This page lets you manage all student enrollment and view class performance.',
       attachTo: { element: '#students-page-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'students-actions',
@@ -491,7 +489,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Teacher Management',
       text: 'Manage teacher profiles, subjects, and class assignments.',
       attachTo: { element: '#teachers-page-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'teachers-actions',
@@ -514,7 +512,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Exams & Assessments',
       text: 'Schedule, manage, and track all school and national exams.',
       attachTo: { element: '.space-y-8 > .flex.items-center.justify-between', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'exams-actions',
@@ -546,7 +544,7 @@ export const tourData: Record<string, TourStep[]> = {
       attachTo: { element: 'h1', on: 'bottom' },
       buttons: [
           {
-            action(this: Shepherd.Step) { return this.next(); },
+            action() { return (this as any).next(); },
             text: 'Next',
           },
       ],
@@ -587,7 +585,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Quizzes & Practice Tests',
       text: 'Welcome! This page lists all your assigned quizzes and practice tests.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'quizzes-quarters',
@@ -660,7 +658,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Your Courses',
       text: "This is your course catalog. Let's explore how to find your subjects.",
       attachTo: { element: '.space-y-8 > div:first-child', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'courses-search',
@@ -683,7 +681,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Document Viewer',
       text: 'You are now viewing a document. This could be a textbook chapter or a model exam.',
       attachTo: { element: '#lesson-view-doc', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'lesson-view-nav',
@@ -706,7 +704,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Document Viewer',
       text: 'You are now viewing a document. This could be a textbook chapter or a model exam.',
       attachTo: { element: '#lesson-view-doc', on: 'top' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'lesson-view-nav',
@@ -729,7 +727,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'My Grades & Results',
       text: 'This page shows your academic performance. Let\'s take a look around.',
       attachTo: { element: '#grades-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
      {
       id: 'grades-quarters',
@@ -755,7 +753,7 @@ export const tourData: Record<string, TourStep[]> = {
       when: {
         show: () => document.querySelector('#dashboard-stats-grid'),
       },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'student-dashboard-national-exam',
@@ -802,7 +800,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'School Calendar',
       text: 'This page shows you all important school events, holidays, and academic dates.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'calendar-download',
@@ -835,7 +833,7 @@ export const tourData: Record<string, TourStep[]> = {
        when: {
         show: () => document.querySelector('#conversations-list'),
       },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'messaging-conversations',
@@ -866,7 +864,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Settings',
       text: 'This page allows you to manage your account and dashboard preferences.',
       attachTo: { element: '#settings-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'teacher-settings-appearance',
@@ -889,7 +887,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Your Teacher Profile',
       text: 'This page is where you can view and update your personal information.',
       attachTo: { element: '#profile-header', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'teacher-profile-card',
@@ -933,7 +931,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'School Calendar',
       text: 'This page displays the official school calendar, including important dates, holidays, and school-wide events.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'calendar-download',
@@ -963,7 +961,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'My Classes',
       text: 'This page lists all the classes and subjects you are assigned to teach.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'teacher-classes-grades',
@@ -986,7 +984,7 @@ export const tourData: Record<string, TourStep[]> = {
       title: 'Gradebook',
       text: 'This is your Gradebook. Manage all student grades from here.',
       attachTo: { element: 'h1', on: 'bottom' },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'grades-filters',
@@ -1012,7 +1010,7 @@ export const tourData: Record<string, TourStep[]> = {
        when: {
         show: () => document.querySelector('#conversations-list'),
       },
-      buttons: [{ action(this: Shepherd.Step) { return this.next(); }, text: 'Next' }],
+      buttons: [{ action() { return (this as any).next(); }, text: 'Next' }],
     },
     {
       id: 'messaging-conversations',
@@ -1044,7 +1042,7 @@ export const tourData: Record<string, TourStep[]> = {
       attachTo: { element: 'h1', on: 'bottom' },
        buttons: [
           {
-            action(this: Shepherd.Step) { return this.next(); },
+            action() { return (this as any).next(); },
             text: 'Next',
           },
       ],
@@ -1065,7 +1063,5 @@ export const tourData: Record<string, TourStep[]> = {
     }
   ]
 };
-
-    
 
     
