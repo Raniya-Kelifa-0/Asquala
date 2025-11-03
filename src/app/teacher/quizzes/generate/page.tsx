@@ -32,9 +32,11 @@ const quizTypes = [
 
 const EditableQuizDisplay = ({ quiz, setQuiz }: { quiz: GenerateQuizOutput, setQuiz: (quiz: GenerateQuizOutput) => void }) => {
 
-    const handleQuestionChange = (index: number, field: keyof AnyQuestion, value: any) => {
+    const handleQuestionChange = (index: number, field: string, value: any) => {
         const newQuestions = [...quiz.questions];
-        (newQuestions[index] as any)[field] = value;
+        const questionToUpdate = { ...newQuestions[index] } as any;
+        questionToUpdate[field] = value;
+        newQuestions[index] = questionToUpdate;
         setQuiz({ ...quiz, questions: newQuestions });
     };
 
