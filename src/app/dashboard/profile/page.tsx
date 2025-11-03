@@ -17,7 +17,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@/lib/types";
 import { Loader2, Camera } from "lucide-react";
-import { users } from "@/lib/data";
 
 export default function StudentProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -66,7 +65,7 @@ export default function StudentProfilePage() {
   }
 
   if (!user) {
-    return <div>Could not load user profile.</div>;
+    return <div>Could not load user profile. Please try logging in again.</div>;
   }
 
   return (

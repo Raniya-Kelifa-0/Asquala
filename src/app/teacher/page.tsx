@@ -96,7 +96,7 @@ export default function TeacherDashboard() {
         
         const assignedCourses = allCourses.filter(course => {
             const courseGradeString = `Grade ${course.grade}`;
-            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
+            const teachesGrade = teacherClassesTaught.some((taughtClass: string) => taughtClass.startsWith(courseGradeString));
             const teachesSubject = teacherSubjects.includes(course.title);
             return teachesGrade && teachesSubject;
         });
