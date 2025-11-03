@@ -45,34 +45,43 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 const UserTableSkeleton = () => (
-    <div className="space-y-4">
-        <div className="flex justify-between items-center">
-            <Skeleton className="h-8 w-1/4" />
-            <Skeleton className="h-10 w-48" />
-        </div>
-        <div className="border rounded-lg">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-48" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-full" /></TableHead>
-                        <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {[...Array(5)].map((_, i) => (
-                        <TableRow key={i}>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+    <Card>
+        <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-4 w-64 mt-1" />
+            </div>
+            <div className="flex items-center gap-2">
+                <Skeleton className="h-10 w-48" />
+                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-32" />
+            </div>
+        </CardHeader>
+        <CardContent>
+            <div className="border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead><Skeleton className="h-5 w-32" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-48" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-full" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </div>
-    </div>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(5)].map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </CardContent>
+    </Card>
 );
 
 const TeacherActions = ({ teacher, onEdit, onDelete }: { teacher: User, onEdit: (teacher: User) => void, onDelete: (teacher: User) => void }) => (
@@ -261,6 +270,10 @@ export default function AdminTeachersPage() {
     }
   };
 
+  if (isLoading) {
+    return <UserTableSkeleton />;
+  }
+
   return (
     <>
     <Card>
@@ -323,9 +336,7 @@ export default function AdminTeachersPage() {
         </div>
       </CardHeader>
       <CardContent>
-        {isLoading ? (
-          <UserTableSkeleton />
-        ) : error ? (
+        {error ? (
           <div className="text-center text-destructive">
             <p>Error: {error}</p>
             <p className="text-sm text-muted-foreground mt-2">Please check the console for more details.</p>
@@ -441,7 +452,7 @@ export default function AdminTeachersPage() {
             </div>
           </>
         )}
-        {filteredTeachers.length === 0 && !isLoading && !error && (
+        {filteredTeachers.length === 0 && !error && (
             <div className="text-center py-16 text-muted-foreground">
                 <Users className="mx-auto h-12 w-12 text-gray-400" />
                 <h3 className="mt-2 text-sm font-semibold">
@@ -494,3 +505,4 @@ export default function AdminTeachersPage() {
 }
 
     
+
