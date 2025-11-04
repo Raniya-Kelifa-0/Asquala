@@ -23,6 +23,7 @@ import {
 import type { User } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { users as allUsers } from '@/lib/data'; // Import mock data
 
 interface NewStudentDialogProps {
     open: boolean;
@@ -37,26 +38,9 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchTeachers = async () => {
-      const token = localStorage.getItem('authToken');
-      if (!token) return;
-      try {
-        const response = await fetch('/api/users', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'ngrok-skip-browser-warning': 'true',
-          }
-        });
-        const data = await response.json();
-        const teacherUsers = (Array.isArray(data) ? data : data.users).filter((user: User) => user.role === 'teacher');
-        setTeachers(teacherUsers);
-      } catch (error) {
-        console.error('Failed to fetch teachers:', error);
-      }
-    };
-    if (open) {
-      fetchTeachers();
-    }
+    // In a static app, we can just filter the mock data directly.
+    const teacherUsers = allUsers.filter((user: User) => user.role === 'teacher');
+    setTeachers(teacherUsers);
   }, [open]);
 
   const handleAddStudent = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -70,7 +54,6 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
     const homeroomTeacher = (form.elements.namedItem("homeroom-teacher-select") as HTMLInputElement).value;
     const guardianPhoneNumber = (form.elements.namedItem("guardian-phone") as HTMLInputElement).value;
 
-
     const newStudentPayload = {
       name,
       grade,
@@ -79,47 +62,39 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
       guardianPhoneNumber
     };
 
-    const token = localStorage.getItem('authToken');
-
+    // Simulate API call and success response
     try {
-        const response = await fetch('/api/registerStudent', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify(newStudentPayload),
-        });
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay
+      
+      const result = {
+        username: `${name.split(' ')[0].toLowerCase().charAt(0)}.${name.split(' ')[1].toLowerCase()}`,
+        password: 'password123',
+        id: `user-student-${Date.now()}`
+      }
 
-        const result = await response.json();
-        
-        if (!response.ok) {
-            throw new Error(result.error || 'Failed to add student');
-        }
+      toast({
+          title: "Student Registered Successfully! (Mock)",
+          description: `Username: ${result.username} | Password: ${result.password}. Please save these credentials securely.`,
+          duration: 9000,
+      });
 
-        toast({
-            title: "Student Registered Successfully!",
-            description: `Username: ${result.username} | Password: ${result.password}. An SMS has been sent to the guardian. Please save these credentials securely.`,
-            duration: 9000,
-        });
+      const newStudent: any = {
+          id: result.id,
+          name,
+          grade,
+          section,
+          homeroomTeacher,
+          guardian_phone_number: [guardianPhoneNumber],
+          role: "student",
+          ...result
+      };
 
-        const newStudent: any = {
-            id: result.id || `temp-id-${Date.now()}`,
-            name,
-            grade,
-            section,
-            homeroomTeacher,
-            guardian_phone_number: guardianPhoneNumber,
-            role: "student",
-            ...result
-        };
-
-        onStudentAdded(newStudent);
-        form.reset();
-        onOpenChange(false);
+      onStudentAdded(newStudent);
+      form.reset();
+      onOpenChange(false);
     } catch (error: any) {
         console.error('Error adding student:', error.message);
-        setError(error.message);
+        setError('A simulated error occurred.');
     } finally {
         setIsLoading(false);
     }
@@ -131,7 +106,7 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
         <DialogHeader>
             <DialogTitle>Add a New Student</DialogTitle>
             <DialogDescription>
-            Fill in the details below to enroll a new student. Their credentials will be sent via SMS.
+            Fill in the details below to enroll a new student. Their credentials will be generated.
             </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAddStudent}>

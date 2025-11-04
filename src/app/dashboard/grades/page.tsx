@@ -34,6 +34,8 @@ import type { Grade, User } from "@/lib/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getSessionUser } from "@/lib/auth";
+import { grades as allGradesData, reportCardStatus as allReportCardStatus } from "@/lib/data";
 
 
 const GradePageSkeleton = () => (
@@ -78,36 +80,30 @@ export default function GradesPage() {
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        setError("You must be logged in to view grades.");
-        setIsLoading(false);
-        return;
-      }
 
       try {
-        const sessionRes = await fetch('/api/auth/session', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!sessionRes.ok) throw new Error('Failed to fetch user session.');
-        
-        const { user } = await sessionRes.json();
+        const session = getSessionUser();
+        if (!session.user) {
+            throw new Error('You must be logged in to view grades.');
+        }
+
+        const user = session.user;
         setCurrentUser(user);
+        
+        // Simulate fetch for static app
+        await new Promise(resolve => setTimeout(resolve, 500));
 
         if (user && user.id) {
-          const gradesRes = await fetch(`/api/grades/${user.id}`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (!gradesRes.ok) throw new Error('Failed to fetch grades.');
-          
-          const gradesData = await gradesRes.json();
-          setGrades(gradesData.grades);
-          setReportCardStatus(gradesData.reportCardStatus);
+          const userGrades = allGradesData.filter(g => g.userid === user.id);
+          setGrades(userGrades);
+          setReportCardStatus(allReportCardStatus);
 
-          const availableQuarters = [...new Set(gradesData.grades.map((g: Grade) => g.quarter))].sort() as string[];
+          const availableQuarters = [...new Set(userGrades.map((g: Grade) => g.quarter))].sort() as string[];
           if (availableQuarters.length > 0) {
             setSelectedQuarter(availableQuarters[0]);
           }
+        } else {
+            throw new Error("Could not find user grades.");
         }
       } catch (err: any) {
         setError(err.message);

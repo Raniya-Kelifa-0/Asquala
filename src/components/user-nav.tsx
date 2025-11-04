@@ -19,6 +19,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useEffect, useState } from "react";
 import type { User } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { getSessionUser } from "@/lib/auth";
 
 
 export function UserNav() {
@@ -27,30 +28,12 @@ export function UserNav() {
   const router = useRouter();
   
   useEffect(() => {
-    const fetchUser = async () => {
-        const token = localStorage.getItem('authToken');
-        if (token) {
-            try {
-                const sessionRes = await fetch('/api/auth/session', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                if (!sessionRes.ok) {
-                  throw new Error('Session validation failed');
-                }
-                const { user } = await sessionRes.json();
-                if (user) {
-                  setCurrentUser(user);
-                }
-            } catch (error) {
-                console.error("Failed to fetch user", error);
-                // Clear invalid token
-                localStorage.removeItem('authToken');
-            }
-        }
-        setIsLoading(false);
+    // For a static site, we check localStorage directly.
+    const session = getSessionUser();
+    if (session.user) {
+        setCurrentUser(session.user);
     }
-    fetchUser();
+    setIsLoading(false);
   }, []);
 
   const handleLogout = () => {

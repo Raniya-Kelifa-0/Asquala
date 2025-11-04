@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { CalendarEvent as ApiEvent, Holiday, ScheduleEvent } from "@/lib/types";
 import { DualCalendar } from "./dual-calendar";
-import { holidays, academicCalendar } from "@/lib/calendar-data";
+import { holidays, academicCalendar, events as mockApiEvents } from "@/lib/calendar-data";
 import { Skeleton } from "./ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "./ui/checkbox";
@@ -63,44 +63,23 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const pdfRef = useRef<HTMLDivElement>(null);
 
-  const fetchEvents = async (signal: AbortSignal) => {
+  const fetchEvents = async () => {
     setIsLoading(true);
     setError(null);
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-        toast({ title: "Authentication Error", description: "You are not logged in.", variant: "destructive" });
-        router.push(isAdmin ? "/login/admin" : "/login");
-        return;
-    }
-
     try {
-      const response = await fetch("/api/events", {
-        headers: { Authorization: `Bearer ${token}` },
-        signal,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: "Failed to fetch events" }));
-        throw new Error(errorData.error || "An unknown error occurred");
-      }
-
-      const data: ApiEvent[] = await response.json();
-      setApiEvents(data);
-
+      // Simulate fetching events for a static app
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setApiEvents(mockApiEvents as ApiEvent[]);
     } catch (err: any) {
-      if (err.name !== 'AbortError') {
-        console.error("Error fetching events:", err);
-        setError(err.message);
-      }
+      console.error("Error fetching events:", err);
+      setError("Failed to load events.");
     } finally {
       setIsLoading(false);
     }
   };
   
   useEffect(() => {
-    const controller = new AbortController();
-    fetchEvents(controller.signal);
-    return () => controller.abort();
+    fetchEvents();
   }, []);
 
   useEffect(() => {
@@ -156,8 +135,6 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const handleAddEvent = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const token = localStorage.getItem("authToken");
-    if (!token) return;
 
     const payload = {
         ...newEvent,
@@ -166,21 +143,15 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
     };
 
     try {
-      const response = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload),
-      });
+      // Mock API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log("Adding event (mock):", payload);
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({error: "An unexpected error occurred"}));
-        throw new Error(errorData.error);
-      }
-      toast({ title: "Event Added", description: "The new event was successfully added." });
+      toast({ title: "Event Added", description: "The new event was successfully added (mock)." });
       setIsAddDialogOpen(false);
-      fetchEvents(new AbortController().signal);
+      fetchEvents(); // Refetch to update calendar
     } catch (error: any) {
-      toast({ title: "Error adding event", description: error.message, variant: "destructive" });
+      toast({ title: "Error adding event", description: "A simulated error occurred.", variant: "destructive" });
     }
   };
   
@@ -249,7 +220,7 @@ export function CalendarView({ isAdmin = false }: { isAdmin?: boolean }) {
         <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
         <h2 className="text-xl font-semibold text-destructive">Failed to load calendar</h2>
         <p className="text-muted-foreground mt-2">{error}</p>
-        <Button onClick={() => fetchEvents(new AbortController().signal)} className="mt-4">
+        <Button onClick={() => fetchEvents()} className="mt-4">
           Try Again
         </Button>
       </Card>

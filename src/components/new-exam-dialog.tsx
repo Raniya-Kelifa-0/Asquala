@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
 import { MultiSelect } from "./ui/multi-select";
+import { users, courses as allCourses } from "@/lib/data";
 
 interface NewExamDialogProps {
   open: boolean;
@@ -48,33 +49,10 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
 
   useEffect(() => {
     if (open) {
-      const fetchData = async () => {
-        try {
-          const token = localStorage.getItem('authToken');
-          if (!token) throw new Error('Authentication token not found.');
-          
-          const [usersRes, coursesRes] = await Promise.all([
-            fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-            fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-          ]);
-          
-          if (!usersRes.ok) throw new Error('Failed to fetch students');
-          if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-          
-          const usersData = await usersRes.json();
-          const coursesData = await coursesRes.json();
-
-          const studentUsers = (Array.isArray(usersData) ? usersData : usersData.users).filter((user: User) => user.role === 'student');
-          const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
-
-          setStudents(studentUsers);
-          setCourses(allCourses);
-
-        } catch (err: any) {
-          setError(err.message);
-        }
-      };
-      fetchData();
+      // For static app, load directly from mock data
+      const studentUsers = users.filter((user: User) => user.role === 'student');
+      setStudents(studentUsers);
+      setCourses(allCourses);
     }
   }, [open]);
 
@@ -136,23 +114,12 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
     };
 
     try {
-        const token = localStorage.getItem('authToken');
-        const response = await fetch('/api/exams', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(examPayload)
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to schedule exam');
-        }
+        // Mock API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        console.log("Scheduling exam (mock):", examPayload);
 
         toast({
-            title: "Exam Scheduled!",
+            title: "Exam Scheduled! (Mock)",
             description: `The exam "${name}" has been added to the calendar.`,
         });
 
@@ -163,7 +130,7 @@ export function NewExamDialog({ open, onOpenChange, onExamScheduled }: NewExamDi
         setSelectedSubjects([]);
         onOpenChange(false);
     } catch (err: any) {
-        setError(err.message);
+        setError("A simulated error occurred.");
     } finally {
         setIsLoading(false);
     }

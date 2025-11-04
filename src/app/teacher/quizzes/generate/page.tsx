@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition, useEffect } from 'react';
@@ -19,6 +20,10 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { AssignQuizDialog } from '@/components/assign-quiz-dialog';
+import * as pdfjsLib from 'pdfjs-dist';
+
+// Set worker path for pdf.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
 const quizTypes = [
   { value: 'Multiple Choice', label: 'Multiple Choice' },
@@ -156,35 +161,35 @@ export default function GenerateQuizPage() {
     setIsFileLoading(true);
 
     if (file.type === 'application/pdf') {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      try {
-        const response = await fetch('/api/parse-pdf', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Failed to parse PDF');
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        if (e.target?.result) {
+          try {
+            const loadingTask = pdfjsLib.getDocument(new Uint8Array(e.target.result as ArrayBuffer));
+            const pdf = await loadingTask.promise;
+            let text = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const textContent = await page.getTextContent();
+              text += textContent.items.map(item => (item as any).str).join(' ');
+            }
+            setTextContent(text);
+            toast({
+              title: 'PDF Loaded Successfully',
+              description: `Extracted text from ${file.name}.`,
+            });
+          } catch (error: any) {
+            toast({
+              title: 'PDF Parsing Failed',
+              description: error.message || 'Could not parse the PDF file.',
+              variant: 'destructive',
+            });
+          } finally {
+            setIsFileLoading(false);
+          }
         }
-
-        const data = await response.json();
-        setTextContent(data.text);
-        toast({
-          title: 'PDF Loaded Successfully',
-          description: `Extracted text from ${file.name}.`,
-        });
-      } catch (error: any) {
-        toast({
-          title: 'PDF Parsing Failed',
-          description: error.message,
-          variant: 'destructive',
-        });
-      } finally {
-        setIsFileLoading(false);
-      }
+      };
+      reader.readAsArrayBuffer(file);
     } else {
       const reader = new FileReader();
       reader.onload = (e) => {

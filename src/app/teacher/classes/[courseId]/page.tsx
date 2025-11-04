@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import { getCourseById, users, getAllCourses } from "@/lib/data";
 import {
@@ -35,12 +34,13 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function TeacherClassDetailsPage({
-  params,
-}: {
-  params: { courseId: string };
-}) {
-  const { courseId } = params;
+interface PageProps {
+  params: Promise<{ courseId: string }>;
+}
+
+export default async function TeacherClassDetailsPage({ params }: PageProps) {
+  // Await the params Promise
+  const { courseId } = await params;
 
   const course = getCourseById(courseId);
   if (!course) {

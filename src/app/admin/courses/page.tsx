@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-
+import { courses as allCoursesData } from "@/lib/data";
 
 // Define the type for a course based on the API
 interface Course {
@@ -110,33 +110,10 @@ export default function AdminCoursesPage() {
   useEffect(() => {
     const fetchAndGroupCourses = async () => {
       try {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-          throw new Error('Authentication token not found. Please login again.');
-        }
-
-        const response = await fetch('/api/courses', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          let errorData;
-          try {
-            errorData = await response.json();
-          } catch (e) {
-            errorData = { error: await response.text() };
-          }
-          throw new Error(errorData.error || `Failed to fetch courses. Status: ${response.status}`);
-        }
-        const data = await response.json();
+        // Simulate fetch for static app
+        await new Promise(resolve => setTimeout(resolve, 500));
         
-        const coursesData = Array.isArray(data) ? data : data.courses;
-
-        if (!Array.isArray(coursesData)) {
-            throw new Error("Unexpected data format from API. Expected an array of courses.");
-        }
+        const coursesData = allCoursesData;
 
         // Group courses by grade
         const grouped = coursesData.reduce((acc: Record<string, Course[]>, course: Course) => {
@@ -168,7 +145,7 @@ export default function AdminCoursesPage() {
 
       } catch (err: any) {
         console.error("An error occurred while fetching courses:", err);
-        setError(err.message);
+        setError("Failed to load courses.");
       } finally {
         setIsLoading(false);
       }

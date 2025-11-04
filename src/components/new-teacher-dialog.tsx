@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { courses as allCoursesData, users as allUsersData } from "@/lib/data";
 
 
 interface NewTeacherDialogProps {
@@ -56,30 +57,10 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
   const [homeroomSection, setHomeroomSection] = useState<string | undefined>();
   
   useEffect(() => {
-    const fetchData = async () => {
-      if (open) {
-        try {
-          const token = localStorage.getItem('authToken');
-          const [coursesRes, usersRes] = await Promise.all([
-             fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` }}),
-             fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` }})
-          ]);
-          
-          if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-          if (!usersRes.ok) throw new Error('Failed to fetch users');
-
-          const coursesData = await coursesRes.json();
-          const usersData = await usersRes.json();
-
-          setAllCourses(Array.isArray(coursesData) ? coursesData : coursesData.courses);
-          setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
-
-        } catch (err) {
-          console.error("Failed to fetch data for teacher dialog:", err);
-        }
-      }
-    };
-    fetchData();
+    if (open) {
+      setAllCourses(allCoursesData);
+      setAllUsers(allUsersData);
+    }
   }, [open]);
 
   const classOptions = useMemo(() => {
@@ -138,48 +119,38 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
     const phoneNumber = (form.elements.namedItem("phoneNumber") as HTMLInputElement).value;
 
     try {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        throw new Error('Authentication token not found. Please log in again.');
-      }
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API delay
 
-      const response = await fetch('/api/register-teacher', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ 
-            name, 
-            email, 
-            phoneNumber, 
-            subjects: selectedSubjects, 
-            classesTaught: selectedClasses,
-            homeroomGrade: isHomeroomTeacher ? homeroomGrade : null,
-            homeroomSection: isHomeroomTeacher ? homeroomSection : null
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to register teacher');
+      const result = {
+        username: `${name.split(' ')[0].toLowerCase().charAt(0)}.${name.split(' ')[1].toLowerCase()}`,
+        password: 'password123',
+        teacher: {
+            id: `user-teacher-${Date.now()}`,
+            name,
+            email,
+            phone_number: phoneNumber,
+            subjects: selectedSubjects,
+            classestaught: selectedClasses,
+            homeroom_grade: isHomeroomTeacher ? homeroomGrade : null,
+            homeroom_section: isHomeroomTeacher ? homeroomSection : null,
+            role: 'teacher'
+        }
       }
 
       toast({
-        title: "Teacher Registered Successfully!",
-        description: `Username: ${data.username} | Password: ${data.password}. An SMS with credentials has been sent.`,
+        title: "Teacher Registered Successfully! (Mock)",
+        description: `Username: ${result.username} | Password: ${result.password}. Please save these credentials.`,
         duration: 9000,
       });
 
-      onTeacherAdded(data.teacher || data);
+      onTeacherAdded(result.teacher as User);
       form.reset();
       setSelectedSubjects([]);
       setSelectedClasses([]);
       setIsHomeroomTeacher(false);
       onOpenChange(false);
     } catch (err: any) {
-      setError(err.message);
+      setError("A simulated error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -191,7 +162,7 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
         <DialogHeader>
           <DialogTitle>Add a New Teacher</DialogTitle>
           <DialogDescription>
-            Fill in the details to add a new teacher. Their credentials will be generated and sent via SMS.
+            Fill in the details to add a new teacher. Their credentials will be generated and can be shared manually.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAddTeacher}>

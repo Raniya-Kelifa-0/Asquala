@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { User, Course } from "@/lib/types";
 import type { GenerateQuizOutput } from "@/app/teacher/quizzes/generate/schema";
 import { Loader2 } from "lucide-react";
+import { users as allUsersData, courses as allCoursesData } from "@/lib/data";
 
 interface AssignQuizDialogProps {
   open: boolean;
@@ -47,59 +48,27 @@ export function AssignQuizDialog({
     async function fetchData() {
       if (open) {
         setIsLoading(true);
-        const token = localStorage.getItem("authToken");
-        if (!token) {
-            toast({ title: "Authentication Error", variant: "destructive" });
-            setIsLoading(false);
-            return;
+        // Simulate fetching data for static compatibility
+        const currentTeacher = allUsersData.find(u => u.username === 'a.tsegaye'); // Mock logged-in teacher
+
+        if (!currentTeacher) {
+          toast({ title: "Authentication Error", description: "Could not identify teacher.", variant: "destructive" });
+          setIsLoading(false);
+          return;
         }
 
-        try {
-            const sessionRes = await fetch('/api/auth/session', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
-            const { user: loggedInUser } = await sessionRes.json();
-            
-            if (!loggedInUser) throw new Error("Invalid token.");
+        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
+        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
 
-            const userIdentifier = loggedInUser.id || loggedInUser.username;
-            if (!userIdentifier) throw new Error("Could not identify user from token.");
-
-            const [usersRes, coursesRes] = await Promise.all([
-              fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-              fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-            ]);
-
-            if (!usersRes.ok) throw new Error('Failed to fetch users');
-            if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-
-            const allUsers: User[] = await usersRes.json();
-            const allCourses: Course[] = await coursesRes.json();
-            
-            const currentTeacher = allUsers.find(u => (u.id === userIdentifier || u.username === userIdentifier) && u.role === 'teacher');
-            
-            if (!currentTeacher) {
-              throw new Error('Logged-in user is not a teacher or could not be found.');
-            }
-            
-            const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-            const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
-
-            const assignedCourses = allCourses.filter(course => {
-                const courseGradeString = `Grade ${course.grade}`;
-                const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
-                const teachesSubject = teacherSubjects.includes(course.title);
-                return teachesGrade && teachesSubject;
-            });
-            
-            setTeacherCourses(assignedCourses);
-
-        } catch (error: any) {
-            toast({ title: "Error", description: `Could not fetch necessary data: ${error.message}`, variant: "destructive" });
-        } finally {
-            setIsLoading(false);
-        }
+        const assignedCourses = allCoursesData.filter(course => {
+            const courseGradeString = `Grade ${course.grade}`;
+            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
+            const teachesSubject = teacherSubjects.includes(course.title);
+            return teachesGrade && teachesSubject;
+        });
+        
+        setTeacherCourses(assignedCourses);
+        setIsLoading(false);
       }
     }
     fetchData();
@@ -130,7 +99,7 @@ export function AssignQuizDialog({
         return;
     }
     setIsAssigning(true);
-    // Here you would typically make an API call to save the quiz to your database
+    // This is a mock implementation for a static site
     console.log("Assigning quiz:", quiz.title, "to course:", selectedCourseId);
     
     await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call

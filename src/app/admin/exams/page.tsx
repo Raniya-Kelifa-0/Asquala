@@ -62,6 +62,7 @@ import type { Exam } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { exams as mockExams } from "@/lib/data";
 
 const Countdown = ({ date }: { date: Date }) => {
   const [days, setDays] = useState(0);
@@ -145,43 +146,27 @@ export default function ExamsPage() {
   const [examToDelete, setExamToDelete] = useState<Exam | null>(null);
   const { toast } = useToast();
     
-  const fetchExams = async (signal?: AbortSignal) => {
+  const fetchExams = async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
-
-      const response = await fetch('/api/exams', {
-        headers: { 'Authorization': `Bearer ${token}` },
-        signal
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to fetch exams');
-      }
-
-      const data = await response.json();
+      // Simulate fetch for static app
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const data = mockExams;
       const formattedExams = data.map((exam: any) => ({
           ...exam,
-          startDate: exam.startdate ? new Date(exam.startdate) : new Date('invalid'),
-          endDate: exam.enddate ? new Date(exam.enddate) : new Date('invalid'),
+          startDate: exam.startDate ? new Date(exam.startDate) : new Date('invalid'),
+          endDate: exam.endDate ? new Date(exam.endDate) : new Date('invalid'),
       }));
       setSchoolExams(formattedExams);
-    } catch (err: any)
-{
-      if (err.name !== 'AbortError') {
-        setError(err.message);
-      }
+    } catch (err: any) {
+      setError("Failed to load exams.");
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetchExams(controller.signal);
-    return () => controller.abort();
+    fetchExams();
   }, []);
 
   const groupedExams = useMemo(() => {
@@ -253,21 +238,12 @@ export default function ExamsPage() {
     if (!examToDelete) return;
 
     try {
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
-      
-      const response = await fetch(`/api/exams/${examToDelete.id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to delete exam');
-      }
+      // Mock delete
+      await new Promise(resolve => setTimeout(resolve, 500));
+      console.log("Deleting exam (mock):", examToDelete.id);
 
       toast({
-        title: "Exam Deleted",
+        title: "Exam Deleted (Mock)",
         description: `Successfully removed ${examToDelete.name} from the schedule.`,
       });
       fetchExams();

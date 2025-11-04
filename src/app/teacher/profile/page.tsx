@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@/lib/types";
 import { Loader2, Camera, User as UserIcon } from "lucide-react";
+import { getSessionUser } from "@/lib/auth";
 
 export default function TeacherProfilePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -24,29 +25,14 @@ export default function TeacherProfilePage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchUser = async () => {
-        setIsLoading(true);
-        const token = localStorage.getItem("authToken");
-        if (token) {
-            try {
-                const sessionRes = await fetch('/api/auth/session', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (!sessionRes.ok) throw new Error('Session validation failed.');
-                const { user: loggedInUser } = await sessionRes.json();
-
-                if (loggedInUser && loggedInUser.role === 'teacher') {
-                    setUser(loggedInUser);
-                } else {
-                    throw new Error("User is not a teacher or could not be found.");
-                }
-            } catch (err) {
-                console.error("Failed to fetch user", err);
-            }
-        }
-        setIsLoading(false);
+    setIsLoading(true);
+    const session = getSessionUser();
+    if (session.user && session.user.role === 'teacher') {
+        setUser(session.user);
+    } else {
+        console.error("User is not a teacher or could not be found.");
     }
-    fetchUser();
+    setIsLoading(false);
   }, []);
 
   const handleUpdateProfile = (e: React.FormEvent) => {

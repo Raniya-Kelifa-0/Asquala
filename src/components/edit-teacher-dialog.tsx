@@ -26,6 +26,7 @@ import type { User } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
+import { courses as allCoursesData, users as allUsersData } from "@/lib/data";
 
 interface EditTeacherDialogProps {
   open: boolean;
@@ -69,46 +70,15 @@ export function EditTeacherDialog({
   const [isHomeroomTeacher, setIsHomeroomTeacher] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (open) {
-        setIsDataLoading(true);
-        try {
-          const token = localStorage.getItem("authToken");
-          if (!token) throw new Error("Authentication token not found.");
-          
-          const [coursesRes, usersRes] = await Promise.all([
-            fetch("/api/courses", {
-              headers: { Authorization: `Bearer ${token}` },
-            }),
-            fetch("/api/users", {
-              headers: { Authorization: `Bearer ${token}` },
-            }),
-          ]);
-
-          if (!coursesRes.ok) throw new Error("Failed to fetch courses");
-          if (!usersRes.ok) throw new Error("Failed to fetch users");
-
-          const coursesData = await coursesRes.json();
-          const usersData = await usersRes.json();
-
-          setAllCourses(
-            Array.isArray(coursesData) ? coursesData : coursesData.courses
-          );
-          setAllUsers(Array.isArray(usersData) ? usersData : usersData.users);
-
-          const initialData = getInitialFormData(teacher);
-          setFormData(initialData);
-          setIsHomeroomTeacher(!!initialData.homeroom_grade);
-
-        } catch (err: any) {
-          console.error("Failed to fetch data for dialog:", err);
-          setError("Could not load required data. Please try again.");
-        } finally {
-          setIsDataLoading(false);
-        }
-      }
-    };
-    fetchData();
+    if (open) {
+      setIsDataLoading(true);
+      setAllCourses(allCoursesData);
+      setAllUsers(allUsersData);
+      const initialData = getInitialFormData(teacher);
+      setFormData(initialData);
+      setIsHomeroomTeacher(!!initialData.homeroom_grade);
+      setIsDataLoading(false);
+    }
   }, [open, teacher]);
 
 
@@ -202,29 +172,20 @@ export function EditTeacherDialog({
       homeroom_section: isHomeroomTeacher ? formData.homeroom_section : null,
     };
     
-    const token = localStorage.getItem("authToken");
     try {
-      const response = await fetch(`/api/users/${teacher.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(updatedTeacherPayload),
-      });
-
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Failed to update teacher");
+      // Mock API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log("Updating teacher (mock):", updatedTeacherPayload);
 
       toast({
-        title: "Teacher Updated Successfully!",
+        title: "Teacher Updated Successfully! (Mock)",
         description: `The details for ${formData.name} have been updated.`,
       });
 
       onTeacherUpdated();
       onOpenChange(false);
     } catch (error: any) {
-      setError(error.message);
+      setError("A simulated error occurred.");
     } finally {
       setIsLoading(false);
     }

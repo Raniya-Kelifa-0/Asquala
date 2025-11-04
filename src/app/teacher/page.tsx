@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import type { User, Course } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { getSessionUser } from '@/lib/auth';
+import { users as allUsersData, courses as allCoursesData } from '@/lib/data';
 
 const DashboardSkeleton = () => (
     <div className="space-y-8">
@@ -54,43 +56,21 @@ export default function TeacherDashboard() {
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        setError("Authentication token not found. Please log in.");
-        setIsLoading(false);
-        return;
-      }
       
       try {
-        const sessionRes = await fetch('/api/auth/session', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        
-        if (!sessionRes.ok) {
-            throw new Error('Session validation failed. Please log in again.');
-        }
-
-        const { user: loggedInUser } = await sessionRes.json();
-
-        if (!loggedInUser || loggedInUser.role !== 'teacher') {
+        const session = getSessionUser();
+        if (!session.user || session.user.role !== 'teacher') {
             throw new Error('Could not verify teacher account. Please log in again.');
         }
         
+        const loggedInUser = session.user;
         setTeacher(loggedInUser);
 
-        // Fetch all users and courses
-        const [usersRes, coursesRes] = await Promise.all([
-          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-        ]);
-
-        if (!usersRes.ok) throw new Error((await usersRes.json()).error || 'Failed to fetch users');
-        if (!coursesRes.ok) throw new Error((await coursesRes.json()).error || 'Failed to fetch courses');
-
-        const allUsers: User[] = await usersRes.json();
-        const allCourses: Course[] = await coursesRes.json();
+        // Simulate fetching data for static app
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const allUsers: User[] = allUsersData;
+        const allCourses: Course[] = allCoursesData;
         
-        // Safely access properties on the loggedInUser object
         const teacherClassesTaught = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
         const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
         

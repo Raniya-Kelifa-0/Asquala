@@ -18,6 +18,11 @@ import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { TourButton } from '@/components/tour-button';
+import { users } from '@/lib/data'; // Import mock users
+import jwt from 'jsonwebtoken';
+
+const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
+
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('admin');
@@ -34,26 +39,26 @@ export default function AdminLoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
+      // Mock authentication for static export
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      const data = await response.json();
+      const user = users.find(u => u.username === username);
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to login');
+      // In a real app, you'd check a hashed password. Here we use a placeholder check.
+      if (!user || password !== 'password') { 
+        throw new Error('Invalid username or password');
       }
-
-      if (data.user.role !== 'admin') {
+      
+      if (user.role !== 'admin') {
         throw new Error('Access Denied: Not an administrator account.');
       }
 
-      localStorage.setItem('authToken', data.token);
+      const token = jwt.sign({ userId: user.id, name: user.name, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
+
+      localStorage.setItem('authToken', token);
       toast({
         title: "Login Successful",
-        description: `Welcome, ${data.user.name}!`,
+        description: `Welcome, ${user.name}!`,
       });
       router.push('/admin');
     } catch (err: any) {

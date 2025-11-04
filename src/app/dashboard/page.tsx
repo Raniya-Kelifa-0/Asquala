@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { User, Course, UserProgress, Exam } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { getSessionUser } from '@/lib/auth';
 
 const Countdown = ({ date, label }: { date: Date, label: string }) => {
   const [days, setDays] = useState(0);
@@ -87,35 +88,26 @@ export default function Dashboard() {
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        setError("Authentication token not found. Please log in.");
-        setIsLoading(false);
-        return;
-      }
-
+      
       try {
-        // 1. Fetch current user info
-        const sessionRes = await fetch('/api/auth/session', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
+        const session = getSessionUser();
 
-        const { user: loggedInUser } = await sessionRes.json();
-
-        if (!loggedInUser || loggedInUser.role !== 'student') {
+        if (!session.user || session.user.role !== 'student') {
             throw new Error('Access denied. This dashboard is for students.');
         }
+        const loggedInUser = session.user;
         setUser(loggedInUser);
 
-        // 2. Process exams relevant to the student's grade
+        // Simulate fetching for static site
+        await new Promise(resolve => setTimeout(resolve, 500));
+
         if (loggedInUser && loggedInUser.grade) {
           const studentExams = mockExams.filter(exam => 
             exam.grade === loggedInUser.grade && exam.status === 'Scheduled'
           ).sort((a,b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
           setUpcomingExams(studentExams);
 
-          // 3. Set national exam date
+          // Set national exam date
            if (loggedInUser.grade === 'Grade 6') {
              setNationalExamDate(parseISO(process.env.NEXT_PUBLIC_GRADE_6_EXAM || ''));
            } else if (loggedInUser.grade === 'Grade 8') {

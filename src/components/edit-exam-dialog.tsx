@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { Exam, User, Course } from "@/lib/types";
 import { MultiSelect } from "./ui/multi-select";
+import { users as allUsers, courses as allCourses } from "@/lib/data";
 
 interface EditExamDialogProps {
   open: boolean;
@@ -69,33 +70,10 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
         });
         setDate(exam.startDate);
 
-        const fetchData = async () => {
-            try {
-                const token = localStorage.getItem('authToken');
-                if (!token) throw new Error('Authentication token not found.');
-                
-                const [usersRes, coursesRes] = await Promise.all([
-                    fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-                    fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
-                ]);
-                
-                if (!usersRes.ok) throw new Error('Failed to fetch students');
-                if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-                
-                const usersData = await usersRes.json();
-                const coursesData = await coursesRes.json();
-
-                const studentUsers = (Array.isArray(usersData) ? usersData : usersData.users).filter((user: User) => user.role === 'student');
-                const allCourses = Array.isArray(coursesData) ? coursesData : coursesData.courses;
-                
-                setStudents(studentUsers);
-                setCourses(allCourses);
-
-            } catch (err: any) {
-                setError(err.message);
-            }
-        };
-        fetchData();
+        // Fetch data from mock store
+        const studentUsers = allUsers.filter((user: User) => user.role === 'student');
+        setStudents(studentUsers);
+        setCourses(allCourses);
     }
   }, [exam, open]);
 
@@ -148,30 +126,18 @@ export function EditExamDialog({ open, onOpenChange, exam, onExamUpdated }: Edit
     };
 
     try {
-        const token = localStorage.getItem('authToken');
-        const response = await fetch(`/api/exams/${exam.id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(examPayload)
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to update exam');
-        }
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+        console.log("Updating exam (mock):", exam.id, examPayload);
 
         toast({
-            title: "Exam Updated!",
+            title: "Exam Updated! (Mock)",
             description: `The exam "${formData.name}" has been successfully updated.`,
         });
 
         onExamUpdated();
         onOpenChange(false);
     } catch (err: any) {
-        setError(err.message);
+        setError("A simulated error occurred.");
     } finally {
         setIsLoading(false);
     }

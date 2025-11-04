@@ -3,8 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { CourseCard } from "@/components/course-card";
-import { announcements } from "@/lib/data"; // announcements can still come from mock data
+import { announcements, exams as mockExams, users as allUsers } from "@/lib/data"; // announcements can still come from mock data
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bell, AlertTriangle, BookOpen, LineChart, ArrowRight, UserPlus, Users, ClipboardCheck } from "lucide-react";
@@ -70,24 +69,12 @@ export default function AdminDashboard() {
       setIsLoading(true);
       setError(null);
       try {
-        const token = localStorage.getItem('authToken');
-        if (!token) throw new Error("Not authenticated");
-
-        const [usersRes, examsRes, announcementsRes] = await Promise.all([
-          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/exams', { headers: { 'Authorization': `Bearer ${token}` } }),
-          // Assuming an API route for announcements exists or could be created.
-          // For now, we'll fetch from mock data source.
-          Promise.resolve({ ok: true, json: () => import('@/lib/data').then(mod => mod.announcements) }),
-        ]);
-
-        if (!usersRes.ok || !examsRes.ok || !announcementsRes.ok) {
-          throw new Error("Failed to fetch dashboard data");
-        }
-
-        const users: User[] = await usersRes.json();
-        const exams: Exam[] = await examsRes.json();
-        const announcementsData: Announcement[] = await announcementsRes.json();
+        // Simulate fetching for static app
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        const users: User[] = allUsers;
+        const exams: Exam[] = mockExams;
+        const announcementsData: Announcement[] = announcements;
         
         setStats({
           totalStudents: users.filter(u => u.role === 'student').length,
@@ -105,7 +92,7 @@ export default function AdminDashboard() {
         setLatestAnnouncements(announcementsData.slice(0, 3));
 
       } catch (err: any) {
-        setError(err.message);
+        setError("Failed to load dashboard data.");
       } finally {
         setIsLoading(false);
       }

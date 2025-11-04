@@ -9,6 +9,8 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { AlertTriangle, BookOpen, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
+import { getSessionUser } from '@/lib/auth';
+import { users, courses as allCourses } from '@/lib/data';
 
 const MyClassesSkeleton = () => (
     <div className="space-y-6">
@@ -41,28 +43,15 @@ export default function TeacherClassesPage() {
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        setError("Authentication token not found. Please log in.");
-        setIsLoading(false);
-        return;
-      }
       
       try {
-        const sessionRes = await fetch('/api/auth/session', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
-        const { user: loggedInUser } = await sessionRes.json();
-        
-        if (!loggedInUser) throw new Error("Could not identify user from token.");
+        const session = getSessionUser();
+        if (!session.user) throw new Error("Could not identify user from token.");
 
-        // We have the logged-in user, now fetch all courses
-        const coursesRes = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } });
-        if (!coursesRes.ok) throw new Error('Failed to fetch courses');
-        const allCourses: Course[] = await coursesRes.json();
+        const loggedInUser = session.user;
         
-        // Use the reliably fetched loggedInUser object for filtering
+        await new Promise(resolve => setTimeout(resolve, 500)); // Simulate loading
+        
         const teacherClassesTaught = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
         const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
 

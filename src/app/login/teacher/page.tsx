@@ -18,6 +18,10 @@ import Logo from '@/components/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { TourButton } from '@/components/tour-button';
+import { users } from '@/lib/data'; // Import mock users
+import jwt from 'jsonwebtoken';
+
+const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
 
 export default function TeacherLoginPage() {
   const [username, setUsername] = useState('a.tsegaye');
@@ -34,28 +38,26 @@ export default function TeacherLoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-      });
-      
-      const data = await response.json();
+      // Mock authentication for static export
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to login');
+      const user = users.find(u => u.username === username);
+
+      // In a real app, you'd check a hashed password. Here we use a placeholder check.
+      if (!user || password !== 'password') {
+        throw new Error('Invalid username or password');
       }
 
-      if (data.user.role !== 'teacher') {
+      if (user.role !== 'teacher') {
         throw new Error('Access Denied: Not a teacher account.');
       }
+      
+      const token = jwt.sign({ userId: user.id, name: user.name, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
 
-      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('authToken', token);
       toast({
         title: "Login Successful",
-        description: `Welcome, ${data.user.name}!`,
+        description: `Welcome, ${user.name}!`,
       });
       router.push('/teacher');
     } catch (err: any) {

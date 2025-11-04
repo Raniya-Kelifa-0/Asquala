@@ -93,26 +93,13 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
       guardian_phone_number: guardianPhoneNumbers.filter(phone => phone && phone.trim() !== ''),
     };
 
-    const token = localStorage.getItem('authToken');
-
     try {
-        const response = await fetch(`/api/users/${student.id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify(updatedStudentPayload),
-        });
-
-        const result = await response.json();
+        // Mock API Call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        console.log("Updating student (mock):", updatedStudentPayload);
         
-        if (!response.ok) {
-            throw new Error(result.error || 'Failed to update student');
-        }
-
         toast({
-            title: "Student Updated Successfully!",
+            title: "Student Updated Successfully! (Mock)",
             description: `The details for ${name} have been updated.`,
         });
 
@@ -120,7 +107,7 @@ export function EditStudentDialog({ open, onOpenChange, student, onStudentUpdate
         onOpenChange(false);
     } catch (error: any) {
         console.error('Error updating student:', error.message);
-        setError(error.message);
+        setError("A simulated error occurred.");
     } finally {
         setIsLoading(false);
     }

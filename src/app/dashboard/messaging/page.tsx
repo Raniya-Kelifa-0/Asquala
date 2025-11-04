@@ -13,6 +13,8 @@ import { format } from "date-fns";
 import type { Message, User } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getSessionUser } from "@/lib/auth";
+import { users as allUsersData, messages as allMessagesData } from "@/lib/data";
 
 const MessagingSkeleton = () => (
   <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-6 h-[calc(100vh-12rem)]">
@@ -54,38 +56,18 @@ export default function StudentMessagingPage() {
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem("authToken");
-      if (!token) {
-        setError("Authentication token not found.");
-        setIsLoading(false);
-        return;
-      }
-
+      
       try {
-        const sessionRes = await fetch('/api/auth/session', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
-        const { user: loggedInUser } = await sessionRes.json();
+        const session = getSessionUser();
+        if (!session.user) {
+            throw new Error("Authentication token not found.");
+        }
         
-        if (!loggedInUser) throw new Error("Invalid token.");
+        // Simulate fetch for static app
+        await new Promise(resolve => setTimeout(resolve, 500));
 
-        const userId = loggedInUser.id || loggedInUser.username;
-        if (!userId) throw new Error("Invalid token.");
-
-        const [usersRes, messagesRes] = await Promise.all([
-          fetch('/api/users', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/messages', { headers: { 'Authorization': `Bearer ${token}` } }),
-        ]);
-
-        if (!usersRes.ok) throw new Error('Failed to fetch users.');
-        if (!messagesRes.ok) throw new Error('Failed to fetch messages.');
-
-        const usersData = await usersRes.json();
-        const messagesData = await messagesRes.json();
-        
-        const loadedUsers = Array.isArray(usersData) ? usersData : (usersData.users || []);
-        const loadedMessages = messagesData.map((msg: any) => ({
+        const loadedUsers = allUsersData;
+        const loadedMessages = allMessagesData.map((msg: any) => ({
             ...msg,
             timestamp: new Date(msg.timestamp)
         }));
@@ -93,7 +75,7 @@ export default function StudentMessagingPage() {
         setAllUsers(loadedUsers);
         setMessages(loadedMessages);
 
-        const foundUser = loadedUsers.find((u: User) => u.id === userId || u.username === userId);
+        const foundUser = loadedUsers.find((u: User) => u.id === session.user?.id);
         if (foundUser) {
           setCurrentUser(foundUser);
         } else {
@@ -135,7 +117,6 @@ export default function StudentMessagingPage() {
     if (!newMessage.trim() || !selectedConversation || !currentUser) return;
 
     setIsSending(true);
-    const token = localStorage.getItem("authToken");
 
     const tempId = `msg-${Date.now()}`;
     const optimisticMessage: Message = {
@@ -150,25 +131,14 @@ export default function StudentMessagingPage() {
     setNewMessage("");
 
     try {
-      const response = await fetch('/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({
-            id: tempId,
-            senderid: currentUser.id,
-            recipientid: selectedConversation.id,
-            text: newMessage.trim(),
-            timestamp: new Date().toISOString()
-        }),
-      });
+      // Mock API call for static app
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log("Sending message (mock):", optimisticMessage);
 
-      if (!response.ok) {
-        throw new Error('Failed to send message. Please try again.');
-      }
-      
-      const savedMessage = await response.json();
-      
-      // Replace optimistic message with the real one from the server
+      // In a real app, you'd get the saved message back from the server.
+      // Here, we just assume it was successful.
+      const savedMessage = { ...optimisticMessage, id: `msg-saved-${Date.now()}`};
+
       setMessages(prev => prev.map(msg => msg.id === tempId ? { ...savedMessage, timestamp: new Date(savedMessage.timestamp) } : msg));
 
     } catch (error) {
