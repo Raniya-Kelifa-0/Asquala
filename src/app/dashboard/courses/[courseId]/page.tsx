@@ -20,12 +20,13 @@ const subjectIcons: { [key: string]: React.ElementType } = {
   Default: BookText,
 };
 
-export default async function CoursePage({
-  params,
-}: {
-  params: { courseId: string };
-}) {
-  const { courseId } = params;
+interface PageProps {
+  params: Promise<{ courseId: string }>;
+}
+
+export default async function CoursePage({ params }: PageProps) {
+  // Await the params Promise
+  const { courseId } = await params;
 
   const course = getCourseById(courseId);
   if (!course) {

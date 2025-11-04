@@ -31,6 +31,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
+export async function generateStaticParams() {
+  return quizzes.map((quiz) => ({
+    quizId: quiz.id,
+  }));
+}
+
 const QuizResult = ({ quiz, selectedAnswers, onRestart }: { quiz: any, selectedAnswers: Record<string, string>, onRestart: () => void }) => {
   const router = useRouter();
   const [explanation, setExplanation] = useState('');

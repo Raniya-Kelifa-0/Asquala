@@ -113,6 +113,20 @@ export default function AdminDashboard() {
     fetchData();
   }, []);
 
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error) {
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+        </Alert>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -123,17 +137,7 @@ export default function AdminDashboard() {
             Here is a quick overview of your school's activities.
         </p>
       </div>
-
-      {isLoading ? (
-        <DashboardSkeleton />
-      ) : error ? (
-        <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : (
-        <>
+      <>
           <div id="stats-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <StatCard title="Total Students" value={stats.totalStudents} icon={Users} changeText="+5 from last month" />
             <StatCard title="Total Teachers" value={stats.totalTeachers} icon={UserPlus} changeText="+1 from last month" />
@@ -195,9 +199,6 @@ export default function AdminDashboard() {
              </Card>
           </div>
         </>
-      )}
     </div>
   );
 }
-
-    
