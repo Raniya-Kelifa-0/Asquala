@@ -1,5 +1,3 @@
-
-'use server';
 /**
  * @fileOverview A flow for generating audio from text using Text-to-Speech (TTS).
  *

@@ -1,6 +1,3 @@
-
-'use server';
-
 import { ai } from '@/ai/genkit';
 import { GenerateQuizInputSchema, GenerateQuizOutputSchema, type GenerateQuizInput, type GenerateQuizOutput } from '@/app/teacher/quizzes/generate/schema';
 

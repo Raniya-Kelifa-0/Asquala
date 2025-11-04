@@ -160,9 +160,15 @@ export default function StudentMessagingPage() {
         <AlertDescription>{error}</AlertDescription>
     </Alert>
   );
-
+  
   if (!currentUser) {
-    return <MessagingSkeleton />; // Or a more specific "user not found" message
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>Could not load user data. Please try logging in again.</AlertDescription>
+        </Alert>
+    );
   }
 
   return (
