@@ -151,18 +151,28 @@ export default function TeacherMessagingPage() {
     }
   };
 
-  if (isLoading) return <MessagingSkeleton />;
+  if (isLoading) {
+    return <MessagingSkeleton />;
+  }
 
-  if (error) return (
-    <Alert variant="destructive">
-        <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>Error</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
-    </Alert>
-  );
+  if (error) {
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+        </Alert>
+    );
+  }
   
   if (!currentUser) {
-    return <MessagingSkeleton />;
+    return (
+        <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>Could not load user data. Please try logging in again.</AlertDescription>
+        </Alert>
+    );
   }
 
   return (
