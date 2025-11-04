@@ -10,6 +10,7 @@ const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long
 // This function is for server-side auth validation.
 // In a static app, we primarily rely on client-side session checks.
 export const authenticate = async (req: Request): Promise<{ user: User | null; error?: string }> => {
+  'use server';
   const authHeader = req.headers.get('Authorization');
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -43,6 +44,7 @@ export const authenticate = async (req: Request): Promise<{ user: User | null; e
 // Client-side utility to get user from token.
 // This replaces the need for a /api/auth/session endpoint.
 export const getSessionUser = (): { user: User | null; error?: string } => {
+    'use client';
     if (typeof window === 'undefined') {
         return { user: null, error: 'Cannot get session on server.' };
     }
