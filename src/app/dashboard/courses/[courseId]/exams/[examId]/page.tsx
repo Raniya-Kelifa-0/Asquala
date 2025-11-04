@@ -27,9 +27,10 @@ export async function generateStaticParams() {
 export default async function ModelExamPage({
   params,
 }: {
-  params: { courseId: string; examId: string };
+  params: Promise<{ courseId: string; examId: string }>;
 }) {
-  const { courseId, examId } = params;
+  // Await the params
+  const { courseId, examId } = await params;
 
   const course = getCourseById(courseId);
   if (!course) notFound();

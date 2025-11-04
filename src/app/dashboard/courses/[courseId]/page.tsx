@@ -2,10 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookText, Calculator, FileText } from "lucide-react";
-import { getCourseById } from "@/lib/data";
+import { getCourseById, getAllCourses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import type { Course } from "@/lib/types";
+
+export async function generateStaticParams() {
+  const courses: Course[] = await getAllCourses();
+  return courses.map((course) => ({
+    courseId: course.id,
+  }));
+}
 
 const subjectIcons: { [key: string]: React.ElementType } = {
   Mathematics: Calculator,
@@ -15,10 +23,9 @@ const subjectIcons: { [key: string]: React.ElementType } = {
 export default async function CoursePage({
   params,
 }: {
-  params: Promise<{ courseId: string }>;
+  params: { courseId: string };
 }) {
-  // ✅ Await the params (required for Next.js 15+)
-  const { courseId } = await params;
+  const { courseId } = params;
 
   const course = getCourseById(courseId);
   if (!course) {
