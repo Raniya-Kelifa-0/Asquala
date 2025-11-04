@@ -1,12 +1,12 @@
-'use server';
+// 'use server';
 
 import type { GenerateFeedbackInput } from "@/ai/flows/feedback-flow";
-import { generateFeedback as generateFeedbackFlow } from "@/ai/flows/feedback-flow";
+// import { generateFeedback as generateFeedbackFlow } from "@/ai/flows/feedback-flow";
 import { type GenerateQuizInput, type GenerateQuizOutput } from "@/app/teacher/quizzes/generate/schema";
-import { generateQuiz as generateQuizFlow } from "@/ai/flows/quiz-flow";
+// import { generateQuiz as generateQuizFlow } from "@/ai/flows/quiz-flow";
 import type { GenerateExplanationInput } from "@/ai/flows/explanation-flow";
-import { generateExplanation as generateExplanationFlow } from "@/ai/flows/explanation-flow";
-import { generateAudio as generateAudioFlow } from "@/ai/flows/tts-flow";
+// import { generateExplanation as generateExplanationFlow } from "@/ai/flows/explanation-flow";
+// import { generateAudio as generateAudioFlow } from "@/ai/flows/tts-flow";
 
 
 export async function summarizeLesson(lessonContent: string) {
@@ -29,20 +29,38 @@ export async function summarizeLesson(lessonContent: string) {
 }
 
 export async function generateFeedback(input: GenerateFeedbackInput): Promise<string> {
-  const result = await generateFeedbackFlow(input);
-  return result.feedback;
+  // const result = await generateFeedbackFlow(input);
+  // return result.feedback;
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  return "This is mock feedback. The AI feature has been disabled for static export.";
 }
 
 export async function generateQuiz(input: GenerateQuizInput): Promise<GenerateQuizOutput> {
-  return generateQuizFlow(input);
+  // return generateQuizFlow(input);
+   await new Promise(resolve => setTimeout(resolve, 1000));
+   return {
+    title: input.title || "Mock Quiz",
+    questions: [
+      {
+        type: 'mcq',
+        question: 'This is a mock question. What is the capital of Ethiopia?',
+        options: ['Addis Ababa', 'Nairobi', 'Cairo', 'Lagos'],
+        answer: 'Addis Ababa'
+      }
+    ]
+   }
 }
 
 export async function generateExplanation(input: GenerateExplanationInput): Promise<string> {
-  const result = await generateExplanationFlow(input);
-  return result.explanation;
+  // const result = await generateExplanationFlow(input);
+  // return result.explanation;
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  return "This is a mock explanation. The AI feature has been disabled for static export.";
 }
 
 export async function generateAudio(text: string): Promise<string | null> {
-    const result = await generateAudioFlow(text);
-    return result?.media ?? null;
+    // const result = await generateAudioFlow(text);
+    // return result?.media ?? null;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return null;
 }
