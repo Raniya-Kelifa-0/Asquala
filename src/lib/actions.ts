@@ -1,6 +1,4 @@
 
-"use server";
-
 import type { GenerateFeedbackInput } from "@/ai/flows/feedback-flow";
 import { generateFeedback as generateFeedbackFlow } from "@/ai/flows/feedback-flow";
 import { type GenerateQuizInput, type GenerateQuizOutput } from "@/app/teacher/quizzes/generate/schema";
