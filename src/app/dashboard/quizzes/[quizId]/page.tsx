@@ -1,4 +1,3 @@
-
 import { notFound } from 'next/navigation';
 import { quizzes } from '@/lib/data';
 import { QuizClient } from '@/components/quiz-client';
@@ -17,8 +16,15 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function QuizPage({ params }: { params: { quizId: string }}) {
-  const quiz = quizzes.find((q) => q.id === params.quizId);
+interface PageProps {
+  params: Promise<{ quizId: string }>;
+}
+
+export default async function QuizPage({ params }: PageProps) {
+  // Await the params Promise
+  const { quizId } = await params;
+  
+  const quiz = quizzes.find((q) => q.id === quizId);
 
   if (!quiz) {
     notFound();

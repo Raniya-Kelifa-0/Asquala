@@ -1,5 +1,6 @@
+
 import { notFound } from "next/navigation";
-import { getCourseById, users } from "@/lib/data";
+import { getCourseById, users, getAllCourses } from "@/lib/data";
 import {
   Card,
   CardContent,
@@ -25,14 +26,21 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import type { Course } from "@/lib/types";
+
+export async function generateStaticParams() {
+  const courses = await getAllCourses();
+  return courses.map((course: Course) => ({
+    courseId: course.id,
+  }));
+}
 
 export default async function TeacherClassDetailsPage({
   params,
 }: {
-  params: Promise<{ courseId: string }>;
+  params: { courseId: string };
 }) {
-  // ✅ Await the params (Next.js 15 requires this)
-  const { courseId } = await params;
+  const { courseId } = params;
 
   const course = getCourseById(courseId);
   if (!course) {
