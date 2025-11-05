@@ -1,3 +1,4 @@
+
 {
   "name": "nextn",
   "version": "0.1.0",
@@ -9,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@fullcalendar/daygrid": "^6.1.15",
@@ -54,7 +56,6 @@
     "firebase": "^11.9.1",
     "genkit": "^1.21.0",
     "html2canvas": "^1.4.1",
-    "jsonwebtoken": "^9.0.2",
     "jspdf": "^2.5.1",
     "lucide-react": "^0.475.0",
     "mysql2": "^3.14.5",
