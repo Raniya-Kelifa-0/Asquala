@@ -19,9 +19,6 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { TourButton } from '@/components/tour-button';
 import { users } from '@/lib/data'; // Import mock users
-import jwt from 'jsonwebtoken';
-
-const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
 
 export default function TeacherLoginPage() {
   const [username, setUsername] = useState('a.tsegaye');
@@ -52,9 +49,9 @@ export default function TeacherLoginPage() {
         throw new Error('Access Denied: Not a teacher account.');
       }
       
-      const token = jwt.sign({ userId: user.id, name: user.name, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
+      // For static demo, we store the user ID directly. No complex JWT needed.
+      localStorage.setItem('authToken', user.id);
 
-      localStorage.setItem('authToken', token);
       toast({
         title: "Login Successful",
         description: `Welcome, ${user.name}!`,

@@ -19,10 +19,6 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { TourButton } from '@/components/tour-button';
 import { users } from '@/lib/data'; // Import mock users
-import jwt from 'jsonwebtoken';
-
-const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
-
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('admin');
@@ -52,10 +48,10 @@ export default function AdminLoginPage() {
       if (user.role !== 'admin') {
         throw new Error('Access Denied: Not an administrator account.');
       }
+      
+      // For static demo, we store the user ID directly. No complex JWT needed.
+      localStorage.setItem('authToken', user.id);
 
-      const token = jwt.sign({ userId: user.id, name: user.name, role: user.role }, SECRET_KEY, { expiresIn: '1h' });
-
-      localStorage.setItem('authToken', token);
       toast({
         title: "Login Successful",
         description: `Welcome, ${user.name}!`,

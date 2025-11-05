@@ -3,41 +3,34 @@
 
 import type { User } from '@/lib/types';
 import { users } from '@/lib/data';
-import * as jwt from 'jsonwebtoken';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
-
-// Client-side utility to get user from token.
-// This replaces the need for a /api/auth/session endpoint.
+// Client-side utility to get user from local storage.
+// This replaces the need for a complex token in a static demo.
 export const getSessionUser = (): { user: User | null; error?: string } => {
     if (typeof window === 'undefined') {
         return { user: null, error: 'Cannot get session on server.' };
     }
 
-    const token = localStorage.getItem('authToken');
-    if (!token) {
-        return { user: null, error: 'No token found.' };
+    const userId = localStorage.getItem('authToken'); // It's just the userId now
+    if (!userId) {
+        return { user: null, error: 'No user session found.' };
     }
 
     try {
-        const decoded = jwt.verify(token, SECRET_KEY) as any;
-        const userId = decoded.userId || decoded.id;
-
         const user = users.find(u => u.id === userId);
 
         if (!user) {
-            return { user: null, error: 'User not found for this token.' };
+            // Clear invalid ID from storage
+            localStorage.removeItem('authToken');
+            return { user: null, error: 'User not found for this session.' };
         }
 
+        // Return a copy of the user object
         const { ...userWithoutPassword } = user;
         return { user: userWithoutPassword };
 
     } catch (error) {
-        if (error instanceof jwt.JsonWebTokenError) {
-            // Clear corrupted token
-            localStorage.removeItem('authToken');
-            return { user: null, error: `Invalid token: ${error.message}` };
-        }
-        return { user: null, error: 'An unknown error occurred during token verification.' };
+        console.error("Error retrieving session:", error);
+        return { user: null, error: 'An unknown error occurred during session retrieval.' };
     }
 }
