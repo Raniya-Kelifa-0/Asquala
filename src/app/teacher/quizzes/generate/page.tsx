@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { generateQuiz } from '@/lib/actions';
+// import { generateQuiz } from '@/lib/actions';
 import { type GenerateQuizOutput, type AnyQuestion } from './schema';
 import { Loader2, Wand2, Upload, Trash2 } from 'lucide-react';
 import { MultiSelect } from '@/components/ui/multi-select';
@@ -220,13 +220,27 @@ export default function GenerateQuizPage() {
     setGeneratedQuiz(null);
 
     startGenerationTransition(async () => {
-      const quiz = await generateQuiz({ 
-          title: quizTitle,
-          content: textContent, 
-          quizType: selectedQuizTypes, 
-          numQuestions: numQuestions,
-          specifications: specifications,
-      });
+      // const quiz = await generateQuiz({ 
+      //     title: quizTitle,
+      //     content: textContent, 
+      //     quizType: selectedQuizTypes, 
+      //     numQuestions: numQuestions,
+      //     specifications: specifications,
+      // });
+      toast({
+        title: "AI Feature Disabled",
+        description: "AI quiz generation is not available in the static export version.",
+        variant: 'destructive'
+      })
+      const quiz = {
+        title: "Mock Quiz (AI Disabled)",
+        questions: [{
+          type: "mcq" as const,
+          question: "What is the capital of Ethiopia?",
+          options: ["Addis Ababa", "Nairobi", "Cairo", "Lagos"],
+          answer: "Addis Ababa"
+        }]
+      }
       setGeneratedQuiz(quiz);
     });
   };

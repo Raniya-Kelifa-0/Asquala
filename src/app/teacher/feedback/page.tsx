@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Sparkles, Loader2, Copy, Check } from "lucide-react";
-import { generateFeedback } from "@/lib/actions";
+// import { generateFeedback } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AIFeedbackPage() {
@@ -31,10 +31,16 @@ export default function AIFeedbackPage() {
     setGeneratedFeedback("");
 
     startGenerationTransition(async () => {
-      const feedback = await generateFeedback({
-        topic: assignmentTopic,
-        submission: studentSubmission,
-      });
+      // const feedback = await generateFeedback({
+      //   topic: assignmentTopic,
+      //   submission: studentSubmission,
+      // });
+      toast({
+        title: "AI Feature Disabled",
+        description: "AI feedback generation is not available in the static export version.",
+        variant: 'destructive'
+      })
+      const feedback = "AI feedback generation is currently disabled for this version of the app."
       setGeneratedFeedback(feedback);
     });
   };

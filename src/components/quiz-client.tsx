@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Confetti } from '@/components/ui/confetti';
 import { useToast } from '@/hooks/use-toast';
-import { generateExplanation } from '@/ai/flows/explanation-flow';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -32,26 +31,12 @@ const QuizResult = ({ quiz, selectedAnswers, onRestart }: { quiz: any, selectedA
   const { toast } = useToast();
 
   const handleAskAI = async (question: any) => {
-    setExplanationQuestion(question);
-    setIsGenerating(true);
-    setExplanation('');
-
-    try {
-      const result = await generateExplanation({
-        lessonContent: `Question: "${question.questionText}"\nOptions: ${question.options.join(', ')}\nCorrect Answer: ${question.correctAnswer}`,
-        studentGrade: 'Grade 8', // This should be dynamic in a real app
-        question: `Why is the answer to "${question.questionText}" not "${selectedAnswers[question.id]}" but rather "${question.correctAnswer}"? Explain it to me like I'm a student.`,
-      });
-      setExplanation(result.explanation);
-    } catch (error) {
-      toast({
-        title: 'Error generating explanation',
-        description: 'Could not connect to the AI service.',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
+    // AI functionality is disabled for static export
+    toast({
+      title: 'AI Feature Disabled',
+      description: 'AI-powered explanations are not available in this static version of the application.',
+      variant: 'destructive',
+    });
   };
 
 
