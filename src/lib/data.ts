@@ -193,10 +193,13 @@ export const courses: Course[] = [
     { id: 'bio-8', title: 'Biology', description: 'Introduction to life sciences, cells, and ecosystems.', category: 'Science', grade: 8, lessons: [ { id: 'textbook', title: 'Main Textbook', pages: [] } ], image: 'https://picsum.photos/seed/bio-g8/600/400' },
     { id: 'phy-8', title: 'Physics', description: 'Fundamentals of motion, forces, and energy.', category: 'Science', grade: 8, lessons: [], image: 'https://picsum.photos/seed/phy-g8/600/400' },
     { id: 'chem-8', title: 'Chemistry', description: 'Introduction to matter, atoms, and chemical reactions.', category: 'Science', grade: 8, lessons: [], image: 'https://picsum.photos/seed/chem-g8/600/400' },
-    { id: 'ss-8', title: 'Social Studies', description: 'History and geography of Ethiopia and the world.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/ss-g8/600/400' },
-    { id: 'civ-8', title: 'Civics', description: 'Understanding rights, responsibilities, and governance.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/civ-g8/600/400' },
+    { id: 'ss-8', title: 'Social Studies (History & Geography)', description: 'History and geography of Ethiopia and the world.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/ss-g8/600/400' },
+    { id: 'civ-8', title: 'Civics and Ethical Education', description: 'Understanding rights, responsibilities, and governance.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/civ-g8/600/400' },
     { id: 'amh-8', title: 'Amharic', description: 'Advanced Amharic grammar, literature, and composition.', category: 'Language Arts', grade: 8, lessons: [], image: 'https://picsum.photos/seed/amh-g8/600/400' },
-
+    { id: 'af-or-8', title: 'Afan Oromo', description: 'Study of Afan Oromo language and literature.', category: 'Language Arts', grade: 8, lessons: [], image: 'https://picsum.photos/seed/afo-g8/600/400' },
+    { id: 'hpe-8', title: 'Health and Physical Education', description: 'Promoting healthy lifestyles and physical fitness.', category: 'Core Subject', grade: 8, lessons: [], image: 'https://picsum.photos/seed/hpe-g8/600/400' },
+    { id: 'art-8', title: 'Performing & Visual Art', description: 'Exploring creativity through various art forms.', category: 'Core Subject', grade: 8, lessons: [], image: 'https://picsum.photos/seed/art-g8/600/400' },
+    
     { id: 'phy-11-natural', title: 'Physics', description: 'Mechanics, waves, and thermodynamics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/phy-g11n/600/400', stream: 'Natural' },
     { id: 'chem-11-natural', title: 'Chemistry', description: 'Organic chemistry and reaction kinetics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/chem-g11n/600/400', stream: 'Natural' },
     { id: 'bio-11-natural', title: 'Biology', description: 'Genetics, molecular biology, and human anatomy.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/bio-g11n/600/400', stream: 'Natural' },
@@ -396,3 +399,4 @@ export const getAllCourses = async () => {
 
 
     
+
