@@ -13,76 +13,46 @@ export function TourButton() {
   const activeTourRef = useRef<Shepherd.Tour | null>(null);
 
   const startTour = useCallback(() => {
-    if (activeTourRef.current && activeTourRef.current.isActive()) {
-      activeTourRef.current.cancel();
-    }
-    
-    const tour = new Shepherd.Tour({
-      defaultStepOptions: {
-        cancelIcon: { enabled: true },
-        classes: 'shadow-md bg-popover',
-        scrollTo: { behavior: 'smooth', block: 'center' },
-        highlightClass: 'shepherd-target-wrapper',
-      },
-      useModalOverlay: true,
-    });
-    
-    activeTourRef.current = tour;
-
-    // Find the tour steps that best match the current URL path
-    const matchingPath = Object.keys(tourData)
-      .filter(path => {
-        // Use a regex to match dynamic paths like /dashboard/courses/[courseId]
-        const regex = new RegExp(`^${path.replace(/\[.*?\]/g, '[^/]+')}$`);
-        return regex.test(pathname);
-      })
-      .sort((a, b) => b.length - a.length)[0];
-      
-    let tourSteps = tourData[matchingPath];
-
-    if (!tourSteps) {
-      alert("Sorry, there's no guided tour available for this page.");
-      return;
-    }
-
-    // Dynamic step generation for course details page
-    if (matchingPath === "/dashboard/courses/[courseId]") {
-      const dynamicSteps = [];
-      const baseStep = tourSteps.find(s => s.id === 'course-detail-header');
-      const contentStep = tourSteps.find(s => s.id === 'course-detail-content');
-      const textbookStep = tourSteps.find(s => s.id === 'course-detail-textbook');
-      const examsStep = tourSteps.find(s => s.id === 'course-detail-exams');
-
-      if (baseStep && document.querySelector(baseStep.attachTo.element)) {
-        dynamicSteps.push(baseStep);
+    // A small delay to ensure all elements are rendered
+    setTimeout(() => {
+      if (activeTourRef.current && activeTourRef.current.isActive()) {
+        activeTourRef.current.cancel();
       }
-      if (contentStep && document.querySelector(contentStep.attachTo.element)) {
-        dynamicSteps.push(contentStep);
-      }
-      if (textbookStep && document.querySelector(textbookStep.attachTo.element)) {
-        dynamicSteps.push(textbookStep);
-      }
-      if (examsStep && document.querySelector(examsStep.attachTo.element)) {
-        dynamicSteps.push(examsStep);
-      }
-      tourSteps = dynamicSteps;
-    }
 
-    const allElementsExist = tourSteps.every(step => {
-        if (!step.attachTo?.element) return true; // Steps without elements are always "valid"
-        const element = typeof step.attachTo.element === 'string' 
-            ? document.querySelector(step.attachTo.element)
-            : step.attachTo.element;
-        return !!element;
-    });
+      const tour = new Shepherd.Tour({
+        defaultStepOptions: {
+          cancelIcon: { enabled: true },
+          classes: 'shadow-md bg-popover',
+          scrollTo: { behavior: 'smooth', block: 'center' },
+          highlightClass: 'shepherd-target-wrapper',
+        },
+        useModalOverlay: true,
+      });
 
-    if (!tourSteps.length || !allElementsExist) {
-        alert("Help guide could not be loaded. Some elements on the page may still be loading or no tour is available for this specific view. Please try again in a moment.");
+      activeTourRef.current = tour;
+
+      const tourSteps = tourData[pathname] || tourData[pathname.substring(0, pathname.lastIndexOf('/'))] || tourData['/'];
+
+      if (!tourSteps || tourSteps.length === 0) {
+        alert("Sorry, there's no guided tour available for this page.");
         return;
-    }
+      }
+      
+      const availableSteps = tourSteps.filter(step => {
+        if (!step.attachTo?.element) return true;
+        return !!document.querySelector(step.attachTo.element);
+      });
 
-    tour.addSteps(tourSteps as any);
-    tour.start();
+      if (availableSteps.length === 0) {
+        alert("Help guide could not be loaded. Some elements on the page may still be loading. Please try again in a moment.");
+        return;
+      }
+
+      tour.addSteps(availableSteps as any);
+      tour.start();
+
+    }, 100); // 100ms delay
+
   }, [pathname]);
 
   // Cleanup the tour when the component unmounts

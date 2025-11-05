@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn(
+      <body id="app-container" className={cn(
           "min-h-screen bg-background font-sans antialiased",
           fontSans.variable
         )}>
