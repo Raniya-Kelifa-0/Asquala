@@ -1,5 +1,4 @@
 
-'use client';
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
@@ -12,6 +11,14 @@ const fontSans = PT_Sans({
   weight: ['400', '700'],
   variable: "--font-sans",
 })
+
+export const metadata: Metadata = {
+  title: 'Asquala',
+  description: 'The Asquala Learning Management System',
+  icons: {
+    icon: '/asq.png',
+  },
+};
 
 export default function RootLayout({
   children,
