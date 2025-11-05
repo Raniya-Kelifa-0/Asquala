@@ -194,6 +194,8 @@ export const courses: Course[] = [
     { id: 'phy-8', title: 'Physics', description: 'Fundamentals of motion, forces, and energy.', category: 'Science', grade: 8, lessons: [], image: 'https://picsum.photos/seed/phy-g8/600/400' },
     { id: 'chem-8', title: 'Chemistry', description: 'Introduction to matter, atoms, and chemical reactions.', category: 'Science', grade: 8, lessons: [], image: 'https://picsum.photos/seed/chem-g8/600/400' },
     { id: 'ss-8', title: 'Social Studies', description: 'History and geography of Ethiopia and the world.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/ss-g8/600/400' },
+    { id: 'civ-8', title: 'Civics', description: 'Understanding rights, responsibilities, and governance.', category: 'Social Studies', grade: 8, lessons: [], image: 'https://picsum.photos/seed/civ-g8/600/400' },
+    { id: 'amh-8', title: 'Amharic', description: 'Advanced Amharic grammar, literature, and composition.', category: 'Language Arts', grade: 8, lessons: [], image: 'https://picsum.photos/seed/amh-g8/600/400' },
 
     { id: 'phy-11-natural', title: 'Physics', description: 'Mechanics, waves, and thermodynamics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/phy-g11n/600/400', stream: 'Natural' },
     { id: 'chem-11-natural', title: 'Chemistry', description: 'Organic chemistry and reaction kinetics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/chem-g11n/600/400', stream: 'Natural' },
@@ -213,19 +215,23 @@ export const userProgress: UserProgress = {
 export let grades: Grade[] = [
   // Quarter 1 for Dawit Lemma
   { userid: 'user-student-g8-2', courseid: 'math-8', courseTitle: 'Mathematics', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
-  { userid: 'user-student-g8-2', courseid: 'ss-8', courseTitle: 'Social Studies (History & Geography)', grade: 92, quarter: 'Quarter 1', percentage: '92%' },
+  { userid: 'user-student-g8-2', courseid: 'ss-8', courseTitle: 'Social Studies', grade: 92, quarter: 'Quarter 1', percentage: '92%' },
   { userid: 'user-student-g8-2', courseid: 'bio-8', courseTitle: 'Biology', grade: 85, quarter: 'Quarter 1', percentage: '85%' },
   { userid: 'user-student-g8-2', courseid: 'phy-8', courseTitle: 'Physics', grade: 78, quarter: 'Quarter 1', percentage: '78%' },
   { userid: 'user-student-g8-2', courseid: 'chem-8', courseTitle: 'Chemistry', grade: 82, quarter: 'Quarter 1', percentage: '82%' },
   { userid: 'user-student-g8-2', courseid: 'eng-8', courseTitle: 'English', grade: 90, quarter: 'Quarter 1', percentage: '90%' },
+  { userid: 'user-student-g8-2', courseid: 'civ-8', courseTitle: 'Civics', grade: 95, quarter: 'Quarter 1', percentage: '95%' },
+  { userid: 'user-student-g8-2', courseid: 'amh-8', courseTitle: 'Amharic', grade: 88, quarter: 'Quarter 1', percentage: '88%' },
   
   // Quarter 2 for Dawit Lemma
   { userid: 'user-student-g8-2', courseid: 'math-8', courseTitle: 'Mathematics', grade: 90, quarter: 'Quarter 2', percentage: '90%' },
-  { userid: 'user-student-g8-2', courseid: 'ss-8', courseTitle: 'Social Studies (History & Geography)', grade: 89, quarter: 'Quarter 2', percentage: '89%' },
+  { userid: 'user-student-g8-2', courseid: 'ss-8', courseTitle: 'Social Studies', grade: 89, quarter: 'Quarter 2', percentage: '89%' },
   { userid: 'user-student-g8-2', courseid: 'bio-8', courseTitle: 'Biology', grade: 87, quarter: 'Quarter 2', percentage: '87%' },
   { userid: 'user-student-g8-2', courseid: 'phy-8', courseTitle: 'Physics', grade: 81, quarter: 'Quarter 2', percentage: '81%' },
   { userid: 'user-student-g8-2', courseid: 'chem-8', courseTitle: 'Chemistry', grade: 84, quarter: 'Quarter 2', percentage: '84%' },
   { userid: 'user-student-g8-2', courseid: 'eng-8', courseTitle: 'English', grade: 91, quarter: 'Quarter 2', percentage: '91%' },
+  { userid: 'user-student-g8-2', courseid: 'civ-8', courseTitle: 'Civics', grade: 94, quarter: 'Quarter 2', percentage: '94%' },
+  { userid: 'user-student-g8-2', courseid: 'amh-8', courseTitle: 'Amharic', grade: 89, quarter: 'Quarter 2', percentage: '89%' },
 ];
 
 export let assessments: Assessment[] = [
