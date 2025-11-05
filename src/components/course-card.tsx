@@ -4,7 +4,6 @@ import type { Course } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 interface CourseCardProps {
   course: Course;
@@ -39,15 +38,6 @@ export function CourseCard({ course, progress, role = 'student' }: CourseCardPro
         <CardDescription>{course.description}</CardDescription>
       </CardContent>
       <CardFooter className="flex flex-col items-start gap-4 p-4 pt-0 sm:p-6 sm:pt-0">
-        {progress !== undefined && !isTeacher && (
-          <div className="w-full">
-            <div className="flex justify-between text-sm text-muted-foreground mb-1">
-              <span>Progress</span>
-              <span>{Math.round(progress)}%</span>
-            </div>
-            <Progress value={progress} aria-label={`${progress}% complete`} />
-          </div>
-        )}
         <Button asChild className="w-full bg-primary hover:bg-primary/90 mt-auto">
           <Link href={linkHref}>
             {getButtonText()}
