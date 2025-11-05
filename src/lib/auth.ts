@@ -3,7 +3,7 @@
 
 import type { User } from '@/lib/types';
 import { users } from '@/lib/data';
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 
 const SECRET_KEY = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long-enough';
 
