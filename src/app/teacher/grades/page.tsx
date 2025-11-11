@@ -20,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ManageGradesDialog } from "@/components/manage-grades-dialog";
 import type { User, Course, Assessment, StudentAssessment } from "@/lib/types";
 import { users as mockUsers, courses as mockCourses, assessments as mockAssessments, studentAssessments as mockStudentAssessments } from "@/lib/data";
+import { getSessionUser } from "@/lib/auth";
 
 const GradebookSkeleton = () => (
   <div className="space-y-8">
@@ -86,20 +87,14 @@ export default function GradebookPage() {
     const fetchInitialData = async () => {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem("authToken");
-      if (!token) {
-        setError("Authentication failed. Please log in.");
-        setIsLoading(false);
-        return;
-      }
-
+      
       try {
-        const sessionRes = await fetch('/api/auth/session', {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!sessionRes.ok) throw new Error('Session validation failed. Please log in again.');
-        const { user: loggedInUser } = await sessionRes.json();
-        if (!loggedInUser) throw new Error("Invalid token");
+        const session = getSessionUser();
+        const loggedInUser = session.user;
+        
+        if (!loggedInUser) {
+          throw new Error("Authentication failed. Please log in.");
+        }
 
         // Using mock data directly for reliability in this demo environment
         const users = mockUsers;
