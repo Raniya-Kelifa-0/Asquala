@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { getSessionUser } from '@/lib/auth';
 
 const CoursesPageSkeleton = () => (
     <div className="space-y-6">
@@ -51,13 +52,22 @@ export default function CoursesPage() {
         // Simulate fetching for a static app
         setTimeout(() => {
             try {
-                // In a real app with static export and client-side data,
-                // you might fetch from a JSON file or a headless CMS.
-                // Here, we just use the imported mock data.
-                setUserCourses(allCourses);
+                const session = getSessionUser();
+                if (!session.user || session.user.role !== 'student') {
+                    throw new Error("Could not find a logged-in student.");
+                }
+                const loggedInUser = session.user;
+
+                // Filter courses based on the logged-in student's grade
+                const studentGradeCourses = allCourses.filter(course => 
+                    `Grade ${course.grade}` === loggedInUser.grade || (course.stream === 'Common' && `Grade ${course.grade}` === loggedInUser.grade)
+                );
+                
+                setUserCourses(studentGradeCourses);
                 setUserProgress(mockUserProgress);
+
             } catch (err: any) {
-                setError("Failed to load course data.");
+                setError(err.message);
             } finally {
                 setIsLoading(false);
             }
@@ -123,12 +133,8 @@ export default function CoursesPage() {
             {filteredCourses.length > 0 ? (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredCourses.map(course => {
-                        const progress = userProgress?.completedLessonIds[course.id]?.length ?? 0;
-                        const totalLessons = course.lessons.length > 0 ? course.lessons.length : 1;
-                        const progressPercentage = (progress / totalLessons) * 100;
-                        
                         return (
-                           <CourseCard key={course.id} course={course} progress={progressPercentage} role="student" />
+                           <CourseCard key={course.id} course={course} role="student" />
                         )
                     })}
                 </div>
