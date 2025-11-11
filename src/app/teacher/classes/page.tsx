@@ -52,14 +52,14 @@ export default function TeacherClassesPage() {
         
         await new Promise(resolve => setTimeout(resolve, 500)); // Simulate loading
         
-        const teacherClassesTaught = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
         const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
+        const teacherGrades = [...new Set(Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught.map(c => c.split(' ')[0] + ' ' + c.split(' ')[1]) : [])];
 
         const assignedCourses = allCourses.filter(course => {
-            const courseGradeString = `Grade ${course.grade}`;
-            const teachesGrade = teacherClassesTaught.some((taughtClass: string) => taughtClass.startsWith(courseGradeString));
-            const teachesSubject = teacherSubjects.includes(course.title);
-            return teachesGrade && teachesSubject;
+          const courseGradeStr = `Grade ${course.grade}`;
+          const teachesGrade = teacherGrades.includes(courseGradeStr);
+          const teachesSubject = teacherSubjects.includes(course.title);
+          return teachesGrade && teachesSubject;
         });
 
         // Group courses by grade
@@ -68,7 +68,7 @@ export default function TeacherClassesPage() {
             if (!acc[gradeKey]) {
                 acc[gradeKey] = [];
             }
-            if (!acc[gradeKey].some(c => c.title === course.title)) {
+            if (!acc[gradeKey].some(c => c.id === course.id)) {
               acc[gradeKey].push(course);
             }
             return acc;

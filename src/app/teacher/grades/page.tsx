@@ -92,25 +92,21 @@ export default function GradebookPage() {
         const session = getSessionUser();
         const loggedInUser = session.user;
         
-        if (!loggedInUser) {
-          throw new Error("Authentication failed. Please log in.");
+        if (!loggedInUser || loggedInUser.role !== 'teacher') {
+          throw new Error("Authentication failed. Please log in as a teacher.");
         }
 
-        // Using mock data directly for reliability in this demo environment
         const users = mockUsers;
         const courses = mockCourses;
         setAllUsers(users);
+        setTeacher(loggedInUser);
         
-        const currentTeacher = users.find((u: User) => (u.id === loggedInUser.id) && u.role === "teacher");
-        if (!currentTeacher) throw new Error("Teacher not found");
-        setTeacher(currentTeacher);
-        
-        const teacherClassesTaught = Array.isArray(currentTeacher.classestaught) ? currentTeacher.classestaught : [];
-        const teacherSubjects = Array.isArray(currentTeacher.subjects) ? currentTeacher.subjects : [];
+        const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
+        const teacherGrades = [...new Set(Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught.map(c => c.split(' ')[0] + ' ' + c.split(' ')[1]) : [])];
 
         const assignedCourses = courses.filter((c: Course) => {
-            const courseGradeString = `Grade ${c.grade}`;
-            const teachesGrade = teacherClassesTaught.some(taughtClass => taughtClass.startsWith(courseGradeString));
+            const courseGradeStr = `Grade ${c.grade}`;
+            const teachesGrade = teacherGrades.includes(courseGradeStr);
             const teachesSubject = teacherSubjects.includes(c.title);
             return teachesGrade && teachesSubject;
         });
