@@ -170,12 +170,12 @@ export const courses: Course[] = [
     { id: 'math-6', title: 'Mathematics', description: 'Covers algebra, geometry, and calculus.', category: 'Mathematics', grade: '6', lessons: [], image: 'https://picsum.photos/seed/math-g6/600/400' },
     { id: 'math-7', title: 'Mathematics', description: 'Covers algebra, geometry, and calculus.', category: 'Mathematics', grade: '7', lessons: [], image: 'https://picsum.photos/seed/math-g7/600/400' },
     { id: 'math-8', title: 'Mathematics', description: 'Study of rational numbers, linear equations, and geometric figures.', category: 'Mathematics', grade: 8, lessons: [ { id: 'textbook', title: 'Main Textbook', pages: [] } ], image: 'https://picsum.photos/seed/math-g8/600/400', modelExams: [{ id: 'g8_math_model_1', title: 'Grade 8 Math Model Exam', file: 'model_maths.pdf' }] },
-    { id: 'math-9', title: 'Mathematics', description: 'Advanced algebra, trigonometry, and functions.', category: 'Mathematics', grade: '9', lessons: [], image: 'https://picsum.photos/seed/math-g9/600/400' },
-    { id: 'math-10', title: 'Mathematics', description: 'Advanced algebra, trigonometry, and functions.', category: 'Mathematics', grade: '10', lessons: [], image: 'https://picsum.photos/seed/math-g10/600/400' },
-    { id: 'math-11-natural', title: 'Mathematics', description: 'Calculus and advanced topics for natural sciences.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/math-g11n/600/400', stream: 'Natural' },
-    { id: 'math-11-social', title: 'Mathematics', description: 'Statistics and applied math for social sciences.', category: 'Social Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/math-g11s/600/400', stream: 'Social' },
-    { id: 'math-12-natural', title: 'Mathematics', description: 'Advanced calculus and linear algebra.', category: 'Natural Science', grade: '12', lessons: [], image: 'https://picsum.photos/seed/math-g12n/600/400', stream: 'Natural' },
-    { id: 'math-12-social', title: 'Mathematics', description: 'Advanced statistics and probability.', category: 'Social Science', grade: '12', lessons: [], image: 'https://picsum.photos/seed/math-g12s/600/400', stream: 'Social' },
+    { id: 'math-9', title: 'Mathematics', description: 'Advanced algebra, trigonometry, and functions.', category: 'Mathematics', grade: 9, lessons: [], image: 'https://picsum.photos/seed/math-g9/600/400' },
+    { id: 'math-10', title: 'Mathematics', description: 'Advanced algebra, trigonometry, and functions.', category: 'Mathematics', grade: 10, lessons: [], image: 'https://picsum.photos/seed/math-g10/600/400' },
+    { id: 'math-11-natural', title: 'Mathematics', description: 'Calculus and advanced topics for natural sciences.', category: 'Natural Science', grade: 11, lessons: [], image: 'https://picsum.photos/seed/math-g11n/600/400', stream: 'Natural' },
+    { id: 'math-11-social', title: 'Mathematics', description: 'Statistics and applied math for social sciences.', category: 'Social Science', grade: 11, lessons: [], image: 'https://picsum.photos/seed/math-g11s/600/400', stream: 'Social' },
+    { id: 'math-12-natural', title: 'Mathematics', description: 'Advanced calculus and linear algebra.', category: 'Natural Science', grade: 12, lessons: [], image: 'https://picsum.photos/seed/math-g12n/600/400', stream: 'Natural' },
+    { id: 'math-12-social', title: 'Mathematics', description: 'Advanced statistics and probability.', category: 'Social Science', grade: 12, lessons: [], image: 'https://picsum.photos/seed/math-g12s/600/400', stream: 'Social' },
 
     { id: 'eng-1', title: 'English', description: 'Fundamentals of English language and grammar.', category: 'Language Arts', grade: '1', lessons: [], image: 'https://picsum.photos/seed/eng-g1/600/400' },
     { id: 'eng-2', title: 'English', description: 'Fundamentals of English language and grammar.', category: 'Language Arts', grade: '2', lessons: [], image: 'https://picsum.photos/seed/eng-g2/600/400' },
@@ -185,10 +185,10 @@ export const courses: Course[] = [
     { id: 'eng-6', title: 'English', description: 'Fundamentals of English language and grammar.', category: 'Language Arts', grade: '6', lessons: [], image: 'https://picsum.photos/seed/eng-g6/600/400' },
     { id: 'eng-7', title: 'English', description: 'Intermediate grammar, reading comprehension, and writing skills.', category: 'Language Arts', grade: '7', lessons: [], image: 'https://picsum.photos/seed/eng-g7/600/400' },
     { id: 'eng-8', title: 'English', description: 'Intermediate grammar, reading comprehension, and writing skills.', category: 'Language Arts', grade: 8, lessons: [], image: 'https://picsum.photos/seed/eng-g8/600/400' },
-    { id: 'eng-9', title: 'English', description: 'Advanced grammar, literature analysis, and essay writing.', category: 'Language Arts', grade: '9', lessons: [], image: 'https://picsum.photos/seed/eng-g9/600/400' },
-    { id: 'eng-10', title: 'English', description: 'Advanced grammar, literature analysis, and essay writing.', category: 'Language Arts', grade: '10', lessons: [], image: 'https://picsum.photos/seed/eng-g10/600/400' },
-    { id: 'eng-11-common', title: 'English', description: 'Communication and literature for all streams.', category: 'Common', grade: '11', lessons: [], image: 'https://picsum.photos/seed/eng-g11/600/400', stream: 'Common' },
-    { id: 'eng-12-common', title: 'English', description: 'Advanced communication and academic writing.', category: 'Common', grade: '12', lessons: [], image: 'https://picsum.photos/seed/eng-g12/600/400', stream: 'Common' },
+    { id: 'eng-9', title: 'English', description: 'Advanced grammar, literature analysis, and essay writing.', category: 'Language Arts', grade: 9, lessons: [], image: 'https://picsum.photos/seed/eng-g9/600/400' },
+    { id: 'eng-10', title: 'English', description: 'Advanced grammar, literature analysis, and essay writing.', category: 'Language Arts', grade: 10, lessons: [], image: 'https://picsum.photos/seed/eng-g10/600/400' },
+    { id: 'eng-11-common', title: 'English', description: 'Communication and literature for all streams.', category: 'Common', grade: 11, lessons: [], image: 'https://picsum.photos/seed/eng-g11/600/400', stream: 'Common' },
+    { id: 'eng-12-common', title: 'English', description: 'Advanced communication and academic writing.', category: 'Common', grade: 12, lessons: [], image: 'https://picsum.photos/seed/eng-g12/600/400', stream: 'Common' },
     
     { id: 'bio-8', title: 'Biology', description: 'Introduction to life sciences, cells, and ecosystems.', category: 'Core Subject', grade: 8, lessons: [ { id: 'textbook', title: 'Main Textbook', pages: [] } ], image: 'https://picsum.photos/seed/bio-g8/600/400' },
     { id: 'phy-8', title: 'Physics', description: 'Fundamentals of motion, forces, and energy.', category: 'Core Subject', grade: 8, lessons: [], image: 'https://picsum.photos/seed/phy-g8/600/400' },
@@ -200,6 +200,16 @@ export const courses: Course[] = [
     { id: 'hpe-8', title: 'Health and Physical Education', description: 'Promoting healthy lifestyles and physical fitness.', category: 'Core Subject', grade: 8, lessons: [], image: 'https://picsum.photos/seed/hpe-g8/600/400' },
     { id: 'art-8', title: 'Performing & Visual Art', description: 'Exploring creativity through various art forms.', category: 'Core Subject', grade: 8, lessons: [], image: 'https://picsum.photos/seed/art-g8/600/400' },
     
+    { id: 'phy-9', title: 'Physics', description: 'Mechanics, optics, and thermodynamics.', category: 'Science', grade: 9, lessons: [], image: 'https://picsum.photos/seed/phy-g9/600/400' },
+    { id: 'chem-9', title: 'Chemistry', description: 'The periodic table, bonding, and stoichiometry.', category: 'Science', grade: 9, lessons: [], image: 'https://picsum.photos/seed/chem-g9/600/400' },
+    { id: 'bio-9', title: 'Biology', description: 'Ecology, genetics, and human biology.', category: 'Science', grade: 9, lessons: [], image: 'https://picsum.photos/seed/bio-g9/600/400' },
+    { id: 'gs-9', title: 'General Science', description: 'An integrated approach to scientific principles.', category: 'Science', grade: 9, lessons: [], image: 'https://picsum.photos/seed/gs-g9/600/400' },
+
+    { id: 'phy-10', title: 'Physics', description: 'Electromagnetism, waves, and modern physics.', category: 'Science', grade: 10, lessons: [], image: 'https://picsum.photos/seed/phy-g10/600/400' },
+    { id: 'chem-10', title: 'Chemistry', description: 'Chemical reactions, organic chemistry, and environmental chemistry.', category: 'Science', grade: 10, lessons: [], image: 'https://picsum.photos/seed/chem-g10/600/400' },
+    { id: 'bio-10', title: 'Biology', description: 'Plant biology, animal diversity, and conservation.', category: 'Science', grade: 10, lessons: [], image: 'https://picsum.photos/seed/bio-g10/600/400' },
+    { id: 'gs-10', title: 'General Science', description: 'Further exploration of integrated scientific concepts.', category: 'Science', grade: 10, lessons: [], image: 'https://picsum.photos/seed/gs-g10/600/400' },
+
     { id: 'phy-11-natural', title: 'Physics', description: 'Mechanics, waves, and thermodynamics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/phy-g11n/600/400', stream: 'Natural' },
     { id: 'chem-11-natural', title: 'Chemistry', description: 'Organic chemistry and reaction kinetics.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/chem-g11n/600/400', stream: 'Natural' },
     { id: 'bio-11-natural', title: 'Biology', description: 'Genetics, molecular biology, and human anatomy.', category: 'Natural Science', grade: '11', lessons: [], image: 'https://picsum.photos/seed/bio-g11n/600/400', stream: 'Natural' },
@@ -401,5 +411,7 @@ export const getAllCourses = async () => {
     
 
 
+
+    
 
     
