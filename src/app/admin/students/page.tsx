@@ -59,6 +59,7 @@ import { useToast } from '@/hooks/use-toast';
 import { EditStudentDialog } from '@/components/edit-student-dialog';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { users as mockUsers } from '@/lib/data'; // Import mock data
 
 const UserTableSkeleton = () => (
   <div className="space-y-4">
@@ -160,32 +161,14 @@ export default function AdminStudentsPage() {
   const fetchAndGroupStudents = async (signal?: AbortSignal) => {
     try {
       if (!signal) setIsLoading(true);
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
+      
+      // Simulate loading for static app
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      const response = await fetch('/api/users', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'ngrok-skip-browser-warning': 'true',
-        },
-        signal,
-        cache: 'no-store',
-      });
-
-      if (response.status === 403) {
-        throw new Error('Access denied. Your account may not have administrator privileges to view all users.');
-      }
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const usersData = Array.isArray(data) ? data : data.users;
-
+      const usersData = mockUsers;
+      
       if (!Array.isArray(usersData)) {
-        throw new Error("Unexpected data format from API");
+        throw new Error("Unexpected data format from mock data");
       }
 
       setAllUsers(usersData);
@@ -245,7 +228,7 @@ export default function AdminStudentsPage() {
       setGroupedStudents(sortedGroupedStudents);
     } catch (err: any) {
       if (err.name !== 'AbortError') {
-        console.error("Fetch error details:", err);
+        console.error("Data loading error details:", err);
         setError(err.message);
       }
     } finally {
@@ -309,34 +292,14 @@ export default function AdminStudentsPage() {
   };
 
   const handleDeleteStudent = async (studentId: string) => {
-    try {
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
-
-      const response = await fetch(`/api/users/${studentId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to delete student');
-      }
-
-      toast({
-        title: "Student Deleted",
-        description: "The student has been successfully removed from the system.",
-      });
-
-      fetchAndGroupStudents();
-    } catch (err: any) {
-      console.error("Delete error:", err);
-      toast({
-        title: "Error",
-        description: `Could not delete student: ${err.message}`,
-        variant: "destructive",
-      });
-    }
+    // This is a mock implementation for the demo.
+    toast({
+        title: "Delete Action (Mock)",
+        description: `In a real app, student ${studentId} would be deleted.`,
+    });
+    console.log(`Mock deleting student ${studentId}`);
+    setAllUsers(prev => prev.filter(u => u.id !== studentId));
+    fetchAndGroupStudents();
   };
 
   const handleDownloadTemplate = () => {
@@ -355,39 +318,11 @@ export default function AdminStudentsPage() {
 
   const handleImportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fileInput = (event.target as HTMLFormElement).elements.namedItem('student-file') as HTMLInputElement;
-    if (!fileInput.files?.length) {
-      toast({ title: "No file selected", description: "Please select a CSV file to import.", variant: "destructive" });
-      return;
-    }
-
-    const file = fileInput.files[0];
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const token = localStorage.getItem('authToken');
-    try {
-      const response = await fetch('/api/register-bulk', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: formData,
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Failed to import students');
-
-      toast({
-        title: "Import Successful",
-        description: `${result.successful} students imported. ${result.failed} failed.`,
-      });
-      setIsImportDialogOpen(false);
-      fetchAndGroupStudents();
-    } catch (err: any) {
-      toast({
-        title: "Import Failed",
-        description: err.message,
-        variant: "destructive",
-      });
-    }
+    toast({
+        title: "Import Submitted (Mock)",
+        description: "This is a mock action. No students were imported.",
+    });
+    setIsImportDialogOpen(false);
   };
 
   const getScoreColor = (score: number) => {

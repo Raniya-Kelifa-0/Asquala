@@ -42,7 +42,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
+import { users as mockUsers } from '@/lib/data'; // Import mock data
 
 const UserTableSkeleton = () => (
     <Card>
@@ -116,36 +116,13 @@ export default function AdminTeachersPage() {
   const fetchTeachers = async (signal?: AbortSignal) => {
     try {
       if (!signal) setIsLoading(true);
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        throw new Error('Authentication token not found. Please login again.');
-      }
+      
+      // Simulate loading for static app
+      await new Promise(resolve => setTimeout(resolve, 500));
 
-      const response = await fetch('/api/users', {
-        headers: { 'Authorization': `Bearer ${token}` },
-        signal,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-        const errorMessage = errorData.error || `Failed to fetch users. Status: ${response.status}`;
-        
-        if (errorMessage.toLowerCase().includes('invalid token')) {
-            toast({
-                title: "Session Expired",
-                description: "Your session has expired. Please log in again.",
-                variant: "destructive",
-            });
-            localStorage.removeItem('authToken');
-            router.push('/login');
-        }
-        throw new Error(errorMessage);
-      }
-      const data = await response.json();
-      const usersData = Array.isArray(data) ? data : data.users;
-
+      const usersData = mockUsers;
       if (!Array.isArray(usersData)) {
-          throw new Error("Unexpected data format from API.");
+          throw new Error("Unexpected data format from mock data.");
       }
 
       const teacherUsers = usersData.filter(user => user.role === 'teacher');
@@ -181,34 +158,14 @@ export default function AdminTeachersPage() {
   const confirmDelete = async () => {
     if (!teacherToDelete) return;
 
-    try {
-      const token = localStorage.getItem('authToken');
-      if (!token) throw new Error('Authentication token not found.');
-      
-      const response = await fetch(`/api/users/${teacherToDelete.id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to delete teacher');
-      }
-
-      toast({
-        title: "Teacher Deleted",
-        description: `Successfully removed ${teacherToDelete.name} from the system.`,
-      });
-      fetchTeachers();
-    } catch (err: any) {
-       toast({
-        title: "Error",
-        description: `Could not delete teacher: ${err.message}`,
-        variant: "destructive",
-      });
-    } finally {
-      setTeacherToDelete(null);
-    }
+    // This is a mock implementation for the demo.
+    toast({
+      title: "Delete Action (Mock)",
+      description: `In a real app, teacher ${teacherToDelete.name} would be deleted.`,
+    });
+    console.log(`Mock deleting teacher ${teacherToDelete.id}`);
+    setTeachers(prev => prev.filter(t => t.id !== teacherToDelete.id));
+    setTeacherToDelete(null);
   };
 
   const filteredTeachers = useMemo(() => {
@@ -236,38 +193,11 @@ export default function AdminTeachersPage() {
 
   const handleImportSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fileInput = (event.target as HTMLFormElement).elements.namedItem('teacher-file') as HTMLInputElement;
-    if (!fileInput.files?.length) {
-        toast({ title: "No file selected", description: "Please select a CSV file to import.", variant: "destructive" });
-        return;
-    }
-    const file = fileInput.files[0];
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const token = localStorage.getItem('authToken');
-    try {
-        const response = await fetch('/api/register-teacher-bulk', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` },
-            body: formData,
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Failed to import teachers');
-        
-        toast({
-            title: "Import Successful",
-            description: `${result.successful} teachers imported. ${result.failed} failed.`,
-        });
-        setIsImportDialogOpen(false);
-        fetchTeachers();
-    } catch (err: any) {
-        toast({
-            title: "Import Failed",
-            description: err.message,
-            variant: "destructive",
-        });
-    }
+    toast({
+      title: "Import Submitted (Mock)",
+      description: "This is a mock action. No teachers were imported.",
+    });
+    setIsImportDialogOpen(false);
   };
 
   if (isLoading) {
@@ -503,6 +433,3 @@ export default function AdminTeachersPage() {
     </>
   );
 }
-
-    
-
