@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: 'Asquala',
   description: 'The Asquala Learning Management System',
   icons: {
-    icon: '/asq.png',
+    icon: '/favicon.png',
   },
 };
 
