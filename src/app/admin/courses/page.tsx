@@ -29,9 +29,9 @@ interface Course {
   id: string;
   title: string;
   category: string;
-  grade: number | string;
+  grade?: number | string;
   teacher?: string;
-  stream: 'Natural' | 'Social' | 'Common';
+  stream?: 'Natural' | 'Social' | 'Common';
 }
 
 const CourseTableSkeleton = () => (
@@ -117,11 +117,13 @@ export default function AdminCoursesPage() {
 
         // Group courses by grade
         const grouped = coursesData.reduce((acc: Record<string, Course[]>, course: Course) => {
-            const gradeKey = `Grade ${course.grade}`;
-            if (!acc[gradeKey]) {
-                acc[gradeKey] = [];
+            if (course.grade) {
+                const gradeKey = `Grade ${course.grade}`;
+                if (!acc[gradeKey]) {
+                    acc[gradeKey] = [];
+                }
+                acc[gradeKey].push(course);
             }
-            acc[gradeKey].push(course);
             return acc;
         }, {});
 

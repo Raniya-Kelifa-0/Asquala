@@ -79,7 +79,6 @@ export function NewStudentDialog({ open, onOpenChange, onStudentAdded }: NewStud
       });
 
       const newStudent: any = {
-          id: result.id,
           name,
           grade,
           section,

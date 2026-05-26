@@ -39,7 +39,7 @@ interface Course {
     title: string;
     description: string;
     category: string;
-    grade: number | string;
+    grade?: number | string;
     section?: string; // Assuming section might be part of course data
 }
 
@@ -58,7 +58,7 @@ export function NewTeacherDialog({ open, onOpenChange, onTeacherAdded }: NewTeac
   
   useEffect(() => {
     if (open) {
-      setAllCourses(allCoursesData);
+      setAllCourses(allCoursesData as Course[]);
       setAllUsers(allUsersData);
     }
   }, [open]);

@@ -38,7 +38,7 @@ interface EditTeacherDialogProps {
 interface Course {
   id: string;
   title: string;
-  grade: number | string;
+  grade?: number | string;
 }
 
 const getInitialFormData = (teacher: User): Partial<User> => {
@@ -72,7 +72,7 @@ export function EditTeacherDialog({
   useEffect(() => {
     if (open) {
       setIsDataLoading(true);
-      setAllCourses(allCoursesData);
+      setAllCourses(allCoursesData as Course[]);
       setAllUsers(allUsersData);
       const initialData = getInitialFormData(teacher);
       setFormData(initialData);
