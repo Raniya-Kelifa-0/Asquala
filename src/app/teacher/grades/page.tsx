@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { Loader2, AlertTriangle, Users } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ManageGradesDialog } from "@/components/manage-grades-dialog";
 import type { User, Course, Assessment, StudentAssessment } from "@/lib/types";
@@ -70,7 +70,6 @@ const GradebookSkeleton = () => (
 export default function GradebookPage() {
   const { toast } = useToast();
 
-  const [teacher, setTeacher] = useState<User | null>(null);
   const [teacherCourses, setTeacherCourses] = useState<Course[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
   
@@ -96,18 +95,20 @@ export default function GradebookPage() {
           throw new Error("Authentication failed. Please log in as a teacher.");
         }
 
+        await new Promise(resolve => setTimeout(resolve, 500));
+
         const users = mockUsers;
         const courses = mockCourses;
         setAllUsers(users);
-        setTeacher(loggedInUser);
         
         const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
-        const teacherGrades = [...new Set(Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught.map(c => c.split(' ')[0] + ' ' + c.split(' ')[1]) : [])];
+        const teacherClasses = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
 
+        // Logic: Match teacher's subjects and ensure they teach at least one class in that grade
         const assignedCourses = courses.filter((c: Course) => {
-            const courseGradeStr = `Grade ${c.grade}`;
-            const teachesGrade = teacherGrades.includes(courseGradeStr);
             const teachesSubject = teacherSubjects.includes(c.title);
+            const courseGradeStr = `Grade ${c.grade}`;
+            const teachesGrade = teacherClasses.some(tc => tc.startsWith(courseGradeStr));
             return teachesGrade && teachesSubject;
         });
 
@@ -186,8 +187,7 @@ export default function GradebookPage() {
   };
 
   const handleGradesSaved = useCallback(() => {
-    toast({ title: "Grades updated" });
-    // In a real app, you would refetch data here. For mock data, we just re-render.
+    toast({ title: "Grades updated successfully" });
   }, [toast]);
   
   if (isLoading) return <GradebookSkeleton />;
@@ -206,7 +206,7 @@ export default function GradebookPage() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold font-headline">Gradebook</h1>
-          <p className="text-muted-foreground">Manage grades for your students.</p>
+          <p className="text-muted-foreground">Enter and manage assessment scores for your classes.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
@@ -251,11 +251,10 @@ export default function GradebookPage() {
         <Card>
           <CardHeader>
             <CardTitle>
-              {courseOptions.find((c) => c.value === selectedCourseId)?.label} -{" "}
-              Section: {selectedSection === "all" ? "All" : selectedSection}
+              {courseOptions.find((c) => c.value === selectedCourseId)?.label}
             </CardTitle>
             <CardDescription>
-              Enter and update grades for {selectedQuarter}.
+              Managing scores for Section: {selectedSection === "all" ? "All" : selectedSection} during {selectedQuarter}.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -263,9 +262,8 @@ export default function GradebookPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Student</TableHead>
-                  <TableHead>Grade</TableHead>
                   <TableHead>Section</TableHead>
-                  <TableHead>Final Score</TableHead>
+                  <TableHead className="text-center">Final Score</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -281,31 +279,26 @@ export default function GradebookPage() {
                             <Avatar className="h-9 w-9">
                               <AvatarImage src={student.avatarurl || ""} />
                               <AvatarFallback>
-                                {student.name
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")}
+                                {student.name.split(" ").map((n) => n[0]).join("")}
                               </AvatarFallback>
                             </Avatar>
                             <div>
                               <p className="font-medium">{student.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {student.studentid}
-                              </p>
+                              <p className="text-xs text-muted-foreground">{student.studentid}</p>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>{student.grade}</TableCell>
                         <TableCell>{student.section}</TableCell>
-                        <TableCell className="text-center font-medium">
-                           {finalScore}
+                        <TableCell className="text-center font-bold">
+                           <span className={finalScore === 'N/A' ? 'text-muted-foreground' : ''}>{finalScore}</span>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="outline"
+                            size="sm"
                             onClick={() => handleOpenManageGrades(student)}
                           >
-                            Manage
+                            Manage Grades
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -313,8 +306,11 @@ export default function GradebookPage() {
                   })
                 ) : (
                    <TableRow>
-                    <TableCell colSpan={5} className="py-16 text-center text-muted-foreground">
-                      No students found for this class and section.
+                    <TableCell colSpan={4} className="py-16 text-center text-muted-foreground">
+                      <div className="flex flex-col items-center gap-2">
+                        <Users className="h-8 w-8 opacity-20" />
+                        <p>No students found for this class and section selection.</p>
+                      </div>
                     </TableCell>
                   </TableRow>
                 )}
@@ -323,9 +319,12 @@ export default function GradebookPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardContent className="p-8 text-center text-muted-foreground">
-            {teacherCourses.length > 0 ? <p>Please select a course to view the gradebook.</p> : <p>You are not assigned to any courses. Please contact an administrator.</p>}
+        <Card className="border-dashed">
+          <CardContent className="p-16 text-center text-muted-foreground">
+            {teacherCourses.length > 0 
+                ? <p>Please select a course from the dropdown above to view the gradebook.</p> 
+                : <p>No courses found in your teaching assignment. Please contact an administrator.</p>
+            }
           </CardContent>
         </Card>
       )}

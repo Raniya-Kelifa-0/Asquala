@@ -10,7 +10,7 @@ import { AlertTriangle, BookOpen, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { getSessionUser } from '@/lib/auth';
-import { users, courses as allCourses } from '@/lib/data';
+import { courses as allCourses } from '@/lib/data';
 
 const MyClassesSkeleton = () => (
     <div className="space-y-6">
@@ -46,28 +46,28 @@ export default function TeacherClassesPage() {
       
       try {
         const session = getSessionUser();
-        if (!session.user) throw new Error("Could not identify user from token.");
+        if (!session.user) throw new Error("Could not identify user. Please log in.");
 
         const loggedInUser = session.user;
         
         await new Promise(resolve => setTimeout(resolve, 500)); // Simulate loading
         
         const teacherSubjects = Array.isArray(loggedInUser.subjects) ? loggedInUser.subjects : [];
-        const teacherGrades = [...new Set(Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught.map(c => c.split(' ')[0] + ' ' + c.split(' ')[1]) : [])];
+        const teacherClasses = Array.isArray(loggedInUser.classestaught) ? loggedInUser.classestaught : [];
 
+        // Filter courses: Match subject title AND ensure the teacher teaches that grade
         const assignedCourses = allCourses.filter(course => {
-          const courseGradeStr = `Grade ${course.grade}`;
-          const teachesGrade = teacherGrades.includes(courseGradeStr);
           const teachesSubject = teacherSubjects.includes(course.title);
+          const courseGradeStr = `Grade ${course.grade}`;
+          // Check if any of the teacher's assigned classes start with the course grade (handles "Grade 8" matching "Grade 8A")
+          const teachesGrade = teacherClasses.some(tc => tc.startsWith(courseGradeStr));
           return teachesGrade && teachesSubject;
         });
 
-        // Group courses by grade
+        // Group courses by grade for display
         const grouped = assignedCourses.reduce((acc: GroupedCourses, course: Course) => {
             const gradeKey = `Grade ${course.grade}`;
-            if (!acc[gradeKey]) {
-                acc[gradeKey] = [];
-            }
+            if (!acc[gradeKey]) acc[gradeKey] = [];
             if (!acc[gradeKey].some(c => c.id === course.id)) {
               acc[gradeKey].push(course);
             }
@@ -101,7 +101,7 @@ export default function TeacherClassesPage() {
       <div>
         <h1 className="text-3xl font-bold font-headline">My Classes</h1>
         <p className="text-muted-foreground">
-          View your assigned classes for the current semester.
+          View your assigned classes and manage your course materials.
         </p>
       </div>
 
@@ -119,7 +119,7 @@ export default function TeacherClassesPage() {
                     <Card key={grade}>
                         <CardHeader>
                             <CardTitle>{grade}</CardTitle>
-                            <CardDescription>You are assigned to the following subjects in this grade level.</CardDescription>
+                            <CardDescription>Courses you are teaching for this grade level.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-4">
@@ -127,10 +127,12 @@ export default function TeacherClassesPage() {
                                     <Link key={course.id} href={`/teacher/classes/${course.id}`} className="block">
                                         <div className="flex items-center justify-between p-4 border rounded-lg bg-background hover:bg-muted transition-colors">
                                             <div className="flex items-center gap-4">
-                                                <BookOpen className="h-6 w-6 text-primary" />
+                                                <div className="p-2 bg-primary/10 rounded-full">
+                                                    <BookOpen className="h-6 w-6 text-primary" />
+                                                </div>
                                                 <div>
                                                     <h3 className="font-semibold">{course.title}</h3>
-                                                    <p className="text-sm text-muted-foreground">{course.description}</p>
+                                                    <p className="text-sm text-muted-foreground line-clamp-1">{course.description}</p>
                                                 </div>
                                             </div>
                                             <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -143,9 +145,12 @@ export default function TeacherClassesPage() {
                 ))}
             </div>
        ) : (
-          <div className="text-center py-16 bg-card rounded-lg">
+          <div className="text-center py-16 bg-card rounded-lg border border-dashed">
             <h3 className="text-xl font-semibold">No Classes Assigned</h3>
-            <p className="text-muted-foreground mt-2">Please contact an administrator to be assigned to a class.</p>
+            <p className="text-muted-foreground mt-2">You don't have any courses matching your profile subjects and assigned grades.</p>
+            <Button variant="outline" className="mt-4" asChild>
+                <Link href="/teacher/profile">Check My Profile</Link>
+            </Button>
           </div>
         )}
     </div>
