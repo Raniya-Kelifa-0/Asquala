@@ -30,8 +30,15 @@ export type User = {
   email: string | null;
   username?: string;
   avatarurl: string | null;
-  role: 'student' | 'teacher' | 'admin';
+  role: 'student' | 'teacher' | 'admin' | 'parent';
   registrationDate?: string;
+  // Tutor Marketplace specific fields
+  bio?: string;
+  hourlyRate?: number;
+  verifiedByFayda?: boolean;
+  faydaId?: string;
+  rating?: number;
+  yearsOfExperience?: number;
   // Student-specific fields
   studentid?: string;
   grade?: string;
@@ -48,6 +55,8 @@ export type User = {
   phone_number?: string;
   homeroom_grade?: string;
   homeroom_section?: string;
+  // Parent-specific fields
+  childrenIds?: string[];
 };
 
 export type UserProgress = {
